@@ -1,0 +1,12 @@
+# Lokal / nicht für die Vorschau
+.DS_Store
+temporary screenshots/
+brand_assets/
+CLAUDE.md
+__pycache__/
+# Bild-Originale (die Seite nutzt nur assets/img/web/)
+assets/img/club/
+assets/img/logos/
+assets/img/olla/
+assets/img/people/
+assets/img/vh/

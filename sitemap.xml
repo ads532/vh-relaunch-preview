@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Für den Launch: nur endgültige, indexierbare Seiten. /danke/ bleibt draußen. Beitrags-URLs erst nach Veröffentlichung aufnehmen. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://virtuellehelden.de/</loc></url>
+  <url><loc>https://virtuellehelden.de/sea/</loc></url>
+  <url><loc>https://virtuellehelden.de/ki-ads/</loc></url>
+  <url><loc>https://virtuellehelden.de/openai-ads/</loc></url>
+  <url><loc>https://virtuellehelden.de/setup-management/</loc></url>
+  <url><loc>https://virtuellehelden.de/microsoft-ads/</loc></url>
+  <url><loc>https://virtuellehelden.de/google-ads-coaching/</loc></url>
+  <url><loc>https://virtuellehelden.de/ugc-videos/</loc></url>
+  <url><loc>https://virtuellehelden.de/ueber-uns/</loc></url>
+  <url><loc>https://virtuellehelden.de/referenzen/</loc></url>
+  <url><loc>https://virtuellehelden.de/news/</loc></url>
+  <url><loc>https://virtuellehelden.de/kontakt/</loc></url>
+  <url><loc>https://virtuellehelden.de/impressum/</loc></url>
+  <url><loc>https://virtuellehelden.de/news/werbung-in-ki-antworten/</loc></url>
+  <url><loc>https://virtuellehelden.de/news/werbung-in-chatgpt/</loc></url>
+  <url><loc>https://virtuellehelden.de/news/performance-marketing-und-ki/</loc></url>
+  <url><loc>https://virtuellehelden.de/news/ugc-fuer-meta-ads/</loc></url>
+  <url><loc>https://virtuellehelden.de/news/microsoft-ads-als-ergaenzung/</loc></url>
+</urlset>

@@ -1,0 +1,6 @@
+# VORSCHAU – komplett gesperrt. Beim Launch ersetzen durch:
+# User-agent: *
+# Disallow: /danke/
+# Sitemap: https://virtuellehelden.de/sitemap.xml
+User-agent: *
+Disallow: /

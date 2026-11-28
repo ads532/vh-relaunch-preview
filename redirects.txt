@@ -1,0 +1,5 @@
+# 301-Weiterleitungen für den Launch (alt -> neu)
+/kostenlose-beratung/   /kontakt/          301
+/leistungen/           /sea/              301  (nur falls die URL live existiert)
+/ki-sichtbarkeit/      /ki-ads/           301  (nur falls die URL live existiert)
+# Beibehalten: /setup-management/, /google-ads-coaching/, /danke/, /impressum/ (Inhalt ab 1.1.2027 neu: Virtuelle Helden Ltd, Zypern), /datenschutz/
