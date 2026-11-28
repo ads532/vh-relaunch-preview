@@ -98,6 +98,23 @@ def logos(items=LOGOS + LOGOS_MORE, title='Unternehmen, die mit uns arbeiten ode
     return f'''<section class="logos" aria-label="Kunden"><div class="wrap"><p class="logos__title">{title}</p></div>
  <div class="marquee"><ul class="marquee__track">{first}{clone}</ul></div></section>'''
 
+
+COOKIE_BANNER = '''<div class="cc" id="cc" role="dialog" aria-labelledby="cc-title" aria-describedby="cc-text" hidden>
+ <h2 class="cc__title" id="cc-title">Cookies &amp; Datenschutz</h2>
+ <p class="cc__text" id="cc-text">Notwendige Cookies brauchen wir, damit die Seite funktioniert. Mit deiner Zustimmung nutzen wir außerdem Statistik (Google Analytics) und Marketing (Google Ads, Microsoft Ads), um zu messen, welche Werbung ankommt. Ändern kannst du das jederzeit unter „Cookie-Einstellungen“ im Footer. Mehr dazu in der <a href="https://virtuellehelden.de/datenschutz/">Datenschutzerklärung</a>.</p>
+ <div class="cc__prefs" id="cc-prefs" hidden>
+  <label class="cc__opt"><input type="checkbox" checked disabled><span><b>Notwendig</b><small>Grundfunktionen wie Navigation und deine Cookie-Auswahl. Immer aktiv.</small></span></label>
+  <label class="cc__opt"><input type="checkbox" name="statistics"><span><b>Statistik</b><small>Anonyme Auswertung, wie die Seite genutzt wird (Google Analytics).</small></span></label>
+  <label class="cc__opt"><input type="checkbox" name="marketing"><span><b>Marketing</b><small>Messung von Anzeigen und Anfragen aus Google Ads und Microsoft Ads.</small></span></label>
+ </div>
+ <div class="cc__btns">
+  <button type="button" class="btn btn--sm btn--navy" data-cc="necessary">Nur notwendige</button>
+  <button type="button" class="btn btn--sm" data-cc="all">Alle akzeptieren</button>
+  <button type="button" class="btn btn--sm btn--ghost" data-cc="save" hidden>Auswahl speichern</button>
+  <button type="button" class="linklike cc__more" data-cc="settings" aria-expanded="false" aria-controls="cc-prefs">Einstellungen anpassen</button>
+ </div>
+</div>'''
+
 # ------------------------------------------------------------------ Grundgerüst
 def head(m, path):
     title, desc = m['title'], m['desc']
@@ -118,6 +135,15 @@ def head(m, path):
 <!-- VORSCHAU: noindex/nofollow. Beim Launch entfernen, Canonical bleibt. -->
 <meta name="robots" content="{m.get('robots', 'noindex, nofollow')}">
 <link rel="canonical" href="{DOMAIN}{path}">
+<link rel="alternate" hreflang="de" href="{DOMAIN}{path}">
+<link rel="alternate" hreflang="en" href="{DOMAIN}/en{path}">
+<link rel="alternate" hreflang="x-default" href="{DOMAIN}{path}">
+<script>/* Consent Mode v2: standardmäßig alles abgelehnt, bis eine Auswahl gespeichert ist */
+window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}
+gtag('consent','default',{{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500}});
+window.uetq=window.uetq||[];window.uetq.push('consent','default',{{ad_storage:'denied'}});
+try{{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c){{gtag('consent','update',{{analytics_storage:c.statistics?'granted':'denied',ad_storage:c.marketing?'granted':'denied',ad_user_data:c.marketing?'granted':'denied',ad_personalization:c.marketing?'granted':'denied'}});window.uetq.push('consent','update',{{ad_storage:c.marketing?'granted':'denied'}});}}}}catch(e){{}}
+</script>
 <meta property="og:type" content="{m.get('ogtype', 'website')}">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Virtuelle Helden">
@@ -154,6 +180,7 @@ def header(active):
     <li><a class="nav__link" href="/news/"{cur('news')}>News</a></li>
    </ul>
   </nav>
+  <div class="lang" translate="no" role="group" aria-label="Sprache / Language"><a class="lang__opt is-active" href="__PATH__" lang="de" hreflang="de" aria-current="true">DE</a><a class="lang__opt" href="/en__PATH__" lang="en" hreflang="en">EN</a></div>
   <a class="btn btn--sm nav__cta" href="/kontakt/" data-cta="header">Erstgespräch vereinbaren</a>
   <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menü öffnen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
  </div>
@@ -182,7 +209,7 @@ def footer():
     <li>Virtuelle Helden Ltd<br>Apostolou Pavlou 16, Floor 2<br>8046 Paphos, Zypern</li></ul></div>
   </div>
   <div class="foot__bottom"><span>© 2026 Virtuelle Helden Ltd</span>
-   <span><a href="/impressum/">Impressum</a> · <a href="https://virtuellehelden.de/datenschutz/">Datenschutz</a> · <a href="#" onclick="return false">Cookie-Einstellungen</a></span></div>
+   <span><a href="/impressum/">Impressum</a> · <a href="https://virtuellehelden.de/datenschutz/">Datenschutz</a> · <button type="button" class="linklike" data-cc-open>Cookie-Einstellungen</button></span></div>
  </div>
 </footer>'''
 
@@ -192,6 +219,8 @@ def sticky(label='Erstgespräch vereinbaren', href='/kontakt/'):
 def page(path, m, body, page_type, active='', sticky_cta=True, sticky_label='Erstgespräch vereinbaren', sticky_href='/kontakt/'):
     out = head(m, path) + f'\n<body data-page="{page_type}"{" class=\"has-sticky\"" if sticky_cta else ""}>\n<a class="sr-only" href="#main">Zum Inhalt springen</a>\n' + header(active) + f'\n<main id="main">{body}</main>\n' + footer()
     if sticky_cta: out += sticky(sticky_label, sticky_href)
+    out += COOKIE_BANNER
+    out = out.replace('__PATH__', path)
     out += '\n<script src="/assets/js/site.js" defer></script>\n</body>\n</html>\n'
     if BASE:
         out = re.sub(r'((?:href|src|action)=")/(?!/)', r'\1' + BASE + '/', out)
@@ -1002,6 +1031,7 @@ def build_impressum():
 def build_meta_files():
     urls = ['/', '/sea/', '/ki-ads/', '/openai-ads/', '/setup-management/', '/microsoft-ads/', '/google-ads-coaching/', '/ugc-videos/',
             '/ueber-uns/', '/referenzen/', '/news/', '/kontakt/', '/impressum/'] + [f"/news/{n['slug']}/" for n in NEWS]
+    urls = urls + ['/en' + u for u in urls]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- Für den Launch: nur endgültige, indexierbare Seiten. /danke/ bleibt draußen. Beitrags-URLs erst nach Veröffentlichung aufnehmen. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{DOMAIN}{u}</loc></url>\n' for u in urls) + '</urlset>\n'
     open(os.path.join(ROOT, 'sitemap.xml'), 'w').write(sm)
     open(os.path.join(ROOT, 'robots.txt'), 'w').write('# VORSCHAU – komplett gesperrt. Beim Launch ersetzen durch:\n# User-agent: *\n# Disallow: /danke/\n# Sitemap: https://virtuellehelden.de/sitemap.xml\nUser-agent: *\nDisallow: /\n')
@@ -1010,3 +1040,6 @@ def build_meta_files():
 if __name__ == '__main__':
     for f in [build_home, build_sea, build_ki, build_openai, build_setup, build_microsoft, build_coaching, build_ugc, build_about, build_refs, build_news, build_articles, build_contact, build_thanks, build_impressum, build_meta_files]:
         f()
+    # Englische Version (/en/) aus den deutschen Seiten + i18n/en.json
+    if os.path.exists(os.path.join(ROOT, 'i18n', 'en.json')):
+        import i18n; i18n.build()

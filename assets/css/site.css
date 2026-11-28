@@ -549,3 +549,40 @@ body.has-sticky{padding-bottom:76px}
 /* Footer dunkelblau (Wunsch Christoph), Negativ-Logo mit weißem Schriftzug */
 .foot__logo{height:44px}
 .gp-badge--foot img{height:96px}
+/* ---- Sprachumschalter: dezentes Segment DE | EN ---- */
+.lang{margin-left:auto;display:inline-flex;align-items:center;padding:3px;border:1px solid var(--line);border-radius:var(--r-btn);background:#fff;font:700 .74rem/1 var(--f-display);letter-spacing:.06em}
+.nav__menu + .lang{margin-left:0}
+.lang__opt{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:28px;padding:0 8px;border-radius:calc(var(--r-btn) - 2px);color:var(--muted);text-decoration:none;transition:opacity .2s,transform .2s var(--ease-out)}
+.lang__opt:hover{color:var(--navy)}
+.lang__opt:active{transform:scale(.96)}
+.lang__opt:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.lang__opt.is-active{background:var(--navy);color:#fff}
+@media(max-width:1039px){.nav{gap:var(--s3)}}
+/* ---- Link-artige Buttons (Footer, Banner) ---- */
+.linklike{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+.linklike:hover{text-decoration:underline}
+.linklike:active{opacity:.7}
+.linklike:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:2px}
+.site-footer .linklike{color:#D7DEEE}
+.site-footer .linklike:hover{color:#fff}
+/* ---- Cookie-Banner: schwebende Karte unten links, auf dem Handy als Bottom-Sheet ---- */
+.cc{position:fixed;z-index:80;left:16px;right:16px;bottom:16px;max-width:440px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s5);box-shadow:0 2px 6px rgba(17,34,70,.06),0 18px 48px -12px rgba(17,34,70,.28);animation:ccIn .45s var(--ease-out) both}
+@keyframes ccIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cc{animation:none}}
+.cc__title{font-size:1.05rem;margin:0 0 6px}
+.cc__text{font-size:.86rem;line-height:1.6;color:var(--muted);margin:0 0 var(--s4)}
+.cc__text a{color:var(--teal-700)}
+.cc__prefs{display:grid;gap:10px;margin:0 0 var(--s4);padding:var(--s3);background:var(--base);border-radius:var(--r)}
+.cc__opt{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.cc__opt input{margin-top:3px;width:18px;height:18px;accent-color:var(--teal-700);flex:none}
+.cc__opt b{display:block;font:700 .88rem/1.3 var(--f-display);color:var(--navy)}
+.cc__opt small{display:block;font-size:.8rem;line-height:1.45;color:var(--muted)}
+.cc__btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cc__btns .btn{flex:1 1 140px;justify-content:center}
+.cc__more{font-size:.84rem;color:var(--teal-700);font-weight:600;margin-left:2px}
+body.cc-open .sticky-cta{display:none}
+body.cc-open .dt{display:none}
+.cc__btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cc__btns .btn{white-space:nowrap;padding-inline:12px;justify-content:center}
+.cc__btns [data-cc="save"]{grid-column:1/-1}
+.cc__more{grid-column:1/-1;justify-self:start;margin:4px 0 0}

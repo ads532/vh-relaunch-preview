@@ -9,13 +9,16 @@
     set: function (k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
   var pageType = d.body.getAttribute('data-page') || 'page';
+  var EN = d.documentElement.lang === 'en';
+  function T(de, en) { return EN ? en : de; }
+  var LOC = EN ? 'en-GB' : 'de-DE';
 
   /* ---------- Demo-Tracking ---------- */
   var log = SS.get('vh_demo_events') || [];
   function track(event, params) {
     var e = Object.assign({ event: event, page_type: pageType, page_path: location.pathname }, params || {});
     w.dataLayer.push(e);
-    log.push({ t: new Date().toLocaleTimeString('de-DE'), e: e });
+    log.push({ t: new Date().toLocaleTimeString(LOC), e: e });
     if (log.length > 40) log = log.slice(-40);
     SS.set('vh_demo_events', log);
     renderPanel();
@@ -43,7 +46,7 @@
   if (toggle && mnav) toggle.addEventListener('click', function () {
     var open = mnav.classList.toggle('open');
     toggle.setAttribute('aria-expanded', open);
-    toggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+    toggle.setAttribute('aria-label', open ? T('Menü schließen', 'Close menu') : T('Menü öffnen', 'Open menu'));
   });
   d.querySelectorAll('.has-drop').forEach(function (li) {
     var b = li.querySelector('button');
@@ -92,7 +95,14 @@
   }
 
   /* ---------- Anfrageformular ---------- */
-  var MSG = {
+  var MSG = EN ? {
+    name: 'Please enter your name so we know who to address.',
+    email_empty: 'Please enter your email address so we can reply.',
+    email_bad: 'This email address looks incomplete. Example: name@company.com',
+    message: 'Please describe your project in a sentence or two (at least 20 characters).',
+    website: 'This website address looks unusual. Example: www.company.com, or leave the field empty.',
+    send: 'Sorry, that did not work. Please try again in a moment or email us directly at info@virtuellehelden.de.'
+  } : {
     name: 'Bitte gib deinen Namen an, damit wir wissen, wen wir ansprechen.',
     email_empty: 'Bitte gib deine E-Mail-Adresse an, damit wir dir antworten können.',
     email_bad: 'Diese E-Mail-Adresse sieht unvollständig aus. Beispiel: name@firma.de',
@@ -132,18 +142,18 @@
       form.querySelectorAll('input[name],textarea[name]').forEach(function (i) { if (i.type !== 'hidden' && !validate(i)) bad.push(i); });
       var sum = form.querySelector('.form__summary');
       if (bad.length) {
-        sum.innerHTML = '<strong>Fast geschafft:</strong> Bitte prüf ' + (bad.length === 1 ? 'noch ein Feld' : 'noch ' + bad.length + ' Felder') + '.';
+        sum.innerHTML = EN ? '<strong>Almost there:</strong> please check ' + (bad.length === 1 ? 'one more field' : bad.length + ' more fields') + '.' : '<strong>Fast geschafft:</strong> Bitte prüf ' + (bad.length === 1 ? 'noch ein Feld' : 'noch ' + bad.length + ' Felder') + '.';
         sum.classList.add('show'); bad[0].focus();
         track('form_validation_error', { form_id: form.id, fields: bad.map(function (b) { return b.name; }).join(',') });
         return;
       }
       sum.classList.remove('show');
       var btn = form.querySelector('[type="submit"]');
-      btn.disabled = true; btn.textContent = 'Wird gesendet …';
+      btn.disabled = true; btn.textContent = T('Wird gesendet …', 'Sending …');
       setTimeout(function () { // DEMO: hier später fetch() an Formular-Backend / CRM
         if (d.getElementById('dt-fail') && d.getElementById('dt-fail').checked) {
           sum.innerHTML = MSG.send; sum.classList.add('show');
-          btn.disabled = false; btn.innerHTML = 'Anfrage senden <span class="arr" aria-hidden="true">→</span>';
+          btn.disabled = false; btn.innerHTML = T('Anfrage senden', 'Send enquiry') + ' <span class="arr" aria-hidden="true">→</span>';
           track('form_submit_failed', { form_id: form.id }); return;
         }
         var data = new FormData(form);
@@ -164,12 +174,12 @@
   if (booking) {
     var daysEl = booking.querySelector('.days'), slotsEl = booking.querySelector('.slots'), confirm = booking.querySelector('[data-confirm]'), chosen = {};
     var base = new Date(); var added = 0, dt = new Date(base);
-    var wd = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    var wd = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
     while (added < 6) {
       dt.setDate(dt.getDate() + 1);
       if (dt.getDay() === 0 || dt.getDay() === 6) continue;
       var b = d.createElement('button'); b.type = 'button'; b.className = 'day'; b.setAttribute('aria-pressed', 'false');
-      b.dataset.date = dt.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+      b.dataset.date = dt.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
       b.innerHTML = wd[dt.getDay()] + '<b>' + dt.getDate() + '.</b>' + (dt.getMonth() + 1) + '.';
       daysEl.appendChild(b); added++;
     }
@@ -180,7 +190,7 @@
       slotsEl.innerHTML = '';
       ['09:00', '10:30', '13:00', '14:30', '16:00', '17:30'].forEach(function (t, i) {
         if ((b.textContent.length + i) % 4 === 0) return; // ein paar Slots "belegt"
-        var s = d.createElement('button'); s.type = 'button'; s.className = 'slot'; s.textContent = t + ' Uhr'; s.setAttribute('aria-pressed', 'false');
+        var s = d.createElement('button'); s.type = 'button'; s.className = 'slot'; s.textContent = EN ? t : t + ' Uhr'; s.setAttribute('aria-pressed', 'false');
         slotsEl.appendChild(s);
       });
       if (!booking.dataset.started) { booking.dataset.started = 1; track('booking_start', { tool: 'demo (später TidyCal)' }); }
@@ -221,12 +231,12 @@
       if (tb) {
         var a = lead.attribution || {}, l = a.last || {}, f = a.first || {};
         var rows = [
-          ['Lead-ID (Deduplizierung)', lead.lead_id], ['Art', typ === 'termin' ? 'Erstgespräch gebucht' : 'Schriftliche Anfrage'],
-          ['Leistung', lead.service], ['Ausgangsseite', lead.source_page],
-          ['Erster Kontakt', (f.utm_source || f.referrer || '–') + ' → ' + (f.landing_page || '–')],
-          ['Letzter Kontakt', [l.utm_source, l.utm_medium, l.utm_campaign].filter(Boolean).join(' / ') || '(keine Kampagnenparameter)'],
-          ['Klick-ID', l.gclid ? 'gclid: ' + l.gclid : l.msclkid ? 'msclkid: ' + l.msclkid : l.gbraid ? 'gbraid: ' + l.gbraid : l.wbraid ? 'wbraid: ' + l.wbraid : '–'],
-          ['CRM-Stufe', lead.crm_stage + ' → qualifiziert → Kunde gewonnen']
+          [T('Lead-ID (Deduplizierung)', 'Lead ID (deduplication)'), lead.lead_id], [T('Art', 'Type'), typ === 'termin' ? T('Erstgespräch gebucht', 'Intro call booked') : T('Schriftliche Anfrage', 'Written enquiry')],
+          [T('Leistung', 'Service'), lead.service], [T('Ausgangsseite', 'Source page'), lead.source_page],
+          [T('Erster Kontakt', 'First touch'), (f.utm_source || f.referrer || '–') + ' → ' + (f.landing_page || '–')],
+          [T('Letzter Kontakt', 'Last touch'), [l.utm_source, l.utm_medium, l.utm_campaign].filter(Boolean).join(' / ') || T('(keine Kampagnenparameter)', '(no campaign parameters)')],
+          [T('Klick-ID', 'Click ID'), l.gclid ? 'gclid: ' + l.gclid : l.msclkid ? 'msclkid: ' + l.msclkid : l.gbraid ? 'gbraid: ' + l.gbraid : l.wbraid ? 'wbraid: ' + l.wbraid : '–'],
+          [T('CRM-Stufe', 'CRM stage'), lead.crm_stage + T(' → qualifiziert → Kunde gewonnen', ' → qualified → customer won')]
         ];
         tb.innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + String(r[1]).replace(/</g, '&lt;') + '</td></tr>'; }).join('');
       }
@@ -240,9 +250,52 @@
   if (filter) filter.addEventListener('click', function (e) {
     var c = e.target.closest('.chip'); if (!c) return;
     filter.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c); });
-    var cat = c.textContent.trim();
-    d.querySelectorAll('.post[data-cat]').forEach(function (p) { p.hidden = cat !== 'Alle' && p.dataset.cat !== cat; });
+    var cat = c.textContent.trim(), all = c === filter.querySelector('.chip');
+    d.querySelectorAll('.post[data-cat]').forEach(function (p) { p.hidden = !all && p.dataset.cat !== cat; });
   });
+
+
+  /* ---------- Cookie-Banner & Consent Mode v2 ----------
+     Auswahl in localStorage (vh_consent). Standard ist "abgelehnt" (siehe <head>). */
+  var cc = d.getElementById('cc');
+  function readConsent() { try { return JSON.parse(localStorage.getItem('vh_consent')); } catch (e) { return null; } }
+  function applyConsent(c) {
+    var g = function (on) { return on ? 'granted' : 'denied'; };
+    if (typeof w.gtag === 'function') w.gtag('consent', 'update', { analytics_storage: g(c.statistics), ad_storage: g(c.marketing), ad_user_data: g(c.marketing), ad_personalization: g(c.marketing) });
+    if (w.uetq) w.uetq.push('consent', 'update', { ad_storage: g(c.marketing) });
+  }
+  function saveConsent(c) {
+    c.v = 1; c.ts = new Date().toISOString();
+    try { localStorage.setItem('vh_consent', JSON.stringify(c)); } catch (e) {}
+    applyConsent(c); closeCC();
+    track('consent_update', { statistics: !!c.statistics, marketing: !!c.marketing });
+  }
+  function openCC(withPrefs) {
+    if (!cc) return;
+    var c = readConsent() || {};
+    cc.querySelector('[name="statistics"]').checked = !!c.statistics;
+    cc.querySelector('[name="marketing"]').checked = !!c.marketing;
+    showPrefs(!!withPrefs);
+    cc.hidden = false; d.body.classList.add('cc-open');
+  }
+  function closeCC() { if (cc) { cc.hidden = true; d.body.classList.remove('cc-open'); } }
+  function showPrefs(on) {
+    cc.querySelector('#cc-prefs').hidden = !on;
+    cc.querySelector('[data-cc="save"]').hidden = !on;
+    cc.querySelector('[data-cc="settings"]').setAttribute('aria-expanded', on);
+  }
+  if (cc) {
+    if (!readConsent()) openCC(false);
+    cc.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cc]'); if (!b) return;
+      var a = b.getAttribute('data-cc');
+      if (a === 'all') saveConsent({ statistics: true, marketing: true });
+      if (a === 'necessary') saveConsent({ statistics: false, marketing: false });
+      if (a === 'settings') showPrefs(cc.querySelector('#cc-prefs').hidden);
+      if (a === 'save') saveConsent({ statistics: cc.querySelector('[name="statistics"]').checked, marketing: cc.querySelector('[name="marketing"]').checked });
+    });
+  }
+  d.addEventListener('click', function (e) { if (e.target.closest('[data-cc-open]')) { e.preventDefault(); openCC(true); } });
 
   /* ---------- Demo-Panel ---------- */
   var panel;
@@ -252,14 +305,14 @@
     panel.querySelector('ol').innerHTML = log.slice().reverse().map(function (x) {
       var p = Object.assign({}, x.e); delete p.page_path; delete p.page_type; var ev = p.event; delete p.event;
       return '<li><b>' + ev + '</b> <span class="muted">' + x.t + '</span><br><code>' + JSON.stringify(p).replace(/</g, '&lt;') + '</code></li>';
-    }).join('') || '<li class="muted">Noch keine Events. Klick einen Button an.</li>';
+    }).join('') || '<li class="muted">' + T('Noch keine Events. Klick einen Button an.', 'No events yet. Click a button.') + '</li>';
   }
   panel = d.createElement('div'); panel.className = 'dt';
   panel.innerHTML = '<button type="button" class="dt__btn" aria-expanded="false" aria-controls="dt-panel">Demo-Tracking <span class="dt__count">0</span></button>' +
-    '<div class="dt__panel" id="dt-panel" role="region" aria-label="Demo-Tracking-Protokoll"><h4>Demo: Events im dataLayer</h4>' +
-    '<p class="muted" style="margin:0 0 8px">Nichts wird gesendet. Live: GTM + Consent Mode. Leads zählen erst auf /danke/.</p><ol></ol>' +
-    '<label><input type="checkbox" id="dt-fail"> Versandfehler simulieren</label>' +
-    '<p style="margin:8px 0 0"><a href="' + (d.documentElement.dataset.base || '') + '/setup-management/?utm_source=google&utm_medium=cpc&utm_campaign=demo_betreuung&gclid=DEMO123&einstieg=betreuung">Test: Einstieg über Google-Anzeige</a></p></div>';
+    '<div class="dt__panel" id="dt-panel" role="region" aria-label="' + T('Demo-Tracking-Protokoll', 'Demo tracking log') + '"><h4>' + T('Demo: Events im dataLayer', 'Demo: events in the dataLayer') + '</h4>' +
+    '<p class="muted" style="margin:0 0 8px">' + T('Nichts wird gesendet. Live: GTM + Consent Mode. Leads zählen erst auf /danke/.', 'Nothing is sent. Live: GTM + Consent Mode. Leads only count on the thank-you page.') + '</p><ol></ol>' +
+    '<label><input type="checkbox" id="dt-fail"> ' + T('Versandfehler simulieren', 'Simulate send error') + '</label>' +
+    '<p style="margin:8px 0 0"><a href="' + (d.documentElement.dataset.base || '') + '/setup-management/?utm_source=google&utm_medium=cpc&utm_campaign=demo_betreuung&gclid=DEMO123&einstieg=betreuung">' + T('Test: Einstieg über Google-Anzeige', 'Test: arrival via Google ad') + '</a></p></div>';
   d.body.appendChild(panel);
   panel.querySelector('.dt__btn').addEventListener('click', function () {
     var o = panel.classList.toggle('open'); this.setAttribute('aria-expanded', o);
