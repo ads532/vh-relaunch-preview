@@ -197,7 +197,7 @@ def footer():
  <div class="wrap">
   <div class="foot">
    <div>{img('virtuelle-helden-logo-negativ-navy.png', 'Virtuelle Helden', cls='foot__logo')}
-    <p>Performance Marketing für Suche und KI. Persönlich betreut von Olla und Christoph.</p>
+    <p>Performance Marketing für Suche und KI. Persönlich betreut von unserem erfahrenen Expertenteam.</p>
     {gp_badge('gp-badge--foot')}
    </div>
    <div><h3>SEA</h3><ul>{svc}<li><a href="/sea/">Was ist SEA?</a></li></ul><h3 style="margin-top:24px">Mehr</h3><ul><li><a href="/ki-ads/">KI-Ads</a></li><li><a href="/ugc-videos/">UGC-Videos</a></li></ul></div>
@@ -303,7 +303,7 @@ def contact_section(preselect='', title='Lass uns über dein Vorhaben sprechen',
  {sec_head('Kontakt', title, lead)}
  <div class="contact">
   <div class="card card--elev"><h3>Erstgespräch vereinbaren</h3>
-   <p>30 Minuten per Video mit Olla oder Christoph. Wir schauen uns deine Situation an und sagen dir ehrlich, ob und wie wir helfen können.</p>
+   <p>30 Minuten per Video mit jemandem aus unserem Team. Wir schauen uns deine Situation an und sagen dir ehrlich, ob und wie wir helfen können.</p>
    {booking_widget()}
    <div class="or">oder direkt</div>
    <div class="contact-direct"><a href="tel:+491794239133" data-cta="contact_phone">+49 179 423 91 33</a><a href="mailto:info@virtuellehelden.de" data-cta="contact_mail">info@virtuellehelden.de</a></div>
@@ -421,9 +421,9 @@ FAQ_HOME = [
 def build_home():
     body = hero(
         'Performance Marketing für <span class="hl">Suche und KI</span>',
-        'Wir bringen deine Anzeigen dorthin, wo deine Kunden fragen: in die Google-Suche, zu Microsoft und neuerdings auch in ChatGPT. Persönlich betreut von Olla und Christoph.',
+        'Wir bringen deine Anzeigen dorthin, wo deine Kunden fragen: in die Google-Suche, zu Microsoft und neuerdings auch in ChatGPT. Persönlich betreut von einem erfahrenen Expertenteam.',
         'Performance-Marketing-Agentur', duo(), secondary=('SEA-Leistungen ansehen', '/sea/'),
-        trust=['Beide Ex-Googler', 'Über 7 Jahre eigene Agentur'], badge=True)
+        trust=['Gegründet von Ex-Googlern', 'Über 7 Jahre Erfahrung als Agentur'], badge=True)
     body += logos()
     body += f'''<section class="section" id="leistungen"><div class="wrap">
  {sec_head('Leistungen', 'Unsere Superkräfte', 'Die Basis ist das, was wir seit Jahren jeden Tag machen: Suchanzeigen, die sich rechnen. Neu dazugekommen ist Werbung dort, wo Menschen heute eine KI fragen.')}
@@ -432,8 +432,8 @@ def build_home():
     body += f'''<section class="section section--white" id="ueber-uns"><div class="wrap team">
  <div class="team__photo">{img('olla-christoph-virtuelle-helden.webp', 'Olla und Christoph, die Gründer von Virtuelle Helden')}
   <div class="team__sticker">Persönlich, unkompliziert, zielorientiert.<span>Unser Motto seit Tag eins</span></div></div>
- <div><span class="eyebrow">Über uns</span><h2>Hi, wir sind Olla &amp; Christoph</h2>
-  <p class="lead">Wir haben beide bei Google gearbeitet und dort Unternehmen und Agenturen bei ihren Kampagnen betreut. Seit über sieben Jahren machen wir das unter eigenem Namen als Virtuelle Helden.</p>
+ <div><span class="eyebrow">Über uns</span><h2>Hi, wir sind Virtuelle Helden</h2>
+  <p class="lead">Gegründet haben uns Olla und Christoph, die beide bei Google Unternehmen und Agenturen bei ihren Kampagnen betreut haben. Seit über sieben Jahren machen wir das unter eigenem Namen, heute als Team aus vier Leuten.</p>
   <p>Bei uns sprichst du mit den Menschen, die auch in deinem Konto arbeiten. Keine Weitergabe an wechselnde Ansprechpartner, keine Präsentationen voller Fachbegriffe. Wir sagen dir offen, was funktioniert, was nicht – und was wir selbst noch testen.</p>
   <div class="stats"><div class="stat"><b>Ex-Googler</b><span>Beide waren bei Google Ansprechpartner für Unternehmen und Agenturen</span></div>
    <div class="stat"><b>5 Mio. €</b><span>Werbebudget, das wir pro Jahr für Kunden steuern</span></div>
@@ -456,7 +456,7 @@ def build_home():
     body += faq(FAQ_HOME)
     body += contact_section()
     page('/', dict(title='Performance Marketing Agentur für Suche & KI | Virtuelle Helden',
-                   desc='Google Ads, OpenAI Ads und Microsoft Ads: Olla und Christoph (beide Ex-Googler) betreuen deine Kampagnen persönlich, auch für Werbung in KI-Antworten. Jetzt Erstgespräch vereinbaren.',
+                   desc='Google Ads, OpenAI Ads und Microsoft Ads: Unser Expertenteam, gegründet von zwei Ex-Googlern, betreut deine Kampagnen persönlich, auch für Werbung in KI-Antworten. Jetzt Erstgespräch vereinbaren.',
                    ld=[ORG_LD]), body, 'home')
 
 def build_sea():
@@ -581,13 +581,13 @@ def build_setup():
     variants = {
         'betreuung': {'h1': 'Google Ads Betreuung: Wir kümmern uns laufend um deine Kampagnen', 'lead': 'Budget, Gebote, Keywords, Anzeigen und Reporting – wir übernehmen die laufende Optimierung deines Google-Ads-Kontos. Du bekommst feste Ansprechpartner und weißt jederzeit, was passiert.'},
         'setup': {'h1': 'Google Ads Setup: Dein Konto sauber aufgesetzt', 'lead': 'Kontoanalyse, Kampagnenstruktur, Keywords, Anzeigen und Tracking – wir bauen dein Google-Ads-Konto so auf, dass du ab dem ersten Tag weißt, welche Klicks Anfragen bringen.'},
-        'agentur': {'h1': 'Deine Google Ads Agentur: persönlich, von Ex-Googlern', 'lead': 'Wir übernehmen Setup und laufende Betreuung deiner Google-Ads-Kampagnen. Mit zwei Gründern, die selbst bei Google gearbeitet haben – und die auch in deinem Konto arbeiten.'}}
+        'agentur': {'h1': 'Deine Google Ads Agentur: persönlich, von Ex-Googlern', 'lead': 'Wir übernehmen Setup und laufende Betreuung deiner Google-Ads-Kampagnen. Mit einem erfahrenen Team, gegründet von zwei Ex-Googlern, das auch wirklich selbst in deinem Konto arbeitet.'}}
     vis = f'<figure class="media media--fade" style="max-width:460px;margin:0 auto">{img("christoph-google-ads-laptop.webp", "Christoph Pössnicker mit Laptop und Basketball in Google-Farben", prio=True, lazy=False)}<figcaption class="media__cap">Christoph<span>Google Ads seit über 7 Jahren</span></figcaption></figure>'
     body = hero('Google Ads Agentur für Setup und Betreuung',
                 'Wir bauen dein Google-Ads-Konto sauber auf oder übernehmen die laufende Betreuung – mit klarem Tracking, nachvollziehbaren Entscheidungen und Ansprechpartnern, die auch wirklich in deinem Konto arbeiten.',
                 'Google Ads', vis, crumbs=[('SEA', '/sea/'), ('Google Ads', None)],
                 primary=('Erstgespräch vereinbaren', '/kontakt/?leistung=google-ads-betreuung'), secondary=None,
-                trust=['Kostenloser Account-Check', 'Beide Ex-Googler'], variants=variants, badge=True)
+                trust=['Kostenloser Account-Check', 'Gegründet von Ex-Googlern'], variants=variants, badge=True)
     body = body.replace('<div class="btn-row">', '<div class="btn-row">', 1)
     body += f'''<section class="section section--tight section--white"><div class="wrap"><div class="anchor-tabs" style="margin:0;justify-content:center">
  <a class="chip" href="#setup">Einmaliges Setup</a><a class="chip" href="#betreuung">Laufende Betreuung</a><a class="chip" href="#ablauf">So starten wir</a><a class="chip" href="#faq">FAQ</a></div></div></section>
@@ -790,8 +790,8 @@ def build_ugc():
 def build_about():
     body = f'''<section class="hero grain page-hero"><div class="wrap team" style="position:relative;z-index:1">
  <div><nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">Über uns</span></nav>
-  <span class="eyebrow">Über uns</span><h1>Wir sind Olla &amp; Christoph</h1>
-  <p class="lead">Wir haben beide bei Google gearbeitet und Unternehmen und Agenturen bei ihren Kampagnen betreut. Seit über sieben Jahren machen wir das als Virtuelle Helden auf eigene Rechnung – heute nicht mehr nur in der Google-Suche, sondern überall dort, wo deine Kunden nach Antworten suchen.</p>
+  <span class="eyebrow">Über uns</span><h1>Wir sind Virtuelle Helden</h1>
+  <p class="lead">Ein Team aus vier Leuten, gegründet von Olla und Christoph. Beide haben bei Google Unternehmen und Agenturen bei ihren Kampagnen betreut. Seit über sieben Jahren machen wir das als Virtuelle Helden, heute nicht mehr nur in der Google-Suche, sondern überall dort, wo deine Kunden nach Antworten suchen.</p>
   <div class="btn-row"><a class="btn" href="/kontakt/" data-cta="hero_primary">Erstgespräch vereinbaren {ARR}</a></div></div>
  <div class="team__photo">{img('olla-christoph-virtuelle-helden.webp', 'Olla und Christoph, die Gründer von Virtuelle Helden', prio=True, lazy=False)}</div>
 </div></section>
@@ -800,7 +800,7 @@ def build_about():
  <div class="grid grid--2">
   <div><p>Bei Google waren wir Ansprechpartner für Unternehmen und Agenturen. Dort haben wir gelernt, wie die Plattform von innen funktioniert – und gesehen, wie viel Budget verloren geht, wenn Kampagnen ohne System laufen.</p>
    <p>Mit Virtuelle Helden haben wir uns selbstständig gemacht. Unser Fokus lag immer darauf, Google Ads verständlich zu machen: in der Betreuung genauso wie im Coaching.</p></div>
-  <div><p>Heute arbeiten wir mit einem kleinen Team komplett remote. Zu Google Ads sind Microsoft Ads und Werbung in ChatGPT dazugekommen. Und mit Olla als UGC Creator auch Videos für deine Anzeigen.</p>
+  <div><p>Heute sind wir zu viert und arbeiten komplett remote. Zu Google Ads sind Microsoft Ads und Werbung in ChatGPT dazugekommen. Und mit Olla als UGC Creator auch Videos für deine Anzeigen.</p>
    <p>Was gleich geblieben ist: Du arbeitest direkt mit uns. Persönlich, unkompliziert und zielorientiert.</p></div>
  </div></div></section>
 <section class="section"><div class="wrap grid grid--2">
@@ -819,8 +819,8 @@ def build_about():
   <div class="card"><h3>Ergebnisse statt Aktionismus</h3><p>Es geht nicht um viele Klicks, sondern um Anfragen, die dein Geschäft voranbringen.</p></div>
  </div></div></section>
 <section class="section"><div class="wrap">{cta_band('Lern uns kennen', '30 Minuten per Video, ganz unverbindlich. Wir freuen uns auf dich.')}</div></section>'''
-    page('/ueber-uns/', dict(title='Über uns: Olla & Christoph, Ex-Googler | Virtuelle Helden',
-                             desc='Olla und Christoph haben bei Google gearbeitet und führen seit über sieben Jahren Virtuelle Helden – persönlich, unkompliziert und zielorientiert.',
+    page('/ueber-uns/', dict(title='Über uns: das Team von Virtuelle Helden | Virtuelle Helden',
+                             desc='Virtuelle Helden ist ein Team aus vier Performance-Marketing-Profis, gegründet von den Ex-Googlern Olla und Christoph. Persönlich, unkompliziert und zielorientiert.',
                              crumbs=[('Über uns', '/ueber-uns/')]), body, 'about', 'ueber-uns')
 
 def build_refs():
@@ -863,7 +863,7 @@ def build_news():
    <p class="small" id="nl-note" style="margin:0;color:#9FB0D0">Inaktiv im Entwurf. Später: Double-Opt-in, eigenes Conversion-Ziel „newsletter_signup“.</p></form></div>
 </div></section>'''
     page('/news/', dict(title='News zu Google Ads, OpenAI Ads & KI-Werbung | Virtuelle Helden',
-                        desc='Neuigkeiten und Praxiswissen zu Google Ads, OpenAI Ads, Microsoft Ads, Werbung in KI-Antworten und UGC, erklärt von Olla und Christoph.',
+                        desc='Neuigkeiten und Praxiswissen zu Google Ads, OpenAI Ads, Microsoft Ads, Werbung in KI-Antworten und UGC, erklärt von unserem Team.',
                         crumbs=[('News', '/news/')]), body, 'news_overview', 'news', sticky_cta=False)
 
 ARTICLES = {
@@ -980,12 +980,12 @@ def build_contact():
     body = f'''<section class="hero grain page-hero" style="padding-bottom:0"><div class="wrap" style="position:relative;z-index:1">
  <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">Kontakt</span></nav>
  <span class="eyebrow">Kontakt</span><h1>Erstgespräch vereinbaren</h1>
- <p class="lead">30 Minuten per Video mit Olla oder Christoph – kostenlos und unverbindlich. Lieber schreiben? Dann schick uns eine kurze Anfrage.</p>
+ <p class="lead">30 Minuten per Video mit jemandem aus unserem Team, kostenlos und unverbindlich. Lieber schreiben? Dann schick uns eine kurze Anfrage.</p>
  <ul class="trust"><li>{CHECK}Persönliche Antwort, kein Vertriebsteam</li><li>{CHECK}Ehrliche Einschätzung, auch wenn wir nicht passen</li><li>{CHECK}Bei bestehendem Konto: kostenloser Account-Check</li></ul></div></section>'''
     body += contact_section(title='Was passt dir besser?', lead='Im Erstgespräch klären wir, wo du stehst, was dein Ziel ist und ob wir dir helfen können. Danach bekommst du eine klare Empfehlung für den nächsten Schritt.', sid='kontakt-optionen')
     body += f'''<section class="section"><div class="wrap grid grid--3">{quote('sascha')}{quote('stefan')}{quote('robin')}</div></section>'''
     page('/kontakt/', dict(title='Erstgespräch vereinbaren & Kontakt | Virtuelle Helden',
-                           desc='Buch dein kostenloses Erstgespräch mit Olla oder Christoph oder schick uns eine kurze Anfrage zu Google Ads, OpenAI Ads, Microsoft Ads, KI-Ads oder UGC.',
+                           desc='Buch dein kostenloses Erstgespräch mit unserem Team oder schick uns eine kurze Anfrage zu Google Ads, OpenAI Ads, Microsoft Ads, KI-Ads oder UGC.',
                            crumbs=[('Kontakt', '/kontakt/')]), body, 'contact', '', sticky_cta=False)
 
 def build_thanks():
