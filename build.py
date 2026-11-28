@@ -3,7 +3,7 @@
 Erzeugt statische HTML-Seiten aus wiederverwendbaren Abschnitten.
 Aufruf:  python3 build.py   ->  Seiten liegen danach im Projektordner (/, /leistungen/, …)
 """
-import json, os, html
+import json, os, html, re
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -11,6 +11,9 @@ IMG = '/assets/img/web/'
 DOMAIN = 'https://virtuellehelden.de'
 TIDYCAL = 'https://tidycal.com/heldenhafte/beratung'  # bestehender Buchungslink (nur Hinweis, im Entwurf nicht eingebunden)
 CLUB = 'https://adshelden.de/'
+# Pfad-Präfix, falls die Vorschau in einem Unterordner läuft (GitHub Pages ohne eigene Domain).
+# Leer lassen für eigene Domain (preview.virtuellehelden.de) bzw. Live-Betrieb.
+BASE = os.environ.get('VH_BASE', '/vh-relaunch-preview')
 OLLA = 'https://ugcbyolla.de/'
 
 _SIZES_FILE = os.path.join(ROOT, 'assets/img/web/_sizes.json')
@@ -190,6 +193,9 @@ def page(path, m, body, page_type, active='', sticky_cta=True, sticky_label='Ers
     out = head(m, path) + f'\n<body data-page="{page_type}"{" class=\"has-sticky\"" if sticky_cta else ""}>\n<a class="sr-only" href="#main">Zum Inhalt springen</a>\n' + header(active) + f'\n<main id="main">{body}</main>\n' + footer()
     if sticky_cta: out += sticky(sticky_label, sticky_href)
     out += '\n<script src="/assets/js/site.js" defer></script>\n</body>\n</html>\n'
+    if BASE:
+        out = re.sub(r'((?:href|src|action)=")/(?!/)', r'\1' + BASE + '/', out)
+        out = out.replace('<html lang="de">', f'<html lang="de" data-base="{BASE}">', 1)
     fp = os.path.join(ROOT, path.strip('/'), 'index.html') if path != '/' else os.path.join(ROOT, 'index.html')
     os.makedirs(os.path.dirname(fp), exist_ok=True)
     open(fp, 'w', encoding='utf-8').write(out)

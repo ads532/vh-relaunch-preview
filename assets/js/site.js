@@ -154,7 +154,7 @@
           crm_stage: 'Anfrage eingegangen'
         };
         SS.set('vh_lead', lead); // keine personenbezogenen Daten in der URL
-        location.href = '/danke/?typ=anfrage';
+        location.href = (d.documentElement.dataset.base || '') + '/danke/?typ=anfrage';
       }, 700);
     });
   });
@@ -198,7 +198,7 @@
         service: (d.querySelector('select[name="leistung"]') || {}).value || '(keine Angabe)', source_page: location.pathname,
         attribution: attribution(), crm_stage: 'Anfrage eingegangen'
       });
-      location.href = '/danke/?typ=termin';
+      location.href = (d.documentElement.dataset.base || '') + '/danke/?typ=termin';
     });
   }
 
@@ -259,7 +259,7 @@
     '<div class="dt__panel" id="dt-panel" role="region" aria-label="Demo-Tracking-Protokoll"><h4>Demo: Events im dataLayer</h4>' +
     '<p class="muted" style="margin:0 0 8px">Nichts wird gesendet. Live: GTM + Consent Mode. Leads zählen erst auf /danke/.</p><ol></ol>' +
     '<label><input type="checkbox" id="dt-fail"> Versandfehler simulieren</label>' +
-    '<p style="margin:8px 0 0"><a href="/setup-management/?utm_source=google&utm_medium=cpc&utm_campaign=demo_betreuung&gclid=DEMO123&einstieg=betreuung">Test: Einstieg über Google-Anzeige</a></p></div>';
+    '<p style="margin:8px 0 0"><a href="' + (d.documentElement.dataset.base || '') + '/setup-management/?utm_source=google&utm_medium=cpc&utm_campaign=demo_betreuung&gclid=DEMO123&einstieg=betreuung">Test: Einstieg über Google-Anzeige</a></p></div>';
   d.body.appendChild(panel);
   panel.querySelector('.dt__btn').addEventListener('click', function () {
     var o = panel.classList.toggle('open'); this.setAttribute('aria-expanded', o);
