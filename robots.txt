@@ -1,6 +1,3 @@
-# VORSCHAU – komplett gesperrt. Beim Launch ersetzen durch:
-# User-agent: *
-# Disallow: /danke/
-# Sitemap: https://virtuellehelden.de/sitemap.xml
+# VORSCHAU: komplett gesperrt. Beim Launch baut "VH_LAUNCH=1 VH_BASE= python3 build.py" die offene Fassung.
 User-agent: *
 Disallow: /

@@ -586,3 +586,20 @@ body.cc-open .dt{display:none}
 .cc__btns .btn{white-space:nowrap;padding-inline:12px;justify-content:center}
 .cc__btns [data-cc="save"]{grid-column:1/-1}
 .cc__more{grid-column:1/-1;justify-self:start;margin:4px 0 0}
+
+/* ---------- SEO/GEO: "Auf einen Blick", Kurzfassung, Datum, Artikel-FAQ ---------- */
+.glance{border-radius:var(--r-lg);background:#fff;border:1px solid var(--line);padding:var(--s6);box-shadow:0 1px 2px rgba(19,34,74,.04),0 12px 32px -16px rgba(19,34,74,.12)}
+.glance__title{font-size:1.25rem;margin:0 0 var(--s4)}
+.glance dl{margin:0;display:grid;gap:0}
+.glance dl>div{display:grid;gap:4px;padding:12px 0;border-top:1px solid var(--line)}
+.glance dt{font-family:var(--f-display);font-weight:700;color:var(--navy);font-size:.95rem}
+.glance dd{margin:0;line-height:1.6}
+@media (min-width:760px){.glance dl>div{grid-template-columns:200px 1fr;gap:24px}}
+.tldr{background:var(--teal-50);border:1px solid var(--teal-100);border-left:4px solid var(--teal);border-radius:var(--r);padding:var(--s5);margin:0 0 var(--s6)}
+.tldr strong{display:block;font-family:var(--f-display);color:var(--navy);margin-bottom:8px}
+.tldr ul{margin:0;padding-left:1.1em}.tldr li{margin-bottom:4px}
+.post__date{font-size:.82rem;color:var(--muted, #5A6785);align-self:center}
+.faq--article{margin-top:var(--s4)}
+.article-meta a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.article-meta a:hover{color:var(--teal-700)}
+.article-meta a:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:2px}

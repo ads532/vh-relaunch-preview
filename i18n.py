@@ -22,6 +22,23 @@ LETTER = re.compile(r'[A-Za-zÄÖÜäöüß]')
 TAG = re.compile(r'<[^>]+>')
 
 
+FAQ_ITEM = re.compile(r'<details><summary>(.*?)</summary><div class="faq__a">(.*?)</div></details>', re.S)
+
+
+def plain(h):
+    import html as _h
+    return re.sub(r'\s+', ' ', _h.unescape(TAG.sub(' ', h))).strip().replace(' .', '.').replace(' ,', ',')
+
+
+def faq_ld(src):
+    """FAQPage-Daten aus den sichtbaren FAQ-Blöcken einer Seite (für DE und EN gleich)."""
+    items = FAQ_ITEM.findall(src)
+    if not items:
+        return None
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in items]}
+
+
 def pages():
     out = []
     for dp, dns, fns in os.walk(ROOT):
@@ -231,9 +248,24 @@ def build():
                 obj = json.loads(m.group(2))
             except Exception:
                 return m.group(0)
+            if isinstance(obj, dict) and obj.get('@type') == 'FAQPage':
+                fl = faq_ld(out)  # aus den bereits übersetzten FAQ-Blöcken neu bauen
+                return m.group(1) + json.dumps(fl or obj, ensure_ascii=False) + m.group(3)
             def walk(o):
                 if isinstance(o, dict):
-                    return {k: (T(v) if isinstance(v, str) and k in ('h1', 'lead', 'description', 'headline', 'serviceType') and LETTER.search(v) else walk(v)) for k, v in o.items()}
+                    r = {}
+                    for k, v in o.items():
+                        if isinstance(v, str) and k in ('h1', 'lead', 'description', 'headline', 'serviceType') and LETTER.search(v):
+                            r[k] = T(v)
+                        elif isinstance(v, str) and k in ('name', 'jobTitle', 'alternateName', 'abstract'):
+                            r[k] = tr.get(key(v)) or v  # weich: nur übersetzen, wenn vorhanden (Eigennamen bleiben)
+                        elif k == 'inLanguage':
+                            r[k] = 'en'
+                        elif isinstance(v, str) and k in ('url', '@id', 'item', 'mainEntityOfPage') and v.startswith('https://virtuellehelden.de/') and '/assets/' not in v and '/en/' not in v and not v.startswith('https://virtuellehelden.de/#') and v != 'https://virtuellehelden.de/':
+                            r[k] = v.replace('https://virtuellehelden.de/', 'https://virtuellehelden.de/en/', 1)
+                        else:
+                            r[k] = walk(v)
+                    return r
                 if isinstance(o, list):
                     return [walk(v) for v in o]
                 return o

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Virtuelle Helden – Relaunch-Entwurf, Runde 1.
+"""Virtuelle Helden – Relaunch.
 Erzeugt statische HTML-Seiten aus wiederverwendbaren Abschnitten.
 Aufruf:  python3 build.py   ->  Seiten liegen danach im Projektordner (/, /leistungen/, …)
 """
 import json, os, html, re
 from PIL import Image
+from i18n import faq_ld
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 IMG = '/assets/img/web/'
@@ -14,7 +15,12 @@ CLUB = 'https://adshelden.de/'
 # Pfad-Präfix, falls die Vorschau in einem Unterordner läuft (GitHub Pages ohne eigene Domain).
 # Leer lassen für eigene Domain (preview.virtuellehelden.de) bzw. Live-Betrieb.
 BASE = os.environ.get('VH_BASE', '/vh-relaunch-preview')
+# Launch-Schalter: VH_LAUNCH=1 VH_BASE= python3 build.py
+# -> indexierbar (robots index,follow), ohne Vorschau-Leiste, robots.txt für Suchmaschinen und KI-Crawler offen.
+LAUNCH = os.environ.get('VH_LAUNCH') == '1'
 OLLA = 'https://ugcbyolla.de/'
+STAND = 'Dezember 2026'      # Stand der Angaben zu KI-Werbekanälen
+UPDATED = '2026-12-20'       # dateModified für Seiten und Sitemap
 
 _SIZES_FILE = os.path.join(ROOT, 'assets/img/web/_sizes.json')
 try: _SIZES = json.load(open(_SIZES_FILE))
@@ -125,6 +131,12 @@ def head(m, path):
         ld = ld + [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "name": n, "item": DOMAIN + u} for i, (n, u) in enumerate([('Startseite', '/')] + crumbs)]}]
     ldh = ''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)
+    robots = m.get('robots') or ('index, follow, max-image-preview:large, max-snippet:-1' if LAUNCH else 'noindex, nofollow')
+    extra = ''
+    if m.get('published'):
+        extra += f'<meta property="article:published_time" content="{m["published"]}">\n<meta property="article:modified_time" content="{m.get("modified", m["published"])}">\n'
+    if m.get('author'):
+        extra += f'<meta name="author" content="{E(m["author"])}">\n'
     return f'''<!doctype html>
 <html lang="de">
 <head>
@@ -132,8 +144,7 @@ def head(m, path):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
-<!-- VORSCHAU: noindex/nofollow. Beim Launch entfernen, Canonical bleibt. -->
-<meta name="robots" content="{m.get('robots', 'noindex, nofollow')}">
+<meta name="robots" content="{robots}">
 <link rel="canonical" href="{DOMAIN}{path}">
 <link rel="alternate" hreflang="de" href="{DOMAIN}{path}">
 <link rel="alternate" hreflang="en" href="{DOMAIN}/en{path}">
@@ -151,7 +162,9 @@ try{{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c){{gtag('consent',
 <meta property="og:description" content="{E(desc)}">
 <meta property="og:url" content="{DOMAIN}{path}">
 <meta property="og:image" content="{DOMAIN}{IMG}{og}">
-<meta name="twitter:card" content="summary_large_image">
+{extra}<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{E(m.get('ogtitle', title))}">
+<meta name="twitter:description" content="{E(desc)}">
 <link rel="icon" type="image/png" href="{IMG}favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Launch: Schriften lokal hosten (DSGVO), statt Google Fonts zu laden -->
@@ -165,7 +178,7 @@ def header(active):
     drop = ''.join(f'<a href="{s["url"]}"><strong>{s["name"]}</strong><small>{s["short"]}</small></a>' for s in sea)
     msub = ''.join(f'<li class="sub"><a href="{s["url"]}">{s["name"]}</a></li>' for s in sea)
     def cur(k): return ' aria-current="page"' if active == k else ''
-    return f'''<div class="preview-bar"><strong>Entwurf Runde 2</strong> · Vorschau, nicht im Suchindex · Formulare, Buchung &amp; Tracking sind Demos</div>
+    return f'''{'' if LAUNCH else '<div class="preview-bar"><strong>Vorschau</strong> · nicht im Suchindex · Formulare, Buchung &amp; Tracking sind Demos</div>'}
 <header class="site-header">
  <div class="wrap nav">
   <a class="nav__logo" href="/" aria-label="Virtuelle Helden, zur Startseite">{img('virtuelle-helden-logo.png', 'Virtuelle Helden', lazy=False)}</a>
@@ -217,6 +230,8 @@ def sticky(label='Erstgespräch vereinbaren', href='/kontakt/'):
     return f'<div class="sticky-cta" aria-hidden="false"><a class="btn" href="{href}" data-cta="sticky_mobile">{label} {ARR}</a></div>'
 
 def page(path, m, body, page_type, active='', sticky_cta=True, sticky_label='Erstgespräch vereinbaren', sticky_href='/kontakt/'):
+    fl = faq_ld(body)  # FAQPage-Daten aus den sichtbaren Fragen (gleiche Funktion baut die englische Fassung)
+    if fl: m = dict(m, ld=m.get('ld', []) + [fl])
     out = head(m, path) + f'\n<body data-page="{page_type}"{" class=\"has-sticky\"" if sticky_cta else ""}>\n<a class="sr-only" href="#main">Zum Inhalt springen</a>\n' + header(active) + f'\n<main id="main">{body}</main>\n' + footer()
     if sticky_cta: out += sticky(sticky_label, sticky_href)
     out += COOKIE_BANNER
@@ -318,15 +333,15 @@ def contact_section(preselect='', title='Lass uns über dein Vorhaben sprechen',
 KI_CHANNELS = [
     ('live', 'Live in Deutschland', 'ChatGPT', 'OpenAI Ads', 'Seit dem 24. August 2026 zeigt ChatGPT auch in Deutschland Anzeigen, gekennzeichnet unter der Antwort. Buchbar über den Ads Manager von OpenAI, auch ohne Agentur.', '/openai-ads/', 'Zu OpenAI Ads'),
     ('live', 'Live in Deutschland', 'Google: KI-Übersichten', 'Google Ads', 'Deine Such-, Shopping- und Performance-Max-Anzeigen können über und unter den KI-Übersichten erscheinen. Anzeigen direkt in der Übersicht gibt es bisher nur auf Englisch in ausgewählten Ländern.', '/setup-management/', 'Zu Google Ads'),
-    ('soon', 'Noch nicht in DE', 'Google AI Mode', 'Google Ads', 'Im KI-Modus der Google-Suche testet Google Anzeigen, zuerst in den USA. Für Deutschland gibt es noch keinen Termin. Gebucht wird später voraussichtlich über Google Ads.', '', ''),
-    ('soon', 'Offen', 'Gemini-App', 'noch kein Angebot', 'In der Gemini-App gibt es bisher keine Werbung. Google hat Anzeigen dort aber ausdrücklich nicht ausgeschlossen. Wir beobachten das und melden uns, sobald es konkret wird.', '', ''),
+    ('soon', 'Noch nicht in DE', 'Google AI Mode', 'Google Ads', 'Im KI-Modus der Google-Suche zeigt Google Anzeigen bisher in den USA und einigen weiteren Ländern, jeweils auf Englisch. Für Deutschland gibt es noch keinen Termin. Gebucht wird später voraussichtlich über Google Ads.', '', ''),
+    ('soon', 'Offen', 'Gemini-App', 'noch kein Angebot', 'In der Gemini-App gibt es bisher keine Werbung. Google baut dafür aber ein eigenes Werbeteam auf. Wir beobachten das und melden uns, sobald es konkret wird.', '', ''),
 ]
 def ki_channels():
     out = ''
     for st, label, name, via, text, url, cta in KI_CHANNELS:
         link = f'<a class="link-arrow" href="{url}">{cta} {LARR}</a>' if url else ''
         out += f'<div class="card kch kch--{st}"><span class="kch__st">{label}</span><h3>{name}</h3><p class="kch__via">Gebucht über: <b>{via}</b></p><p>{text}</p>{link}</div>'
-    return f'<div class="kch-grid">{out}</div><p class="small muted" style="margin-top:16px">Stand: November 2026. Der Markt bewegt sich schnell, deshalb prüfen wir diese Übersicht regelmäßig.</p>'
+    return f'<div class="kch-grid">{out}</div><p class="small muted" style="margin-top:16px">Stand: {STAND}. Der Markt bewegt sich schnell, deshalb prüfen wir diese Übersicht regelmäßig.</p>'
 
 def chat_visual():
     return '''<div class="chat" role="img" aria-label="Illustration: Unter einer KI-Antwort in einem Chat erscheint eine gekennzeichnete Anzeige.">
@@ -366,43 +381,106 @@ def services_block(h_tag='h2'):
  <a class="chip" href="/setup-management/#setup">Google Ads Setup</a><a class="chip" href="/setup-management/#betreuung">Google Ads Betreuung</a>
  <a class="chip" href="/sea/">Was ist SEA?</a><a class="chip" href="/google-ads-coaching/#adshelden-club">Adshelden Club</a></div>'''
 
+# Beiträge: neueste zuerst. 'date' = Veröffentlichung, 'mod' = letzte inhaltliche Prüfung.
+# Vor dem Launch: Datum auf den tatsächlichen Veröffentlichungstag setzen.
 NEWS = [
-    dict(slug='werbung-in-ki-antworten', cat='KI-Ads', color='teal', icon='illu-ki-sichtbarkeit.webp', read='7 Min.',
-         title='Werbung in KI-Antworten: Wo du in Deutschland heute schon werben kannst',
-         teaser='ChatGPT, Googles KI-Übersichten, Gemini und Microsoft: ein nüchterner Überblick, was buchbar ist, was getestet wird und was bisher nur Gerücht ist.',
+    dict(slug='google-ads-coaching-finden', cat='Coaching', color='navy', icon='illu-coaching.webp', read='8 Min.', date='2026-12-18',
+         title='Google Ads Coaching: So findest du den passenden Coach',
+         seo='Google Ads Coaching: Woran du einen guten Coach erkennst',
+         teaser='Einzelstunden, Gruppe oder Programm? Woran du ein gutes Google Ads Coaching erkennst, welche Warnsignale es gibt und welche Fragen du vorher stellen solltest.',
+         svc='coaching', author='christoph'),
+    dict(slug='in-chatgpt-sichtbar-werden', cat='KI-Ads', color='teal', icon='illu-ki-sichtbarkeit.webp', read='7 Min.', date='2026-12-11',
+         title='In ChatGPT sichtbar werden: Welche Wege es gibt und was davon bezahlt ist',
+         seo='KI-Sichtbarkeit: So wirst du in ChatGPT sichtbar',
+         teaser='KI-Sichtbarkeit, GEO, KI-Ads: was hinter den Begriffen steckt, was du selbst beeinflussen kannst und wo Werbung ins Spiel kommt.',
          svc='ki-ads', author='christoph'),
-    dict(slug='werbung-in-chatgpt', cat='OpenAI Ads', color='gold', icon='illu-openai-ads.webp', read='8 Min.',
+    dict(slug='google-ads-agentur-oder-selbst-machen', cat='Google Ads', color='gold', icon='illu-google-ads-management.webp', read='8 Min.', date='2026-12-04',
+         title='Google Ads selbst machen, Coaching oder Agentur? Eine ehrliche Entscheidungshilfe',
+         seo='Google Ads Agentur, Coaching oder selbst machen?',
+         teaser='Drei Wege zu Kampagnen, die sich rechnen. Wann sich welcher lohnt, was jeder an Zeit und Geld kostet und woran du eine gute Google Ads Agentur erkennst.',
+         svc='google-ads-betreuung', author='christoph'),
+    dict(slug='werbung-in-ki-antworten', cat='KI-Ads', color='teal', icon='illu-ki-sichtbarkeit.webp', read='8 Min.', date='2026-11-27', mod=UPDATED,
+         title='Werbung in KI-Antworten: Wo du in Deutschland heute schon werben kannst',
+         seo='Werbung in KI-Antworten: Was in Deutschland buchbar ist',
+         teaser='ChatGPT, Googles KI-Übersichten, AI Mode, Gemini und Microsoft: ein nüchterner Überblick, was buchbar ist, was getestet wird und was bisher nur Gerücht ist.',
+         svc='ki-ads', author='christoph'),
+    dict(slug='werbung-in-chatgpt', cat='OpenAI Ads', color='gold', icon='illu-openai-ads.webp', read='9 Min.', date='2026-11-20', mod=UPDATED,
          title='Werbung in ChatGPT: Was OpenAI Ads sind und für wen sich ein Test lohnt',
-         teaser='Wo die Anzeigen erscheinen, wer sie sieht, was ein Test kostet und welche fünf Fragen du vor dem ersten Euro klären solltest.',
+         seo='Werbung in ChatGPT: OpenAI Ads in Deutschland erklärt',
+         teaser='Wo die Anzeigen erscheinen, wer sie sieht, wie du sie buchst und welche fünf Fragen du vor dem ersten Euro klären solltest.',
          svc='openai-ads', author='christoph'),
-    dict(slug='performance-marketing-und-ki', cat='Google Ads', color='navy', icon='illu-google-ads-management.webp', read='6 Min.',
+    dict(slug='performance-marketing-und-ki', cat='Google Ads', color='navy', icon='illu-google-ads-management.webp', read='7 Min.', date='2026-11-13',
          title='Performance Marketing und KI: Was sich ändert und was gleich bleibt',
+         seo='Performance Marketing und KI: Was sich wirklich ändert',
          teaser='Automatische Gebote, KI-Übersichten, Werbung im Chat. Warum die Grundregeln trotzdem dieselben sind und wo du jetzt genauer hinschauen solltest.',
          svc='google-ads-betreuung', author='christoph'),
-    dict(slug='ugc-fuer-meta-ads', cat='UGC', color='teal', icon='illu-sprechblase.webp', read='6 Min.',
+    dict(slug='ugc-fuer-meta-ads', cat='UGC', color='teal', icon='illu-sprechblase.webp', read='7 Min.', date='2026-11-06',
          title='UGC für Meta Ads und YouTube: So testest du Creator-Videos richtig',
+         seo='UGC für Meta Ads und YouTube richtig testen',
          teaser='Warum ein gutes UGC-Video selten reicht, wie viele Hooks du brauchst und woran du nach zwei Wochen erkennst, was funktioniert.',
          svc='ugc', author='olla'),
-    dict(slug='microsoft-ads-als-ergaenzung', cat='Microsoft Ads', color='navy', icon='illu-microsoft-ads.webp', read='5 Min.',
+    dict(slug='microsoft-ads-als-ergaenzung', cat='Microsoft Ads', color='navy', icon='illu-microsoft-ads.webp', read='6 Min.', date='2026-10-30',
          title='Microsoft Ads als Ergänzung zu Google Ads: Wann sich der zweite Suchkanal lohnt',
+         seo='Microsoft Ads als Ergänzung zu Google Ads: lohnt sich das?',
          teaser='Warum der Import aus Google Ads ein guter Start ist, aber nicht das Ende. Und woran du erkennst, ob Microsoft Ads für dich passt.',
          svc='microsoft-ads', author='christoph'),
 ]
+MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
+def de_date(iso):
+    y, mo, d = iso.split('-'); return f'{int(d)}. {MONATE[int(mo) - 1]} {y}'
 def post_card(n, feature=False):
     return f'''<a class="post{' post--feature' if feature else ''}" href="/news/{n['slug']}/" data-cta="news_card" data-cat="{n['cat']}">
  <div class="post__img post__img--{n['color']}">{img(n['icon'], '')}</div>
- <div class="post__body"><div class="post__meta"><span class="tag">{n['cat']}</span><span class="tag tag--draft">Entwurf</span></div>
+ <div class="post__body"><div class="post__meta"><span class="tag">{n['cat']}</span><time class="post__date" datetime="{n['date']}">{de_date(n['date'])}</time></div>
  <h3>{n['title']}</h3><p>{n['teaser']}</p><span class="link-arrow">Beitrag lesen {LARR}</span></div></a>'''
 
-ORG_LD = {"@context": "https://schema.org", "@type": "ProfessionalService", "name": "Virtuelle Helden", "legalName": "Virtuelle Helden Ltd", "url": DOMAIN + "/",
+# Strukturierte Daten: eine Organisation, zwei Personen, feste @ids, damit Suchmaschinen und KI-Systeme
+# Agentur, Gründer und Leistungen eindeutig miteinander verknüpfen. Vor Launch: LinkedIn-Profile in sameAs ergänzen.
+ORG_ID, CHR_ID, OLLA_ID = DOMAIN + '/#organization', DOMAIN + '/#christoph', DOMAIN + '/#olla'
+PERSON_CHR = {"@type": "Person", "@id": CHR_ID, "name": "Christoph Pössnicker", "alternateName": "Christoph Poessnicker",
+              "jobTitle": "Gründer, Google-Ads-Experte und Google-Ads-Coach", "worksFor": {"@id": ORG_ID},
+              "description": "Ehemaliger Google-Mitarbeiter, Mitgründer von Virtuelle Helden und Coach im Adshelden Club. Betreut Google Ads, Microsoft Ads und OpenAI Ads.",
+              "url": DOMAIN + "/ueber-uns/", "image": DOMAIN + IMG + "christoph-poessnicker-google-ads.webp",
+              "knowsAbout": ["Google Ads", "Google Ads Coaching", "Microsoft Advertising", "OpenAI Ads", "Werbung in ChatGPT", "Performance Max", "Conversion-Tracking"],
+              "sameAs": [CLUB]}
+PERSON_OLLA = {"@type": "Person", "@id": OLLA_ID, "name": "Olla Gerber", "alternateName": "Olga Gerber",
+               "jobTitle": "Gründerin, Performance Marketing und UGC Creator", "worksFor": {"@id": ORG_ID},
+               "description": "Ehemalige Google-Mitarbeiterin, Mitgründerin von Virtuelle Helden. Plant seit 2018 Kampagnen und produziert UGC-Videos für Anzeigen.",
+               "url": DOMAIN + "/ueber-uns/", "image": DOMAIN + IMG + "olla-gerber-ugc-creator.webp",
+               "knowsAbout": ["Performance Marketing", "Google Ads", "UGC", "Meta Ads", "YouTube Ads", "TikTok Ads"],
+               "sameAs": [OLLA]}
+ORG_LD = {"@context": "https://schema.org", "@type": ["ProfessionalService", "Organization"], "@id": ORG_ID,
+          "name": "Virtuelle Helden", "legalName": "Virtuelle Helden Ltd", "url": DOMAIN + "/",
           "address": {"@type": "PostalAddress", "streetAddress": "Apostolou Pavlou 16, Floor 2", "postalCode": "8046", "addressLocality": "Paphos", "addressCountry": "CY"},
-          "logo": DOMAIN + IMG + "virtuelle-helden-logo.png", "email": "info@virtuellehelden.de", "telephone": "+491794239133",
-          "description": "Performance-Marketing-Agentur für Google Ads, OpenAI Ads, Microsoft Ads und Werbung in KI-Antworten.",
-          "founder": [{"@type": "Person", "name": "Olla Gerber"}, {"@type": "Person", "name": "Christoph Pössnicker"}],
-          "areaServed": ["DE", "AT", "CH"], "sameAs": ["https://www.instagram.com/virtuellehelden/"]}
-def svc_ld(name, path, desc):
-    return [{"@context": "https://schema.org", "@type": "Service", "name": name, "serviceType": name, "description": desc,
-             "provider": {"@type": "Organization", "name": "Virtuelle Helden", "url": DOMAIN + "/"}, "areaServed": ["DE", "AT", "CH"], "url": DOMAIN + path}]
+          "logo": DOMAIN + IMG + "virtuelle-helden-logo.png", "image": DOMAIN + IMG + "og-virtuelle-helden.jpg",
+          "email": "info@virtuellehelden.de", "telephone": "+491794239133",
+          "description": "Google-Ads-Agentur und Google Partner, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker. Betreut Google Ads, OpenAI Ads (Werbung in ChatGPT) und Microsoft Ads, bietet Google Ads Coaching und produziert UGC-Videos für Anzeigen. Team aus vier Personen, Kunden im DACH-Raum.",
+          "slogan": "Persönlich, unkompliziert, zielorientiert.",
+          "founder": [{"@id": OLLA_ID}, {"@id": CHR_ID}], "numberOfEmployees": {"@type": "QuantitativeValue", "value": 4},
+          "areaServed": [{"@type": "Country", "name": "Deutschland"}, {"@type": "Country", "name": "Österreich"}, {"@type": "Country", "name": "Schweiz"}],
+          "availableLanguage": ["de", "en"],
+          "knowsAbout": ["Google Ads", "Google Ads Coaching", "OpenAI Ads", "Werbung in ChatGPT", "KI-Ads", "Microsoft Advertising", "SEA", "Performance Max", "Conversion-Tracking", "UGC-Videos"],
+          "award": "Google Partner",
+          "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Leistungen", "itemListElement": [
+              {"@type": "Offer", "itemOffered": {"@type": "Service", "name": n, "url": DOMAIN + u}} for n, u in [
+                  ("Google Ads Setup und Betreuung", "/setup-management/"), ("OpenAI Ads (Werbung in ChatGPT)", "/openai-ads/"),
+                  ("Microsoft Ads", "/microsoft-ads/"), ("Google Ads Coaching", "/google-ads-coaching/"),
+                  ("KI-Ads (Werbung in KI-Antworten)", "/ki-ads/"), ("UGC-Videos für Anzeigen", "/ugc-videos/")]]},
+          "sameAs": [GP_URL, "https://www.instagram.com/virtuellehelden/"]}
+SITE_LD = {"@context": "https://schema.org", "@type": "WebSite", "@id": DOMAIN + "/#website", "url": DOMAIN + "/", "name": "Virtuelle Helden",
+           "inLanguage": "de", "publisher": {"@id": ORG_ID}}
+PEOPLE_LD = {"@context": "https://schema.org", "@graph": [PERSON_CHR, PERSON_OLLA]}
+def svc_ld(name, path, desc, extra=None):
+    d = {"@context": "https://schema.org", "@type": "Service", "name": name, "serviceType": name, "description": desc,
+         "provider": {"@id": ORG_ID, "@type": "Organization", "name": "Virtuelle Helden", "url": DOMAIN + "/"},
+         "areaServed": ["DE", "AT", "CH"], "url": DOMAIN + path, "inLanguage": "de"}
+    if extra: d.update(extra)
+    return [d]
+
+def glance(title, rows):
+    """'Auf einen Blick': kurze, eindeutige Fakten. Leicht zitierbar für Suchmaschinen und KI-Assistenten."""
+    dl = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in rows)
+    return f'<div class="glance"><h2 class="glance__title">{title}</h2><dl>{dl}</dl></div>'
 
 # Abgrenzung "kein SEO / kein GEO": gemeinsame Antworten, auf Startseite, SEA- und KI-Ads-Seite genutzt
 FAQ_NO_SEO = ('Macht ihr auch SEO oder KI-Sichtbarkeit im organischen Sinne (GEO)?', '<p>Nein. Wir machen ausschließlich <strong>bezahlte Werbung</strong>: Google Ads, OpenAI Ads, Microsoft Ads und weitere Werbeformen in KI-Umgebungen. Suchmaschinenoptimierung (SEO) und die Optimierung dafür, in KI-Antworten organisch genannt zu werden (oft GEO genannt), bieten wir nicht an.</p>')
@@ -411,7 +489,9 @@ FAQ_HOME = [
     FAQ_NO_SEO,
     FAQ_KI_VS_GEO,
     ('Was heißt eigentlich SEA?', '<p>SEA steht für Search Engine Advertising, also bezahlte Anzeigen in Suchmaschinen. Du kennst sie als die Einträge mit dem Hinweis „Gesponsert“ über und unter den Suchergebnissen. Inzwischen gehören für uns auch Anzeigen in KI-Assistenten wie ChatGPT dazu, weil sie nach demselben Prinzip funktionieren: Jemand hat eine Frage, und du bist mit der passenden Antwort da. <a href="/sea/">Mehr zu SEA</a></p>'),
-    ('Gibt es schon Werbung in Gemini?', '<p>In der Gemini-App bisher nicht (Stand November 2026). Google hat Anzeigen dort aber nicht ausgeschlossen. Schon heute erscheinen Google-Ads-Anzeigen über und unter den KI-Übersichten in der Google-Suche. Den aktuellen Stand fassen wir auf der Seite <a href="/ki-ads/">KI-Ads</a> zusammen.</p>'),
+    ('Gibt es schon Werbung in Gemini?', '<p>In der Gemini-App bisher nicht (Stand Dezember 2026). Google bereitet Anzeigen dort vor, einen Termin gibt es aber noch nicht. Schon heute erscheinen Google-Ads-Anzeigen über und unter den KI-Übersichten in der Google-Suche. Den aktuellen Stand fassen wir auf der Seite <a href="/ki-ads/">KI-Ads</a> zusammen.</p>'),
+    ('Bietet ihr Google Ads Coaching an?', '<p>Ja. Christoph Pössnicker, ehemals bei Google, gibt <a href="/google-ads-coaching/">Google Ads Coaching</a> als Einzelcoaching, als Gruppen-Workshop und im 12-wöchigen Adshelden Club. Gearbeitet wird immer im eigenen Konto, remote per Video.</p>'),
+    ('Kann ich mit euch Werbung in ChatGPT schalten?', '<p>Ja. Seit dem 24. August 2026 gibt es Anzeigen in ChatGPT auch in Deutschland. Wir prüfen, ob der Kanal zu deinem Angebot passt, richten <a href="/openai-ads/">OpenAI Ads</a> mit Conversion-Messung ein und setzen einen ersten Test mit klaren Kriterien auf.</p>'),
     ('Wie startet eine Zusammenarbeit?', '<p>Mit einem kostenlosen Erstgespräch. Hast du schon ein Google-Ads-Konto, schauen wir es uns vorab an und besprechen, wo wir Potenzial sehen. Danach bekommst du ein individuelles Angebot.</p>'),
     ('Macht ihr auch Meta Ads?', '<p>Die Kampagnen bei Meta oder TikTok betreuen wir nicht. Olla dreht aber <a href="/ugc-videos/">UGC-Videos</a>, die genau für diese Anzeigen gemacht sind, und liefert sie so, dass du oder deine Agentur sie direkt testen können.</p>'),
     ('Ist Google Ads nicht Geldverschwendung?', '<p>Nicht, wenn Struktur, Keywords und Tracking stimmen. Geld geht meistens dort verloren, wo Anzeigen auf zu breite Suchbegriffe laufen oder niemand misst, welche Klicks zu Anfragen führen. Genau das schauen wir uns im Erstgespräch mit dir an.</p>'),
@@ -422,7 +502,7 @@ def build_home():
     body = hero(
         'Performance Marketing für <span class="hl">Suche und KI</span>',
         'Wir bringen deine Anzeigen dorthin, wo deine Kunden fragen: in die Google-Suche, zu Microsoft und neuerdings auch in ChatGPT. Persönlich betreut von einem erfahrenen Expertenteam.',
-        'Performance-Marketing-Agentur', duo(), secondary=('SEA-Leistungen ansehen', '/sea/'),
+        'Google Ads Agentur · Performance Marketing', duo(), secondary=('SEA-Leistungen ansehen', '/sea/'),
         trust=['Gegründet von Ex-Googlern', 'Über 7 Jahre Erfahrung als Agentur'], badge=True)
     body += logos()
     body += f'''<section class="section" id="leistungen"><div class="wrap">
@@ -453,11 +533,19 @@ def build_home():
     body += f'''<section class="section section--white"><div class="wrap">
  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;column-gap:16px">{sec_head('News', 'Aktuelles aus Suche und KI').replace('class="sec-head"','class="sec-head" style="margin-bottom:16px"')}<a class="link-arrow sec-link" href="/news/">Alle Beiträge {LARR}</a></div>
  <div class="grid grid--3">{posts}</div></div></section>'''
+    body += f'''<section class="section section--white" style="padding-top:0"><div class="wrap">{glance('Virtuelle Helden auf einen Blick', [
+        ('Wer wir sind', 'Google-Ads-Agentur und Google Partner, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker. Heute ein Team aus vier Leuten.'),
+        ('Was wir machen', '<a href="/setup-management/">Google Ads</a> (Setup und Betreuung), <a href="/openai-ads/">OpenAI Ads</a> (Werbung in ChatGPT), <a href="/microsoft-ads/">Microsoft Ads</a>, <a href="/google-ads-coaching/">Google Ads Coaching</a> und <a href="/ugc-videos/">UGC-Videos</a> für Anzeigen.'),
+        ('Was wir nicht machen', 'SEO und organische Optimierung für KI-Antworten (GEO). Wir machen ausschließlich bezahlte Werbung.'),
+        ('Erfahrung', 'Über sieben Jahre als Agentur, rund 5 Mio. € Werbebudget pro Jahr für Kunden aus Weiterbildung, Reisen, E-Commerce, Gastronomie und von Agenturen.'),
+        ('Für wen', 'Unternehmen, Selbstständige und Agenturen in Deutschland, Österreich und der Schweiz.'),
+        ('Wie', 'Komplett remote, mit Sitz auf Zypern. Start immer mit einem kostenlosen Erstgespräch, bei bestehendem Konto mit Account-Check.')])}</div></section>'''
     body += faq(FAQ_HOME)
     body += contact_section()
-    page('/', dict(title='Performance Marketing Agentur für Suche & KI | Virtuelle Helden',
-                   desc='Google Ads, OpenAI Ads und Microsoft Ads: Unser Expertenteam, gegründet von zwei Ex-Googlern, betreut deine Kampagnen persönlich, auch für Werbung in KI-Antworten. Jetzt Erstgespräch vereinbaren.',
-                   ld=[ORG_LD]), body, 'home')
+    page('/', dict(title='Google Ads Agentur & Werbung in ChatGPT | Virtuelle Helden',
+                   ogtitle='Virtuelle Helden: Performance Marketing für Suche und KI',
+                   desc='Google-Ads-Agentur und Google Partner, gegründet von zwei Ex-Googlern: Google Ads, OpenAI Ads (ChatGPT-Werbung), Microsoft Ads und Google Ads Coaching. Persönlich betreut von unserem Expertenteam.',
+                   ld=[ORG_LD, SITE_LD, PEOPLE_LD]), body, 'home')
 
 def build_sea():
     cards = ''.join(svc_card(SVC[k]) for k in SEA_MENU)
@@ -489,15 +577,21 @@ def build_sea():
     body += faq([FAQ_NO_SEO, ('Welcher SEA-Kanal ist der wichtigste?', '<p>Für fast alle Unternehmen in Deutschland ist es Google Ads, weil dort mit Abstand am meisten gesucht wird. Microsoft Ads und OpenAI Ads sind gute Ergänzungen, wenn Google stabil läuft.</p>'),
                  ('Wie viel Budget brauche ich?', '<p>Das hängt von deiner Branche und den Klickpreisen ab. Im Erstgespräch schätzen wir mit dir ab, welches Budget nötig ist, damit nach einigen Wochen belastbare Zahlen vorliegen.</p>')], 'Fragen zu SEA')
     page('/sea/', dict(title='SEA Agentur: Google Ads, OpenAI Ads & Microsoft Ads | Virtuelle Helden',
-                       desc='Was ist SEA und welcher Kanal passt zu dir? Wir betreuen Google Ads, OpenAI Ads und Microsoft Ads und bieten Google Ads Coaching. Ausschließlich bezahlte Werbung, kein SEO.',
+                       desc='Was ist SEA und welcher Kanal passt zu dir? Als Google Partner betreuen wir Google Ads, OpenAI Ads und Microsoft Ads und bieten Google Ads Coaching. Ausschließlich bezahlte Werbung, kein SEO.',
                        crumbs=[('SEA', '/sea/')]), body, 'service_overview', 'sea')
 
 def build_ki():
-    body = hero('KI-Ads: Werbung in ChatGPT &amp; Co.',
+    body = hero('KI-Ads: Mit Werbung sichtbar in ChatGPT &amp; Co.',
                 'Immer mehr Menschen fragen eine KI, bevor sie suchen. Seit 2026 kannst du dort gezielt werben: in ChatGPT und rund um Googles KI-Übersichten. Wir zeigen dir, welche Möglichkeiten es in Deutschland schon gibt, welche gerade kommen, und starten mit dir den ersten Test.',
                 'KI-Ads · Werbung in KI-Antworten', chat_visual(), crumbs=[('KI-Ads', None)],
                 primary=('Erstgespräch vereinbaren', '/kontakt/?leistung=ki-ads'), secondary=('Was geht schon?', '#kanaele'),
-                trust=['Nur bezahlte Werbung, kein SEO', 'Stand November 2026', 'Erfahrung aus Google &amp; Microsoft Ads'])
+                trust=['Nur bezahlte Werbung, kein SEO', f'Stand {STAND}', 'Erfahrung aus Google &amp; Microsoft Ads'])
+    body += f'''<section class="section section--tight section--white"><div class="wrap">{glance('KI-Ads auf einen Blick', [
+        ('Was sind KI-Ads?', 'Bezahlte, gekennzeichnete Anzeigen in oder neben den Antworten von KI-Assistenten und KI-Suchfunktionen.'),
+        ('Wo geht das in Deutschland?', f'In ChatGPT (über OpenAI Ads, seit 24. August 2026) und rund um Googles KI-Übersichten (über Google Ads). AI Mode und Gemini: noch nicht. Stand {STAND}.'),
+        ('Was wir übernehmen', 'Eignung prüfen, Konto und Conversion-Messung einrichten, Anzeigen und Landingpages erstellen, Test auswerten.'),
+        ('Was wir nicht machen', 'Organische KI-Sichtbarkeit (GEO) und SEO. Für die Nennung in der Antwort selbst kann man nicht bezahlen.'),
+        ('Wer dahintersteht', 'Virtuelle Helden, Google Partner, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker.')])}</div></section>'''
     body += f'''<section class="section section--white" id="kanaele"><div class="wrap">
  {sec_head('Kanal für Kanal', 'Wo du in KI-Umgebungen werben kannst', 'Kurz und ohne Hype: was in Deutschland buchbar ist, was getestet wird und was bisher nur angekündigt ist.')}
  {ki_channels()}
@@ -516,26 +610,27 @@ def build_ki():
     body += faq([
         FAQ_KI_VS_GEO,
         FAQ_NO_SEO,
-        ('Kommen Anzeigen in Gemini?', '<p>Stand November 2026 gibt es in der Gemini-App keine Werbung. Google hatte Pläne dafür zunächst dementiert, später aber erklärt, Anzeigen in Gemini seien nicht ausgeschlossen. Ein Starttermin, Formate oder Preise sind nicht bekannt. Sobald sich das ändert, aktualisieren wir diese Seite.</p>'),
+        ('Wie werde ich in ChatGPT sichtbar?', '<p>Es gibt zwei Wege. <strong>Bezahlt:</strong> Mit OpenAI Ads erscheint deine Anzeige gekennzeichnet unter passenden Antworten. Das ist planbar und messbar, und dabei unterstützen wir dich. <strong>Organisch:</strong> Damit ChatGPT dich in der Antwort von sich aus nennt, helfen klare Inhalte auf deiner Website und Erwähnungen in unabhängigen Quellen. Das bieten wir nicht an. Mehr dazu im Beitrag <a href="/news/in-chatgpt-sichtbar-werden/">In ChatGPT sichtbar werden</a>.</p>'),
+        ('Kommen Anzeigen in Gemini?', f'<p>Stand {STAND} gibt es in der Gemini-App keine Werbung. Google hatte Pläne dafür zunächst dementiert, baut inzwischen aber ein eigenes Werbeteam für die Gemini-App auf. Ein Starttermin, Formate oder Preise sind nicht bekannt. Sobald sich das ändert, aktualisieren wir diese Seite.</p>'),
         ('Gibt es Anzeigen in Googles KI-Übersichten?', '<p>In Deutschland erscheinen Anzeigen über und unter den KI-Übersichten. Dafür brauchst du keine eigene Kampagne, es reichen gut aufgestellte Such-, Shopping- oder Performance-Max-Kampagnen. Anzeigen direkt in der Übersicht und im KI-Modus testet Google bisher in anderen Ländern.</p>'),
         ('Was kostet ein Test?', '<p>In ChatGPT startest du ab einem kleinen Tagesbudget. Sinnvoll ist ein Budget, mit dem nach einigen Wochen genug Daten für eine Entscheidung vorliegen. Die Größenordnung besprechen wir im Erstgespräch.</p>'),
     ], 'Fragen zu KI-Ads')
-    body += '<section class="section section--white" style="padding-top:0"><div class="wrap"><p class="muted">Weiterlesen: <a href="/news/werbung-in-ki-antworten/">Werbung in KI-Antworten: Wo du in Deutschland heute schon werben kannst</a></p></div></section>'
-    page('/ki-ads/', dict(title='KI-Ads: Werbung in ChatGPT & Googles KI-Übersichten | Virtuelle Helden',
-                          desc='Wo kannst du in KI-Antworten werben? ChatGPT, Googles KI-Übersichten und Gemini: der aktuelle Stand für Deutschland und wie wir deinen ersten Test aufsetzen.',
+    body += '<section class="section section--white" style="padding-top:0"><div class="wrap"><p class="muted">Weiterlesen: <a href="/news/werbung-in-ki-antworten/">Werbung in KI-Antworten: Wo du in Deutschland heute schon werben kannst</a> · <a href="/news/in-chatgpt-sichtbar-werden/">In ChatGPT sichtbar werden: bezahlt und organisch</a></p></div></section>'
+    page('/ki-ads/', dict(title='KI-Ads: Sichtbar in ChatGPT & Google KI-Übersichten | Virtuelle Helden',
+                          desc='KI-Sichtbarkeit mit Werbung: Anzeigen in ChatGPT und rund um Googles KI-Übersichten. Der aktuelle Stand für Deutschland und wie wir deinen ersten Test aufsetzen. Kein SEO, kein GEO.',
                           crumbs=[('KI-Ads', '/ki-ads/')],
-                          ld=svc_ld('Werbung in KI-Antworten (KI-Ads)', '/ki-ads/', 'Beratung und Umsetzung bezahlter Werbung in KI-Umgebungen wie ChatGPT und Google KI-Übersichten.')), body, 'service_ki_ads', 'ki-ads', sticky_href='/kontakt/?leistung=ki-ads')
+                          ld=svc_ld('KI-Ads: Werbung in KI-Antworten', '/ki-ads/', 'Beratung und Umsetzung bezahlter Werbung in KI-Umgebungen wie ChatGPT und rund um Googles KI-Übersichten. Keine organische Optimierung (GEO).')), body, 'service_ki_ads', 'ki-ads', sticky_href='/kontakt/?leistung=ki-ads')
 
 def build_openai():
-    facts = '''<div class="facts"><h3>Stand November 2026: Das ist bestätigt</h3><ul>
+    facts = f'''<div class="facts"><h3>Stand {STAND}: Das ist bestätigt</h3><ul>
  <li>ChatGPT zeigt seit dem 24. August 2026 auch in Deutschland, Österreich und der Schweiz Anzeigen – als Teil des Starts in 31 europäischen Märkten.</li>
  <li>Anzeigen sehen erwachsene Nutzer der Tarife Free und Go. Plus, Pro, Business, Enterprise und Edu bleiben werbefrei.</li>
  <li>Die Anzeigen erscheinen klar gekennzeichnet unter der Antwort. Die Antwort selbst wird davon laut OpenAI nicht beeinflusst.</li>
  <li>In EWR und Schweiz ist personalisierte Werbung zunächst aus. Ausgespielt wird nach Gesprächskontext, Standort und Sprache – nicht nach Chatverlauf oder Erinnerungen.</li>
  <li>Formate: Anzeigen mit Titel, Text und Bild, eine Variante mit mehreren Bildern (Beta) sowie Produktanzeigen aus einem Produktfeed.</li>
  <li>Gebucht wird über den Ads Manager von OpenAI, auch als Selbstbuchung für Unternehmen in Europa.</li></ul>
- <p class="src">Quellen: OpenAI-Ankündigungen und Hilfe-Center (openai.com, help.openai.com). Vor Launch der Seite erneut prüfen – der Kanal entwickelt sich schnell.</p></div>'''
-    body = hero('OpenAI Ads: Werbung in ChatGPT vorbereiten und testen',
+ <p class="src">Quellen: OpenAI-Ankündigungen und Hilfe-Center (openai.com, help.openai.com). Wir prüfen die Angaben regelmäßig, weil sich der Kanal schnell entwickelt.</p></div>'''
+    body = hero('OpenAI Ads Agentur: Werbung in ChatGPT vorbereiten und testen',
                 'ChatGPT zeigt jetzt auch in Deutschland Anzeigen. Ob das für dich ein sinnvoller Kanal ist, hängt von deinem Angebot ab. Wir helfen dir, das herauszufinden – und bereiten den Einstieg und einen ersten, klar abgegrenzten Test mit dir vor.',
                 'OpenAI Ads · ChatGPT-Werbung', chat_visual(), crumbs=[('SEA', '/sea/'), ('OpenAI Ads', None)],
                 primary=('Erstgespräch vereinbaren', '/kontakt/?leistung=openai-ads'), secondary=('Was ist bestätigt?', '#fakten'),
@@ -566,16 +661,19 @@ def build_openai():
 </div></section>
 <section class="section section--white"><div class="wrap">{cta_band('Lohnt sich Werbung in ChatGPT für dich?', 'Lass es uns in 30 Minuten gemeinsam einschätzen. Ohne Verkaufsdruck, mit einer ehrlichen Empfehlung.', 'openai-ads', 'openai_cta_band')}</div></section>'''
     body += faq([
+        ('Seit wann gibt es Werbung in ChatGPT in Deutschland?', '<p>Seit dem 24. August 2026. Deutschland, Österreich und die Schweiz gehörten zum Start in 31 europäischen Märkten.</p>'),
+        ('Wer sieht Anzeigen in ChatGPT?', '<p>Erwachsene Nutzer der kostenlosen Version und des Go-Tarifs. Wer Plus, Pro oder einen Business-, Enterprise- oder Edu-Tarif nutzt, sieht keine Werbung.</p>'),
+        ('Warum mit einer Agentur statt allein starten?', '<p>Buchen kannst du OpenAI Ads auch selbst. Wir bringen die Erfahrung aus Google Ads und Microsoft Ads mit: saubere Conversion-Messung, Testplanung mit klaren Kriterien und Anzeigen, die zum Moment im Chat passen. So weißt du nach dem Test, ob sich der Kanal für dich lohnt.</p>'),
         ('Kann ich OpenAI Ads selbst buchen?', '<p>Ja, über den Ads Manager von OpenAI. Wir unterstützen dich bei Einrichtung, Tracking und Testplanung, damit der erste Test aussagekräftige Ergebnisse liefert.</p>'),
         ('Werden meine Anzeigen in der Antwort angezeigt?', '<p>Nein. Anzeigen erscheinen getrennt und gekennzeichnet unter der Antwort. Auf die Antwort selbst haben Anzeigen laut OpenAI keinen Einfluss.</p>'),
         ('Wie viel Budget brauche ich für einen Test?', '<p>Das hängt von deinem Angebot und deinen Zielen ab. Wir planen das Budget so, dass am Ende genug Daten für eine Entscheidung da sind – und besprechen die Größenordnung im Erstgespräch.</p>'),
         ('Übernehmt ihr auch die laufende Betreuung?', '<p>Das klären wir individuell. Der Kanal ist neu, deshalb starten wir mit Beratung und Vorbereitung und legen den weiteren Umfang nach dem ersten Test gemeinsam fest.</p>'),
     ], 'Fragen zu OpenAI Ads')
-    body += '<section class="section section--white" style="padding-top:0"><div class="wrap"><p class="muted">Weiterlesen: <a href="/news/werbung-in-chatgpt/">Werbung in ChatGPT – was OpenAI Ads sind und für wen sich ein Test lohnt</a></p></div></section>'
-    page('/openai-ads/', dict(title='ChatGPT Werbung mit OpenAI Ads: Einstieg & Test | Virtuelle Helden',
-                              desc='OpenAI Ads sind in Deutschland gestartet. Wir prüfen, ob Werbung in ChatGPT zu deinem Angebot passt, und bereiten Konto, Tracking und einen ersten Kampagnentest vor.',
+    body += '<section class="section section--white" style="padding-top:0"><div class="wrap"><p class="muted">Weiterlesen: <a href="/news/werbung-in-chatgpt/">Werbung in ChatGPT: Was OpenAI Ads sind und für wen sich ein Test lohnt</a> · <a href="/news/in-chatgpt-sichtbar-werden/">In ChatGPT sichtbar werden</a></p></div></section>'
+    page('/openai-ads/', dict(title='OpenAI Ads Agentur: Werbung in ChatGPT schalten | Virtuelle Helden',
+                              desc='Werbung in ChatGPT ist seit August 2026 in Deutschland möglich. Als Google Partner prüfen wir, ob OpenAI Ads zu deinem Angebot passen, und bereiten Konto, Tracking und einen ersten Test vor.',
                               crumbs=[('SEA', '/sea/'), ('OpenAI Ads', '/openai-ads/')],
-                              ld=svc_ld('OpenAI Ads Beratung', '/openai-ads/', 'Beratung und Vorbereitung für Werbung in ChatGPT über OpenAI Ads.')), body, 'service_openai', 'sea', sticky_href='/kontakt/?leistung=openai-ads')
+                              ld=svc_ld('OpenAI Ads Agentur: Werbung in ChatGPT', '/openai-ads/', 'Beratung, Einrichtung und Testplanung für Werbung in ChatGPT über OpenAI Ads, inklusive Conversion-Messung und Auswertung.')), body, 'service_openai', 'sea', sticky_href='/kontakt/?leistung=openai-ads')
 
 def build_setup():
     variants = {
@@ -588,7 +686,13 @@ def build_setup():
                 'Google Ads', vis, crumbs=[('SEA', '/sea/'), ('Google Ads', None)],
                 primary=('Erstgespräch vereinbaren', '/kontakt/?leistung=google-ads-betreuung'), secondary=None,
                 trust=['Kostenloser Account-Check', 'Gegründet von Ex-Googlern'], variants=variants, badge=True)
-    body = body.replace('<div class="btn-row">', '<div class="btn-row">', 1)
+    body += f'''<section class="section section--tight section--white"><div class="wrap">{glance('Google Ads bei Virtuelle Helden auf einen Blick', [
+        ('Leistung', 'Einmaliges Google Ads Setup oder laufende Betreuung: Kontoanalyse, Strategie, Conversion-Tracking, Kampagnenaufbau, Optimierung und Reporting.'),
+        ('Kampagnentypen', 'Suche, Shopping, Performance Max, YouTube, Demand Gen und Display.'),
+        ('Wer betreut dich', 'Unser Team aus vier Leuten, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker. Wir sind Google Partner.'),
+        ('Erfahrung', 'Über sieben Jahre als Agentur, rund 5 Mio. € Werbebudget pro Jahr für Kunden.'),
+        ('Laufzeit', 'Setup ohne weitere Bindung. Laufende Betreuung mit drei Monaten Mindestlaufzeit.'),
+        ('Start', 'Kostenloses Erstgespräch, bei bestehendem Konto mit kostenlosem Account-Check.')])}</div></section>'''
     body += f'''<section class="section section--tight section--white"><div class="wrap"><div class="anchor-tabs" style="margin:0;justify-content:center">
  <a class="chip" href="#setup">Einmaliges Setup</a><a class="chip" href="#betreuung">Laufende Betreuung</a><a class="chip" href="#ablauf">So starten wir</a><a class="chip" href="#faq">FAQ</a></div></div></section>
 <section class="section" style="padding-top:48px"><div class="wrap">
@@ -620,20 +724,22 @@ def build_setup():
  <div style="margin-top:48px">{cta_band('Lass uns dein Konto anschauen', 'Im Erstgespräch klären wir, wo du stehst. Bei einem bestehenden Konto bekommst du danach einen kostenlosen Account-Check mit konkreten Empfehlungen.', 'google-ads-betreuung', 'setup_cta_band')}</div>
 </div></section>'''
     body += faq([
+        ('Was kostet eine Google Ads Agentur?', '<p>Das hängt vom Umfang ab: wie viele Kampagnen und Kanäle, wie viel Werbebudget und ob es um ein einmaliges Setup oder um laufende Betreuung geht. Nach dem Erstgespräch und dem Account-Check bekommst du ein individuelles Angebot. Das Werbebudget zahlst du direkt an Google.</p>'),
+        ('Seid ihr Google Partner?', f'<p>Ja. Virtuelle Helden ist Google Partner. Unser <a href="{GP_URL}" target="_blank" rel="noopener">Profil bei Google</a> kannst du direkt einsehen. Gegründet wurde die Agentur von Olla und Christoph, die beide vorher bei Google gearbeitet haben.</p>'),
         ('Gibt es eine vertragliche Bindung?', '<p>Ein einmaliges Setup oder eine Umstrukturierung kannst du ohne weitere Bindung buchen. Für die laufende Betreuung gilt eine Mindestlaufzeit von drei Monaten – warum, steht <a href="#betreuung">oben bei der Betreuung</a>.</p>'),
         ('Was ist beim Setup alles drin?', '<p>Alles, was wir in der Analyse und im Gesamtkonzept erarbeiten. Wir gestalten das für jeden Kunden individuell. Dazu gehören immer die Einrichtung des Trackings und Tipps für deine Website.</p>'),
         ('Ist Google Ads nur Suchanzeigen?', '<p>Nein. Neben der Suche gibt es Shopping, Performance Max, YouTube, Display, Demand Gen und App-Kampagnen. Welche davon für dich passen, klären wir in der Strategie.</p>'),
         ('Warum muss eine Kampagne laufend betreut werden?', '<p>Weil sich Suchverhalten, Wettbewerb und die Plattform ständig ändern. Ziel der Betreuung ist, die Qualität der Besucher zu verbessern, unnötige Klicks zu vermeiden und dein Budget dorthin zu lenken, wo es Anfragen bringt.</p>'),
         ('Betreut ihr auch Microsoft Ads?', '<p>Ja. Viele Kunden nutzen <a href="/microsoft-ads/">Microsoft Ads</a> als zweiten Suchkanal. Das lässt sich gut mit der Google-Ads-Betreuung verbinden.</p>'),
-        ('Ich möchte Google Ads lieber selbst lernen.', '<p>Dann schau dir unser <a href="/google-ads-coaching/">Google Ads Coaching</a> an – oder den Adshelden Club, Christophs 12-Wochen-Programm.</p>'),
+        ('Ich möchte Google Ads lieber selbst lernen.', '<p>Dann schau dir unser <a href="/google-ads-coaching/">Google Ads Coaching</a> an – oder den Adshelden Club, Christophs 12-Wochen-Programm. Bei der Entscheidung hilft unser Beitrag <a href="/news/google-ads-agentur-oder-selbst-machen/">Google Ads selbst machen, Coaching oder Agentur?</a></p>'),
     ], 'Fragen zu Setup und Betreuung')
     page('/setup-management/', dict(title='Google Ads Agentur: Setup & Betreuung von Ex-Googlern | Virtuelle Helden',
-                                    desc='Google Ads Setup oder laufende Betreuung: Kontoanalyse, Strategie, Tracking, Optimierung und Reporting. Mit kostenlosem Account-Check und festen Ansprechpartnern.',
+                                    desc='Google Ads Agentur und Google Partner, gegründet von Ex-Googlern: Setup oder laufende Betreuung mit Kontoanalyse, Tracking, Optimierung und Reporting. Mit kostenlosem Account-Check.',
                                     crumbs=[('SEA', '/sea/'), ('Google Ads', '/setup-management/')],
-                                    ld=svc_ld('Google Ads Betreuung', '/setup-management/', 'Einrichtung und laufende Betreuung von Google-Ads-Kampagnen.')), body, 'service_google_ads', 'sea', sticky_href='/kontakt/?leistung=google-ads-betreuung')
+                                    ld=svc_ld('Google Ads Agentur: Setup und Betreuung', '/setup-management/', 'Einrichtung und laufende Betreuung von Google-Ads-Kampagnen (Suche, Shopping, Performance Max, YouTube, Demand Gen) inklusive Conversion-Tracking und Reporting, durch eine Google-Partner-Agentur.')), body, 'service_google_ads', 'sea', sticky_href='/kontakt/?leistung=google-ads-betreuung')
 
 def build_microsoft():
-    vis = f'<div class="card card--elev" style="max-width:440px;margin:0 auto;text-align:center">{img("illu-microsoft-ads.webp", "", lazy=False)}<p class="small muted" style="margin:8px 0 0">Bildidee für Runde 2: Christoph oder Olla am Laptop mit Bing-Ansicht</p></div>'
+    vis = f'<div class="card card--elev" style="max-width:440px;margin:0 auto;text-align:center">{img("illu-microsoft-ads.webp", "Illustration: Suchanzeigen in Microsoft Bing", lazy=False)}</div>'
     body = hero('Microsoft Ads Agentur: Setup und Betreuung für Bing &amp; Co.',
                 'Microsoft Ads ist der zweite große Suchkanal neben Google. Wir richten deine Kampagnen ein und betreuen sie laufend – meist als Ergänzung zu Google Ads, mit eigenem Blick auf das, was dort anders funktioniert.',
                 'Microsoft Ads · ehemals Bing Ads', vis, crumbs=[('SEA', '/sea/'), ('Microsoft Ads', None)],
@@ -643,7 +749,7 @@ def build_microsoft():
  <div>{sec_head('Für wen', 'Wann Microsoft Ads sinnvoll sein kann')}
   {checks(['Deine Google-Ads-Kampagnen laufen gut und du suchst zusätzliche Anfragen zu vergleichbaren Kosten.', 'Deine Kunden suchen oft am Arbeitsplatz – viele Firmenrechner nutzen Edge und Bing als Standard.', 'Du sprichst Geschäftskunden an und willst nach Branche, Unternehmen oder Position ausrichten.'])}</div>
  <div class="card card--elev"><h3>Wo deine Anzeigen erscheinen</h3><p>In der Bing-Suche, in Microsoft Edge, auf MSN und bei Partnern im Microsoft-Netzwerk. Welche Platzierungen genau verfügbar sind, hängt von Kampagnentyp und Markt ab.</p>
-  <p class="small muted" style="margin:0">Angaben vor Launch mit Microsoft Advertising abgleichen.</p></div>
+  </div>
 </div></section>
 <section class="section"><div class="wrap">
  {sec_head('Was wir übernehmen', 'Setup und laufende Optimierung')}
@@ -659,6 +765,7 @@ def build_microsoft():
     body += faq([
         ('Ist Microsoft Ads dasselbe wie Bing Ads?', '<p>Ja. Bing Ads heißt seit 2019 Microsoft Advertising, im Alltag sagen die meisten Microsoft Ads.</p>'),
         ('Lohnt sich Microsoft Ads bei kleinem Budget?', '<p>Das Suchvolumen ist kleiner als bei Google. Deshalb raten wir meist dazu, zuerst Google Ads stabil aufzustellen und Microsoft Ads dann als Ergänzung zu starten.</p>'),
+        ('Erscheinen Microsoft-Ads-Anzeigen auch in Copilot?', '<p>Microsoft hat Anzeigen in Copilot angekündigt, neue Formate laufen bisher aber nur als Pilot mit ausgewählten Werbekunden. Wie oft Anzeigen in Deutschland dort erscheinen, lässt sich derzeit nicht verlässlich sagen. Der Hauptgrund für Microsoft Ads bleibt die Bing-Suche.</p>'),
         ('Kann ich Microsoft Ads ohne Google Ads nutzen?', '<p>Ja, das geht. Für die meisten Unternehmen ist die Kombination aber sinnvoller, weil sich Erkenntnisse aus beiden Konten gegenseitig ergänzen.</p>'),
     ], 'Fragen zu Microsoft Ads')
     body += '<section class="section section--white" style="padding-top:0"><div class="wrap"><p class="muted">Weiterlesen: <a href="/news/microsoft-ads-als-ergaenzung/">Microsoft Ads als Ergänzung zu Google Ads</a></p></div></section>'
@@ -669,11 +776,18 @@ def build_microsoft():
 
 def build_coaching():
     vis = f'<figure class="media media--fade" style="max-width:460px;margin:0 auto">{img("christoph-basketball-google-farben.webp", "Christoph Pössnicker dreht einen Basketball in Google-Farben auf dem Finger", prio=True, lazy=False)}<figcaption class="media__cap">Christoph Pössnicker<span>Ex-Googler, Google-Ads-Coach</span></figcaption></figure>'
-    body = hero('Google Ads Coaching mit Christoph',
+    body = hero('Google Ads Coaching mit Ex-Googler Christoph Pössnicker',
                 'Du willst Google Ads selbst verstehen und umsetzen? Im Coaching lernst du, deine Kampagnen eigenständig aufzubauen und zu optimieren – einzeln, in der Gruppe oder im 12-wöchigen Adshelden Club.',
                 'Google Ads Coaching &amp; Schulung', vis, crumbs=[('SEA', '/sea/'), ('Google Ads Coaching', None)],
                 primary=('Coaching anfragen', '/kontakt/?leistung=coaching'), secondary=('Zum Adshelden Club', '#adshelden-club'),
                 trust=['Ex-Googler', 'Live statt Videokurs', 'Im eigenen Konto'], note='Kostenloses Erstgespräch · 30 Minuten per Video', loc='coaching_hero')
+    body += f'''<section class="section section--tight section--white"><div class="wrap">{glance('Google Ads Coaching auf einen Blick', [
+        ('Dein Coach', 'Christoph Pössnicker, ehemals bei Google Ansprechpartner für Unternehmen und Agenturen, Mitgründer von Virtuelle Helden (Google Partner).'),
+        ('Formate', 'Einzelcoaching (60 bis 120 Minuten pro Einheit), Gruppencoaching und Workshops für Teams, der 12-wöchige Adshelden Club.'),
+        ('So läuft es', 'Live per Video, im eigenen Google-Ads-Konto. Workshops nach Absprache auch vor Ort. Zwischen den Terminen per E-Mail erreichbar.'),
+        ('Für wen', 'Selbstständige, kleine und mittlere Unternehmen, Marketing-Teams und Agenturen. Vom Einstieg bis zu Fragen für Fortgeschrittene.'),
+        ('Inhalte', 'Strategie, Kontostruktur, Keywords, Anzeigen, Conversion-Tracking, Analyse und Optimierung. Suche, Shopping, Performance Max, YouTube und Demand Gen.'),
+        ('Kosten', 'Nach Format und Umfang. Du bekommst nach dem kostenlosen Erstgespräch ein Angebot.')])}</div></section>'''
     body += f'''<section class="section section--white"><div class="wrap">
  {sec_head('Formate', 'Drei Wege, Google Ads zu lernen', 'Welches Format passt, hängt davon ab, wo du stehst und wie viel Begleitung du dir wünschst.')}
  <div class="grid grid--3">
@@ -685,6 +799,12 @@ def build_coaching():
  <div><span class="eyebrow">Ziele des Coachings</span><h2>Was du danach kannst</h2>
   {checks(['Eine eigene Google-Ads-Strategie für dein Unternehmen entwickeln', 'Dich in der Google-Ads-Oberfläche so sicher bewegen wie im eigenen Wohnzimmer', 'Kampagnen selbst aufbauen – aktuell und ohne unnötiges Kostenrisiko', 'Kampagnen analysieren und gezielt optimieren', 'Die wichtigsten Kennzahlen verstehen und richtig einordnen', 'Erkennen, ob eine Kampagne gut läuft – und an welchen Stellschrauben du drehen musst'])}</div>
  <div>{quote('robin', True)}</div>
+</div></section>
+<section class="section section--white"><div class="wrap split">
+ <div>{sec_head('Woran du gutes Coaching erkennst', 'Was ein Google Ads Coaching leisten sollte')}
+  <p>Ein Onlinekurs erklärt dir die Grundlagen. Ein Coaching sollte mehr können: in dein Konto schauen, deine Fragen beantworten und dir zeigen, warum gerade deine Kampagnen so laufen, wie sie laufen.</p>
+  <p class="small muted">Ausführlich: <a href="/news/google-ads-coaching-finden/">Google Ads Coaching: So findest du den passenden Coach</a></p></div>
+ <div class="card card--elev"><h3>Darauf legen wir Wert</h3>{checks(['Wir arbeiten in deinem eigenen Konto, nicht in einem Beispielkonto.', 'Christoph betreut selbst laufend Google-Ads-Konten. Die Inhalte sind deshalb aktuell, inklusive Performance Max und KI-Übersichten.', 'Tracking kommt früh dran, weil sich ohne saubere Messung nichts bewerten lässt.', 'Ehrliche Einschätzung zu Budget und Zeitrahmen, ohne Garantien.', 'Notizen, Vorlagen und Erreichbarkeit zwischen den Terminen.'])}</div>
 </div></section>
 <section class="club section" id="adshelden-club"><div class="wrap" style="position:relative">
  <div class="split">
@@ -710,6 +830,9 @@ def build_coaching():
 <section class="section section--white"><div class="wrap">{sec_head('Coaching-Kunden', 'Das sagen Teilnehmer')}<div class="grid grid--2">{quote('gilian')}{quote('sue')}</div></div></section>
 <section class="section"><div class="wrap">{cta_band('Welches Coaching passt zu dir?', 'Erzähl uns, wo du stehst. Wir empfehlen dir das passende Format – Einzelcoaching, Gruppe oder Club.', 'coaching', 'coaching_cta_band', quotes=('robin', 'gilian', 'sue'), primary='Coaching anfragen')}</div></section>'''
     body += faq([
+        ('Was kostet ein Google Ads Coaching?', '<p>Das hängt vom Format ab. Einzelcoaching buchst du nach Bedarf, der Adshelden Club ist ein festes Programm über zwölf Wochen. Im kostenlosen Erstgespräch klären wir, was du brauchst, und du bekommst ein passendes Angebot.</p>'),
+        ('Für wen ist das Google Ads Coaching geeignet?', '<p>Für Selbstständige, kleine und mittlere Unternehmen, Marketing-Teams und Agenturen, die Google Ads selbst verstehen und umsetzen wollen. Vorwissen brauchst du nicht.</p>'),
+        ('Findet das Coaching online statt?', '<p>Ja, live per Video und in deinem eigenen Google-Ads-Konto. Workshops für Teams sind nach Absprache auch vor Ort möglich.</p>'),
         ('Wie lange dauert eine Coaching-Einheit?', '<p>Eine Einheit dauert 60 bis maximal 120 Minuten. Länger nicht, damit es kein Overload wird.</p>'),
         ('Wie lange dauert es, bis ich selbst eine Kampagne erstellen kann?', '<p>Je nach Wissensstand und Fortschritt nach unserer Erfahrung etwa fünf bis sieben Stunden Einzelcoaching.</p>'),
         ('Bist du auch zwischen den Sessions erreichbar?', '<p>Klar. Per E-Mail jederzeit, im Adshelden Club zusätzlich über den direkten Support.</p>'),
@@ -717,11 +840,13 @@ def build_coaching():
         ('Geht es im Coaching auch um OpenAI Ads oder Microsoft Ads?', '<p>Der Schwerpunkt liegt auf Google Ads, weil dort für die meisten Unternehmen das größte Potenzial steckt. Microsoft Ads und Werbung in ChatGPT nehmen wir nach und nach mit ins Coaching und in den Adshelden Club auf. Wenn dich ein Kanal schon jetzt besonders interessiert, sag es uns im Erstgespräch.</p>'),
         ('Was ist der Unterschied zwischen Coaching und Adshelden Club?', '<p>Das Coaching buchst du flexibel nach Bedarf. Der Adshelden Club ist ein festes 12-Wochen-Programm mit Fahrplan, wöchentlichen Terminen, Vorlagen und Community. Details findest du auf <a href="https://adshelden.de/" target="_blank" rel="noopener" data-outbound="adshelden_club_faq">adshelden.de</a>.</p>'),
     ], 'Fragen zum Coaching')
-    page('/google-ads-coaching/', dict(title='Google Ads Coaching & Schulung mit Ex-Googler Christoph | Virtuelle Helden',
-                                       desc='Google Ads selbst lernen: Einzelcoaching, Gruppen-Workshop oder der 12-wöchige Adshelden Club mit Christoph Pössnicker. Praxisnah im eigenen Konto.',
+    page('/google-ads-coaching/', dict(title='Google Ads Coaching & Schulung vom Ex-Googler | Virtuelle Helden',
+                                       desc='Google Ads Coaching mit Christoph Pössnicker, ehemals bei Google: Einzelcoaching, Workshop für Teams oder der 12-wöchige Adshelden Club. Live, remote und im eigenen Konto.',
                                        og='christoph-spielplan-basketball.webp',
                                        crumbs=[('SEA', '/sea/'), ('Google Ads Coaching', '/google-ads-coaching/')],
-                                       ld=svc_ld('Google Ads Coaching', '/google-ads-coaching/', 'Einzel- und Gruppencoaching zu Google Ads sowie das 12-Wochen-Programm Adshelden Club.')),
+                                       ld=svc_ld('Google Ads Coaching', '/google-ads-coaching/', 'Google Ads Coaching und Schulung mit Christoph Pössnicker (ehemals Google): Einzelcoaching, Gruppencoaching, Workshops für Teams und das 12-Wochen-Programm Adshelden Club. Live per Video im eigenen Konto.',
+                                                  {"serviceType": "Google Ads Coaching", "alternateName": "Google Ads Schulung", "audience": {"@type": "BusinessAudience", "name": "Selbstständige, Unternehmen, Marketing-Teams und Agenturen"},
+                                                   "brand": {"@type": "Brand", "name": "Adshelden Club", "url": CLUB}, "provider": {"@type": "Person", "@id": CHR_ID, "name": "Christoph Pössnicker", "worksFor": {"@id": ORG_ID}}}) + [PEOPLE_LD]),
          body, 'service_coaching', 'sea', sticky_label='Coaching anfragen', sticky_href='/kontakt/?leistung=coaching')
 
 def build_ugc():
@@ -804,11 +929,11 @@ def build_about():
    <p>Was gleich geblieben ist: Du arbeitest direkt mit uns. Persönlich, unkompliziert und zielorientiert.</p></div>
  </div></div></section>
 <section class="section"><div class="wrap grid grid--2">
- <div class="card card--elev"><div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">{img('olla-gerber-ugc-creator.webp', 'Olla Gerber', extra=' style="width:80px;height:80px;border-radius:50%;object-fit:cover"')}<div><h2 style="font-size:1.6rem;margin:0">Olla</h2><span class="muted">Mitgründerin</span></div></div>
-  <p>Plant seit 2018 Google-Ads-Kampagnen und entwickelt datenbasierte Strategien. Verbindet heute Performance Marketing mit Videoproduktion und dreht als UGC Creator Videos für Marken.</p>
+ <div class="card card--elev" id="olla"><div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">{img('olla-gerber-ugc-creator.webp', 'Olla Gerber', extra=' style="width:80px;height:80px;border-radius:50%;object-fit:cover"')}<div><h2 style="font-size:1.6rem;margin:0">Olla Gerber</h2><span class="muted">Mitgründerin · Performance Marketing &amp; UGC</span></div></div>
+  <p>War bei Google Ansprechpartnerin für Unternehmen und Agenturen. Plant seit 2018 Google-Ads-Kampagnen und entwickelt datenbasierte Strategien. Verbindet heute Performance Marketing mit Videoproduktion und dreht als UGC Creator Videos für Marken.</p>
   <a class="link-arrow" href="/ugc-videos/">UGC mit Olla {LARR}</a></div>
- <div class="card card--elev"><div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">{img('christoph-poessnicker-google-ads.webp', 'Christoph Pössnicker', extra=' style="width:80px;height:80px;border-radius:50%;object-fit:cover"')}<div><h2 style="font-size:1.6rem;margin:0">Christoph</h2><span class="muted">Mitgründer</span></div></div>
-  <p>Verantwortet die Kampagnen in Google Ads und Microsoft Ads und coacht Unternehmen, die Google Ads selbst lernen wollen – unter anderem im Adshelden Club.</p>
+ <div class="card card--elev" id="christoph"><div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">{img('christoph-poessnicker-google-ads.webp', 'Christoph Pössnicker', extra=' style="width:80px;height:80px;border-radius:50%;object-fit:cover"')}<div><h2 style="font-size:1.6rem;margin:0">Christoph Pössnicker</h2><span class="muted">Mitgründer · Google Ads, OpenAI Ads &amp; Coaching</span></div></div>
+  <p>War bei Google Ansprechpartner für Unternehmen und Agenturen. Verantwortet heute die Kampagnen in Google Ads, Microsoft Ads und OpenAI Ads und coacht Unternehmen, die Google Ads selbst lernen wollen – unter anderem im Adshelden Club.</p>
   <a class="link-arrow" href="/google-ads-coaching/">Coaching mit Christoph {LARR}</a></div>
 </div></section>
 <section class="section section--white"><div class="wrap">
@@ -821,7 +946,8 @@ def build_about():
 <section class="section"><div class="wrap">{cta_band('Lern uns kennen', '30 Minuten per Video, ganz unverbindlich. Wir freuen uns auf dich.')}</div></section>'''
     page('/ueber-uns/', dict(title='Über uns: das Team von Virtuelle Helden | Virtuelle Helden',
                              desc='Virtuelle Helden ist ein Team aus vier Performance-Marketing-Profis, gegründet von den Ex-Googlern Olla und Christoph. Persönlich, unkompliziert und zielorientiert.',
-                             crumbs=[('Über uns', '/ueber-uns/')]), body, 'about', 'ueber-uns')
+                             crumbs=[('Über uns', '/ueber-uns/')],
+                             ld=[{"@context": "https://schema.org", "@type": "AboutPage", "url": DOMAIN + "/ueber-uns/", "inLanguage": "de", "about": {"@id": ORG_ID}, "mainEntity": {"@id": ORG_ID}}, PEOPLE_LD]), body, 'about', 'ueber-uns')
 
 def build_refs():
     body = f'''<section class="hero grain page-hero"><div class="wrap" style="position:relative;z-index:1">
@@ -834,16 +960,15 @@ def build_refs():
  <div class="grid grid--2">{quote('sascha', True)}{quote('stefan')}</div>
  <div style="margin-top:48px">{sec_head('Coaching', 'Google Ads Coaching &amp; Adshelden Club')}</div>
  <div class="grid grid--3">{quote('robin')}{quote('gilian')}{quote('sue')}</div>
- <div class="callout"><p><strong>Platz für Fallstudien:</strong> In Runde 2 können hier zwei bis drei kurze Projektbeispiele stehen – Ausgangslage, was wir gemacht haben, Ergebnis. Kennzahlen nur mit Freigabe der Kunden.</p></div>
  <div style="margin-top:48px">{cta_band('Willst du die nächste Erfolgsgeschichte sein?', 'Im Erstgespräch schauen wir, wo du stehst und was realistisch möglich ist.')}</div>
 </div></section>'''
     page('/referenzen/', dict(title='Referenzen & Kundenstimmen | Virtuelle Helden',
-                              desc='Was Kunden über die Zusammenarbeit mit Virtuelle Helden sagen: Google-Ads-Betreuung, Coaching und Adshelden Club.',
+                              desc='Kundenstimmen zu Google-Ads-Betreuung, Google Ads Coaching und Adshelden Club: Comcave College, Novareisen, 60 Seconds to Napoli, Olai Interactive und weitere Kunden von Virtuelle Helden.',
                               crumbs=[('Referenzen', '/referenzen/')]), body, 'references', 'referenzen')
 
 def build_news():
     first, rest = NEWS[0], NEWS[1:]
-    chips = ''.join(f'<button class="chip" type="button" aria-pressed="{"true" if c == "Alle" else "false"}">{c}</button>' for c in ['Alle', 'KI-Ads', 'OpenAI Ads', 'Google Ads', 'Microsoft Ads', 'UGC'])
+    chips = ''.join(f'<button class="chip" type="button" aria-pressed="{"true" if c == "Alle" else "false"}">{c}</button>' for c in ['Alle', 'KI-Ads', 'OpenAI Ads', 'Google Ads', 'Coaching', 'Microsoft Ads', 'UGC'])
     body = f'''<section class="hero grain page-hero"><div class="wrap" style="position:relative;z-index:1">
  <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">News</span></nav>
  <span class="eyebrow">News</span><h1>News zu Google Ads, Microsoft Ads und KI</h1>
@@ -852,52 +977,146 @@ def build_news():
 <section class="section" style="padding-top:48px"><div class="wrap">
  {post_card(first, True)}
  <div class="grid grid--2" style="margin-top:24px">{''.join(post_card(n) for n in rest)}</div>
- <p class="muted small" style="margin-top:24px">Alle Beiträge sind Entwürfe für die Vorschau und werden vor Veröffentlichung fachlich geprüft und datiert.</p>
 </div></section>
 <section class="section section--white" style="padding-top:0"><div class="wrap">
- <div class="newsletter grain" id="newsletter"><div><span class="eyebrow">Newsletter · bald</span><h2>Neues aus Suche und KI, einmal im Monat</h2>
-  <p>Wir planen einen kurzen Agentur-Newsletter: was sich geändert hat, was wir testen und was du daraus mitnehmen kannst. Die Anmeldung öffnet bald.</p>
-  <p class="small" style="color:#9FB0D0">Du suchst Christophs Google-Ads-Magazin „Der Spielplan“? Das gibt es im <a style="color:var(--teal)" href="{CLUB}" target="_blank" rel="noopener" data-outbound="adshelden_club_magazin">Adshelden Club</a>.</p></div>
-  <form onsubmit="return false" aria-describedby="nl-note"><div class="field"><label for="nl-email" style="color:#fff">E-Mail</label><input id="nl-email" type="email" disabled placeholder="name@firma.de"></div>
-   <button class="btn" type="button" aria-disabled="true" disabled>Anmeldung öffnet bald</button>
-   <p class="small" id="nl-note" style="margin:0;color:#9FB0D0">Inaktiv im Entwurf. Später: Double-Opt-in, eigenes Conversion-Ziel „newsletter_signup“.</p></form></div>
+ <div class="newsletter grain" id="newsletter"><div><span class="eyebrow">Kostenlos</span><h2>„Der Spielplan“: Christophs Google-Ads-Magazin</h2>
+  <p>Praxiswissen zu Google Ads für Selbstständige und kleine Unternehmen, kompakt und ohne Fachchinesisch. Die Anmeldung findest du auf der Website des Adshelden Clubs.</p></div>
+  <div class="btn-row on-dark"><a class="btn" href="{CLUB}" target="_blank" rel="noopener" data-outbound="adshelden_club_magazin">Zum Magazin auf adshelden.de {ARR}</a></div></div>
 </div></section>'''
     page('/news/', dict(title='News zu Google Ads, OpenAI Ads & KI-Werbung | Virtuelle Helden',
-                        desc='Neuigkeiten und Praxiswissen zu Google Ads, OpenAI Ads, Microsoft Ads, Werbung in KI-Antworten und UGC, erklärt von unserem Team.',
+                        desc='Praxiswissen zu Google Ads, Google Ads Coaching, OpenAI Ads (Werbung in ChatGPT), Microsoft Ads, KI-Ads und UGC, erklärt von unserem Team aus Ex-Googlern.',
                         crumbs=[('News', '/news/')]), body, 'news_overview', 'news', sticky_cta=False)
 
+# Beitragstexte. Je Beitrag: Text, Autor, "Das Wichtigste in Kürze" (Liste) und FAQ (Frage, Antwort-HTML).
 ARTICLES = {
- 'werbung-in-ki-antworten': ('''<p class="lead">Fast jede Woche lese ich eine neue Schlagzeile zu Werbung in KI-Assistenten. Manche stimmen, manche sind schon wieder überholt, und einige beziehen sich nur auf die USA. Hier ist der Stand für Deutschland, so wie wir ihn Ende November 2026 sehen.</p>
+ 'google-ads-coaching-finden': ('''<p class="lead">Ich gebe seit Jahren Google Ads Coachings. Am Anfang fragen fast alle dasselbe: Lohnt sich ein Coaching überhaupt, oder reicht ein Onlinekurs? Und woran erkenne ich, ob ein Coach etwas taugt? Hier ist meine ehrliche Sicht. Dass ich selbst Coach bin, solltest du beim Lesen im Hinterkopf behalten.</p>
+<nav class="toc" aria-label="Inhalt"><strong>Inhalt</strong><ol><li><a href="#s1">Coaching, Kurs oder Agentur?</a></li><li><a href="#s2">Fünf Merkmale eines guten Coachings</a></li><li><a href="#s3">Warnsignale</a></li><li><a href="#s4">Welche Formate es gibt</a></li><li><a href="#s5">Was ein Coaching kostet</a></li><li><a href="#s6">Fragen fürs Erstgespräch</a></li><li><a href="#s7">So läuft das Coaching bei uns</a></li></ol></nav>
+<h2 id="s1">Coaching, Kurs oder Agentur?</h2>
+<p>Ein <strong>Onlinekurs</strong> erklärt dir, wie Google Ads grundsätzlich funktioniert. Das ist günstig und für den Überblick gut. Was ein Kurs nicht kann: in dein Konto schauen und dir sagen, warum gerade deine Kampagne Geld verbrennt.</p>
+<p>Eine <strong>Agentur</strong> übernimmt die Arbeit für dich. Du sparst Zeit, gibst aber auch das Wissen aus der Hand.</p>
+<p>Ein <strong>Coaching</strong> liegt dazwischen. Du arbeitest selbst, aber mit jemandem an der Seite, der dein Konto kennt und dir zeigt, worauf es ankommt. Am Ende kannst du deine Kampagnen eigenständig führen. Das passt, wenn du Zeit investieren willst und Google Ads langfristig im eigenen Haus haben möchtest.</p>
+<h2 id="s2">Fünf Merkmale eines guten Google Ads Coachings</h2>
+<ol><li><strong>Es findet in deinem eigenen Konto statt.</strong> Beispielkonten sind für den Einstieg in Ordnung. Gelernt wird aber dort, wo dein Geld ausgegeben wird.</li>
+<li><strong>Der Coach arbeitet selbst laufend in Konten.</strong> Google ändert ständig etwas. Wer nur noch schult und selbst keine Kampagnen mehr betreut, erklärt schnell den Stand von vor zwei Jahren.</li>
+<li><strong>Tracking kommt früh dran.</strong> Ohne saubere Conversion-Messung lässt sich keine Kampagne bewerten. Ein gutes Coaching klärt das, bevor es um Gebote und Anzeigentexte geht.</li>
+<li><strong>Es gibt ehrliche Erwartungen.</strong> Ein guter Coach sagt dir, welches Budget realistisch ist und wie lange es dauert, bis du belastbare Zahlen hast. Er verspricht dir keine Ergebnisse.</li>
+<li><strong>Du bekommst etwas mit nach Hause.</strong> Notizen, Vorlagen, eine Checkliste für die nächsten Wochen und die Möglichkeit, zwischendurch eine Frage zu stellen.</li></ol>
+<h2 id="s3">Warnsignale</h2>
+<ul><li>Garantien auf Platz eins, auf eine bestimmte Zahl an Anfragen oder einen festen ROAS. Das kann niemand seriös versprechen.</li>
+<li>Viel Theorie, viele Folien, kaum Zeit in deinem Konto.</li>
+<li>Kein Wort zu Performance Max, automatischen Geboten oder den KI-Übersichten in der Google-Suche. Dann sind die Inhalte vermutlich veraltet.</li>
+<li>Druck, sofort ein teures Paket zu buchen, ohne dass vorher jemand deine Situation kennt.</li>
+<li>Der Coach übernimmt einfach Googles Empfehlungen im Konto. Die sind nicht immer in deinem Interesse, etwa wenn sie vor allem höhere Budgets vorschlagen.</li></ul>
+<h2 id="s4">Welche Formate es gibt</h2>
+<p><strong>Einzelcoaching</strong> passt, wenn du konkrete Fragen hast oder dein eigenes Konto aufbauen willst. Die Termine richten sich nach deinem Stand. Bei uns dauert eine Einheit 60 bis 120 Minuten, länger bringt erfahrungsgemäß wenig.</p>
+<p><strong>Gruppencoaching oder Workshop</strong> eignet sich für Teams, die alle auf denselben Stand kommen sollen, zum Beispiel in einem Unternehmen oder einer Agentur.</p>
+<p><strong>Ein festes Programm</strong> über mehrere Wochen gibt dir Struktur: einen Fahrplan, feste Termine und Begleitung bei der Umsetzung. Das passt, wenn du dir sonst keine Zeit freischaufelst. Bei uns ist das der Adshelden Club mit zwölf Wochen.</p>
+<h2 id="s5">Was ein Google Ads Coaching kostet</h2>
+<p>Feste Marktpreise gibt es nicht. Einzelcoachings werden meist nach Stunden abgerechnet, Programme als Paket. Wie viel du ausgibst, hängt vom Format, vom Umfang und von der Erfahrung des Coaches ab.</p>
+<p>Vergleich nicht nur den Stundenpreis. Die bessere Frage ist: Was kann ich danach selbst? Und was kostet es mich, wenn ich weiter auf zu breite Suchbegriffe bezahle oder Conversions falsch messe? Wer dazu im Erstgespräch keine Einschätzung bekommt, sollte nachfragen.</p>
+<div class="callout"><p><strong>Zur Orientierung:</strong> Bis Teilnehmer bei uns eine eigene Suchkampagne sicher aufsetzen können, vergehen je nach Vorwissen etwa fünf bis sieben Stunden Einzelcoaching.</p></div>
+<h2 id="s6">Fragen fürs Erstgespräch</h2>
+<ol><li>Arbeiten wir in meinem eigenen Konto?</li><li>Betreust du selbst aktuell Google-Ads-Konten?</li><li>Wie gehen wir mit dem Tracking um?</li><li>Welches Werbebudget hältst du für mein Ziel für realistisch?</li><li>Wie erreiche ich dich zwischen den Terminen?</li><li>Was kann ich nach dem Coaching selbst, und was nicht?</li></ol>
+<h2 id="s7">So läuft das Coaching bei uns</h2>
+<p>Ich war selbst bei Google und habe dort Unternehmen und Agenturen bei ihren Kampagnen betreut. Seit über sieben Jahren betreue ich mit Virtuelle Helden Google-Ads-Konten und coache Unternehmen, Selbstständige und Agenturen. Wir arbeiten immer im eigenen Konto, remote per Video, einzeln, in der Gruppe oder im Adshelden Club. Zwischen den Terminen bin ich per E-Mail erreichbar. Mehr dazu auf der Seite <a href="/google-ads-coaching/">Google Ads Coaching</a>.</p>''', 'christoph',
+  ['Ein Coaching lohnt sich, wenn du Google Ads selbst führen willst und Zeit dafür einplanst.', 'Gutes Coaching findet im eigenen Konto statt, kümmert sich früh ums Tracking und verspricht keine Ergebnisse.', 'Warnsignale sind Garantien, reine Theorie und veraltete Inhalte ohne Performance Max und KI-Übersichten.', 'Bis zur ersten eigenen Suchkampagne brauchen unsere Teilnehmer meist fünf bis sieben Stunden Einzelcoaching.'],
+  [('Wie lange dauert es, Google Ads zu lernen?', '<p>Für die Grundlagen und eine erste eigene Suchkampagne brauchen unsere Teilnehmer je nach Vorwissen etwa fünf bis sieben Stunden Einzelcoaching. Sicher wird man durch die Arbeit im eigenen Konto über einige Wochen.</p>'),
+   ('Brauche ich für ein Google Ads Coaching Vorwissen?', '<p>Nein. Wir starten dort, wo du stehst. Einsteiger beginnen mit Struktur, Keywords und Tracking, Fortgeschrittene mit konkreten Fragen zum eigenen Konto.</p>'),
+   ('Findet das Coaching online statt?', '<p>Ja, das Einzelcoaching und der Adshelden Club laufen remote per Video. Workshops für Teams sind nach Absprache auch vor Ort möglich.</p>')]),
+
+ 'in-chatgpt-sichtbar-werden': ('''<p class="lead">Wenn jemand ChatGPT fragt, welcher Anbieter für ein Thema der richtige ist, möchte natürlich jedes Unternehmen in der Antwort vorkommen. Unter dem Stichwort KI-Sichtbarkeit werden dafür gerade sehr unterschiedliche Dinge angeboten. Ich sortiere das hier einmal, auch wenn wir selbst nur einen Teil davon machen.</p>
+<nav class="toc" aria-label="Inhalt"><strong>Inhalt</strong><ol><li><a href="#s1">Zwei Wege</a></li><li><a href="#s2">Organisch genannt werden</a></li><li><a href="#s3">Mit Anzeigen sichtbar sein</a></li><li><a href="#s4">Was du zuerst angehen solltest</a></li><li><a href="#s5">Was wir machen und was nicht</a></li></ol></nav>
+<h2 id="s1">Zwei Wege, die oft vermischt werden</h2>
+<p><strong>Organisch:</strong> Die KI nennt dich in ihrer Antwort von sich aus. Dafür kann man nicht bezahlen. Man kann nur die Voraussetzungen verbessern. Dafür hat sich der Begriff GEO durchgesetzt, Generative Engine Optimization.</p>
+<p><strong>Bezahlt:</strong> Deine Anzeige erscheint gekennzeichnet unter oder neben der Antwort. Das ist planbar, messbar und kostet Werbebudget. Wir nennen das KI-Ads.</p>
+<h2 id="s2">Organisch genannt werden: was hilft</h2>
+<p>KI-Assistenten wie ChatGPT greifen für aktuelle Fragen auf die Websuche zurück und fassen zusammen, was sie dort finden. Ob du genannt wirst, hängt deshalb stark davon ab, was über dich im Netz steht und wie klar es formuliert ist. Hilfreich sind vor allem:</p>
+<ul><li><strong>Klare Angaben auf der eigenen Website:</strong> Wer ihr seid, was ihr anbietet, für wen und wo. In ganzen Sätzen, nicht nur als Schlagworte.</li>
+<li><strong>Inhalte, die konkrete Fragen beantworten:</strong> Preise, Abläufe, Unterschiede, Entscheidungshilfen. Genau solche Fragen stellen Menschen im Chat.</li>
+<li><strong>Erwähnungen in unabhängigen Quellen:</strong> Fachartikel, Branchenverzeichnisse, Bewertungsportale, Interviews, Podcasts. Was nur auf deiner eigenen Seite steht, wirkt weniger glaubwürdig.</li>
+<li><strong>Technische Zugänglichkeit:</strong> Wenn deine Website die Crawler der KI-Anbieter aussperrt, kann die KI deine Inhalte schlechter finden.</li>
+<li><strong>Aktualität:</strong> Veraltete Angaben werden eher übergangen oder falsch wiedergegeben.</li></ul>
+<p>Ehrlich gesagt: Niemand kann garantieren, dass ChatGPT dich nennt. Die Antworten ändern sich je nach Frage, Formulierung und Zeitpunkt. Wer dir eine feste Platzierung in KI-Antworten verspricht, verspricht etwas, das er nicht in der Hand hat.</p>
+<h2 id="s3">Mit Anzeigen sichtbar sein</h2>
+<p>Stand Dezember 2026 gibt es in Deutschland zwei Wege, gegen Bezahlung im Umfeld von KI-Antworten aufzutauchen:</p>
+<ul><li><strong>ChatGPT:</strong> Seit dem 24. August 2026 zeigt ChatGPT auch in Deutschland Anzeigen unter der Antwort, für Nutzer der kostenlosen Version und des Go-Tarifs. Gebucht wird über den Ads Manager von OpenAI. Mehr dazu in unserem Beitrag <a href="/news/werbung-in-chatgpt/">Werbung in ChatGPT</a>.</li>
+<li><strong>Google:</strong> Deine Google-Ads-Anzeigen können über und unter den KI-Übersichten erscheinen. Anzeigen direkt in der Übersicht und im AI Mode gibt es bisher nur in anderen Ländern.</li></ul>
+<p>Die Anzeige beeinflusst laut OpenAI nicht, was ChatGPT antwortet. Du kaufst also keinen Platz in der Empfehlung, sondern eine gekennzeichnete Anzeige daneben.</p>
+<h2 id="s4">Was du zuerst angehen solltest</h2>
+<p><strong>Organische Sichtbarkeit</strong> ist langfristig und schwer zu messen, dafür zahlst du nicht pro Klick. <strong>KI-Ads</strong> wirken ab dem ersten Tag und sind genau messbar, laufen aber nur, solange Budget da ist.</p>
+<p>Für die meisten Unternehmen ist beides sinnvoll. Die Grundlage ist dieselbe: eine Website, die klar sagt, was du anbietest. Wenn du schnell wissen willst, ob deine Zielgruppe in ChatGPT überhaupt nach deinem Thema fragt, ist ein kleiner Anzeigentest der schnellere Weg zur Antwort.</p>
+<h2 id="s5">Was wir machen und was nicht</h2>
+<p>Wir sind auf bezahlte Werbung spezialisiert: Google Ads, OpenAI Ads, Microsoft Ads. Organische Optimierung für KI-Antworten (GEO) und klassisches SEO bieten wir nicht an. Dafür gibt es eigene Fachleute. Wie wir KI-Ads aufsetzen, steht auf der Seite <a href="/ki-ads/">KI-Ads</a>.</p>''', 'christoph',
+  ['Es gibt zwei Wege: in der KI-Antwort genannt werden (organisch, GEO) oder eine Anzeige daneben schalten (bezahlt, KI-Ads).', 'Für die Nennung in der Antwort kann man nicht bezahlen. Helfen klare Angaben, gute Inhalte und Erwähnungen in unabhängigen Quellen.', 'Bezahlt geht es in Deutschland in ChatGPT (seit August 2026) und rund um Googles KI-Übersichten.', 'Eine feste Platzierung in KI-Antworten kann niemand garantieren.'],
+  [('Kann man dafür bezahlen, in der ChatGPT-Antwort genannt zu werden?', '<p>Nein. Anzeigen erscheinen getrennt und gekennzeichnet unter der Antwort. Laut OpenAI haben sie keinen Einfluss darauf, was ChatGPT antwortet.</p>'),
+   ('Was ist GEO?', '<p>GEO steht für Generative Engine Optimization: Maßnahmen, damit KI-Assistenten ein Unternehmen in ihren Antworten von sich aus erwähnen. Das läuft über Inhalte, Website und Erwähnungen im Netz. GEO bieten wir nicht an, wir machen bezahlte Werbung.</p>'),
+   ('Wie schnell wirken KI-Ads?', '<p>Anzeigen sind ab dem Kampagnenstart sichtbar. Belastbare Aussagen, ob sich der Kanal für dich lohnt, gibt es meist nach einigen Wochen, je nach Budget und Nachfrage.</p>')]),
+
+ 'google-ads-agentur-oder-selbst-machen': ('''<p class="lead">Es gibt drei Wege zu Google-Ads-Kampagnen, die sich rechnen: selbst machen, mit Coaching selbst machen oder an eine Agentur abgeben. Wir bieten die letzten beiden an. Trotzdem raten wir nicht jedem zu einer Agentur. Hier ist, wie wir die Entscheidung einschätzen.</p>
+<nav class="toc" aria-label="Inhalt"><strong>Inhalt</strong><ol><li><a href="#s1">Selbst machen</a></li><li><a href="#s2">Mit Coaching selbst machen</a></li><li><a href="#s3">Eine Agentur beauftragen</a></li><li><a href="#s4">Woran du eine gute Agentur erkennst</a></li><li><a href="#s5">Die Kombination</a></li><li><a href="#s6">Kurze Entscheidungshilfe</a></li></ol></nav>
+<h2 id="s1">Selbst machen</h2>
+<p>Google Ads ist so gebaut, dass jeder in wenigen Minuten eine Kampagne starten kann. Genau das ist das Risiko. Die Standardeinstellungen sind auf Reichweite ausgelegt, nicht auf dein Budget. Typische Folgen: Anzeigen laufen auf zu breite Suchbegriffe, Conversions werden falsch oder gar nicht gemessen, und das Budget geht in Platzierungen, die du nie bewusst gewählt hast.</p>
+<p>Selbst machen passt, wenn dein Budget klein ist, du Lust auf das Thema hast und dir regelmäßig Zeit dafür nimmst. Rechne mit einer Lernphase, in der auch Geld für Fehler draufgeht.</p>
+<h2 id="s2">Mit Coaching selbst machen</h2>
+<p>Du führst dein Konto selbst, aber jemand mit Erfahrung schaut mit drauf. Du lernst an deinen eigenen Kampagnen, und typische Fehler fallen früh auf. Das Wissen bleibt bei dir, auch wenn du später einmal eine Agentur beauftragst.</p>
+<p>Ein Coaching passt, wenn Google Ads langfristig im eigenen Haus laufen soll, zum Beispiel bei Selbstständigen, kleinen Unternehmen oder Marketing-Teams, die den Kanal selbst verantworten. Plane neben den Terminen ein paar Stunden pro Woche für die Umsetzung ein. Was ein gutes Coaching ausmacht, steht in unserem Beitrag <a href="/news/google-ads-coaching-finden/">Google Ads Coaching: So findest du den passenden Coach</a>.</p>
+<h2 id="s3">Eine Agentur beauftragen</h2>
+<p>Die Agentur übernimmt Aufbau, Optimierung und Reporting. Du sparst Zeit und profitierst von Erfahrung aus vielen Konten. Dafür zahlst du neben dem Werbebudget eine Gebühr.</p>
+<p>Eine Agentur lohnt sich vor allem, wenn dein Werbebudget so groß ist, dass kleine Verbesserungen spürbar Geld sparen, wenn du mehrere Kanäle nutzt oder wenn im Team schlicht niemand die Zeit hat, sich wöchentlich um die Kampagnen zu kümmern.</p>
+<h2 id="s4">Woran du eine gute Google Ads Agentur erkennst</h2>
+<ul><li><strong>Das Konto läuft auf dich.</strong> Die Agentur bekommt Zugriff, aber die Daten und die Historie gehören dir.</li>
+<li><strong>Du weißt, wer in deinem Konto arbeitet.</strong> Nicht nur, wer dir das Angebot verkauft hat.</li>
+<li><strong>Tracking kommt zuerst.</strong> Eine gute Agentur prüft die Conversion-Messung, bevor sie optimiert.</li>
+<li><strong>Das Reporting ist verständlich.</strong> Du siehst, was eine Anfrage oder ein Verkauf kostet, nicht nur Klicks und Impressionen.</li>
+<li><strong>Keine Garantien.</strong> Seriöse Agenturen versprechen keine festen Ergebnisse, sondern erklären, wovon sie abhängen.</li>
+<li><strong>Die Vertragslaufzeit ist begründet.</strong> Eine Mindestlaufzeit kann sinnvoll sein, weil Kampagnen Zeit brauchen. Sie sollte aber erklärt werden.</li>
+<li><strong>Google Partner ist ein Hinweis, kein Beweis.</strong> Der Status zeigt, dass eine Agentur Googles Anforderungen an Zertifizierungen, Werbeausgaben und Kontoqualität erfüllt. Über die Zusammenarbeit sagt er wenig.</li></ul>
+<h2 id="s5">Die Kombination</h2>
+<p>Ein Weg, der oft gut funktioniert: Die Agentur baut das Konto einmal sauber auf, inklusive Tracking. Danach übernimmst du mit Coaching selbst. So startest du mit einer guten Grundlage und gibst trotzdem nicht dauerhaft eine Agenturgebühr aus.</p>
+<h2 id="s6">Kurze Entscheidungshilfe</h2>
+<ol><li><strong>Wenig Budget, viel Zeit, Lust aufs Thema:</strong> selbst machen, am besten mit einem Coaching für den Start.</li>
+<li><strong>Google Ads soll im Haus bleiben:</strong> Coaching oder ein Programm wie der Adshelden Club.</li>
+<li><strong>Höheres Budget, wenig Zeit, mehrere Kanäle:</strong> Agentur.</li>
+<li><strong>Unsicher:</strong> Lass dein Konto prüfen und entscheide danach. Bei uns ist der Account-Check im Erstgespräch kostenlos.</li></ol>''', 'christoph',
+  ['Selbst machen geht, kostet aber Lernzeit und meist etwas Budget für Fehler.', 'Ein Coaching passt, wenn Google Ads langfristig im eigenen Haus laufen soll.', 'Eine Agentur lohnt sich bei höherem Budget, mehreren Kanälen oder fehlender Zeit.', 'Eine gute Agentur lässt das Konto auf dich laufen, beginnt beim Tracking und gibt keine Garantien.'],
+  [('Ab welchem Budget lohnt sich eine Google Ads Agentur?', '<p>Eine feste Grenze gibt es nicht. Entscheidend ist, ob die Agenturgebühr in einem sinnvollen Verhältnis zum Werbebudget und zu dem steht, was eine Anfrage oder ein Verkauf für dich wert ist. Das schätzen wir im Erstgespräch gemeinsam ab.</p>'),
+   ('Was bedeutet es, wenn eine Agentur Google Partner ist?', '<p>Google Partner erfüllen Anforderungen von Google an Zertifizierungen, Werbeausgaben und die Qualität der betreuten Konten. Der Status ist ein Qualitätshinweis, ersetzt aber nicht den Blick darauf, wie die Agentur arbeitet.</p>'),
+   ('Kann ich nach einer Agentur-Betreuung selbst weitermachen?', '<p>Ja. Viele Kunden lassen ihr Konto erst aufbauen und übernehmen danach mit einem Coaching selbst. Wichtig ist, dass das Konto auf dich läuft und du verstehst, warum es so aufgebaut ist.</p>')]),
+
+ 'werbung-in-ki-antworten': ('''<p class="lead">Fast jede Woche lese ich eine neue Schlagzeile zu Werbung in KI-Assistenten. Manche stimmen, manche sind schon wieder überholt, und einige beziehen sich nur auf die USA. Hier ist der Stand für Deutschland, so wie wir ihn Mitte Dezember 2026 sehen.</p>
 <nav class="toc" aria-label="Inhalt"><strong>Inhalt</strong><ol><li><a href="#s1">ChatGPT: buchbar</a></li><li><a href="#s2">Google: KI-Übersichten und AI Mode</a></li><li><a href="#s3">Gemini: noch keine Werbung</a></li><li><a href="#s4">Microsoft: Copilot</a></li><li><a href="#s5">Was wir dir raten</a></li></ol></nav>
 <h2 id="s1">ChatGPT: in Deutschland buchbar</h2>
-<p>Seit dem 24. August 2026 zeigt ChatGPT auch hierzulande Anzeigen. Sie stehen gekennzeichnet unter der Antwort und erscheinen nur bei Nutzern der kostenlosen Version und des Go-Tarifs. Wer Plus oder einen Business-Tarif nutzt, sieht keine Werbung.</p>
-<p>Gebucht wird über den Ads Manager von OpenAI. Inzwischen können auch Unternehmen mit Sitz in Deutschland dort selbst ein Konto eröffnen, ohne Umweg über eine Agentur oder einen Vertriebskontakt. Abgerechnet wird je nach Ziel nach Impressionen oder Klicks.</p>
+<p>Seit dem 24. August 2026 zeigt ChatGPT auch hierzulande Anzeigen, als Teil des Starts in 31 europäischen Märkten. Sie stehen gekennzeichnet unter der Antwort und erscheinen nur bei erwachsenen Nutzern der kostenlosen Version und des Go-Tarifs. Wer Plus, Pro oder einen Business-Tarif nutzt, sieht keine Werbung.</p>
+<p>Gebucht wird über den Ads Manager von OpenAI. Auch Unternehmen mit Sitz in Deutschland können dort selbst ein Konto eröffnen, ohne Umweg über eine Agentur oder einen Vertriebskontakt.</p>
 <p>Wichtig für Europa: Personalisierte Werbung ist hier zunächst ausgeschaltet. Ausgespielt wird nach dem Thema des Gesprächs, nach Standort und Sprache. Für dich heißt das, dass die Auswahl der Themen ähnlich wichtig ist wie die Auswahl von Keywords in der Google-Suche.</p>
 <h2 id="s2">Google: Anzeigen rund um die KI-Übersichten</h2>
 <p>Die KI-Übersichten (AI Overviews) erscheinen in Deutschland inzwischen bei sehr vielen Suchanfragen. Deine normalen Such-, Shopping- und Performance-Max-Anzeigen können darüber und darunter erscheinen. Eine eigene Kampagne brauchst du dafür nicht.</p>
-<p>Anzeigen direkt <em>in</em> der Übersicht gibt es bisher nur auf Englisch in einer Handvoll Länder. Im AI Mode, dem Chat-Modus der Google-Suche, testet Google neue Anzeigenformate, zuerst in den USA. Einen Termin für Deutschland hat Google bisher nicht genannt. Manche Berichte sprechen von einem baldigen Start, eine offizielle Ankündigung habe ich aber nicht gefunden.</p>
+<p>Anzeigen direkt <em>in</em> der Übersicht und im AI Mode, dem Chat-Modus der Google-Suche, gibt es bisher nur auf Englisch in ausgewählten Ländern. Ende Oktober hat Google das auf weitere Länder wie Kanada, Australien und Indien ausgeweitet. Deutschland war nicht dabei, und einen Termin hat Google bisher nicht genannt. Einzelne Berichte über einen Start in Deutschland konnte ich mit keiner offiziellen Quelle bestätigen.</p>
 <div class="callout"><p><strong>Was du jetzt schon tun kannst:</strong> Prüf, ob deine Kampagnen auch längere, als Frage formulierte Suchanfragen abdecken. Genau die lösen häufig eine KI-Übersicht aus. Broad Match mit sauberen Ausschlüssen und guten Assets ist hier meist besser aufgestellt als eine enge Keyword-Liste.</p></div>
 <h2 id="s3">Gemini: noch keine Werbung</h2>
-<p>In der Gemini-App gibt es derzeit keine Anzeigen. Ende 2025 berichtete Adweek, Google habe Werbekunden Anzeigen in Gemini für 2026 in Aussicht gestellt. Google hat das damals dementiert. Später hieß es von Google, Werbung in Gemini sei nicht ausgeschlossen.</p>
-<p>Ehrlich gesagt: Niemand außerhalb von Google weiß, wann und wie das kommt. Falls es kommt, ist es sehr wahrscheinlich, dass du es über Google Ads buchst. Ein gut geführtes Google-Ads-Konto ist also auch hier die beste Vorbereitung.</p>
+<p>In der Gemini-App gibt es derzeit keine Anzeigen. Ende 2025 hatte Google Berichte über Gemini-Werbung noch dementiert. Inzwischen klingt das anders: Google baut laut Stellenanzeigen ein eigenes Werbeteam für die Gemini-App auf und hat im Herbst 2026 erklärt, Werbung werde auch in KI-Produkte kommen. Ein Termin, Formate oder Preise sind nicht bekannt.</p>
+<p>Falls es kommt, ist es sehr wahrscheinlich, dass du es über Google Ads buchst. Ein gut geführtes Google-Ads-Konto ist also auch hier die beste Vorbereitung.</p>
 <h2 id="s4">Microsoft Copilot</h2>
 <p>Hier ist die Lage weniger klar, als viele Artikel vermuten lassen. Microsoft hat 2025 angekündigt, Anzeigen in Copilot auszuspielen, laut Fachpresse auch im deutschen Markt. Neue Formate wie die sogenannten Showroom Ads laufen aber nur als Pilot mit ausgewählten Werbekunden. Eine offizielle Microsoft-Übersicht, welche Anzeigen in Deutschland tatsächlich in Copilot erscheinen, habe ich nicht gefunden.</p><p>Für die Praxis heißt das: Eine eigene Copilot-Kampagne gibt es nicht. Wer Microsoft Ads nutzt, ist automatisch für alle Platzierungen vorgesehen, die Microsoft freigibt. Wie viel davon wirklich in Copilot landet, ist offen. Wir würden das heute nicht als Argument für Microsoft Ads anführen.</p>
 <h2 id="s5">Was wir dir raten</h2>
 <ol><li><strong>Google Ads zuerst in Ordnung bringen.</strong> Das ist der Kanal mit dem meisten Volumen, und er wird auch bei den KI-Übersichten und vermutlich bei Gemini die Grundlage sein.</li>
 <li><strong>ChatGPT gezielt testen.</strong> Mit festem Budget, festem Zeitraum und vorher festgelegtem Ziel. Nicht, weil es neu ist, sondern wenn deine Kunden dort tatsächlich Fragen zu deinem Thema stellen.</li>
 <li><strong>Tracking prüfen.</strong> Neue Kanäle lassen sich nur bewerten, wenn du weißt, was eine Anfrage wert ist. Ohne saubere Messung bleibt jeder Test ein Bauchgefühl.</li></ol>
-<p>Ich aktualisiere diesen Beitrag, sobald sich bei einem der Kanäle etwas ändert.</p>''', 'christoph'),
+<p>Ich aktualisiere diesen Beitrag, sobald sich bei einem der Kanäle etwas ändert. Wie in ChatGPT sichtbar zu sein mit und ohne Werbung zusammenhängt, steht im Beitrag <a href="/news/in-chatgpt-sichtbar-werden/">In ChatGPT sichtbar werden</a>.</p>''', 'christoph',
+  ['ChatGPT zeigt seit dem 24. August 2026 in Deutschland Anzeigen, buchbar über den Ads Manager von OpenAI.', 'Google-Ads-Anzeigen erscheinen über und unter den KI-Übersichten. Anzeigen im AI Mode gibt es in Deutschland noch nicht.', 'In der Gemini-App gibt es keine Werbung. Google bereitet sie vor, ein Termin ist nicht bekannt.', 'Anzeigen in Microsoft Copilot laufen bisher nur als Pilot.'],
+  [('Wo kann ich in Deutschland in KI-Antworten werben?', '<p>Stand Dezember 2026 in ChatGPT über OpenAI Ads und rund um Googles KI-Übersichten über normale Google-Ads-Kampagnen. AI Mode und Gemini sind in Deutschland noch nicht für Werbung geöffnet.</p>'),
+   ('Brauche ich eine eigene Kampagne für die KI-Übersichten?', '<p>Nein. Such-, Shopping- und Performance-Max-Kampagnen können automatisch über und unter den KI-Übersichten erscheinen.</p>')]),
 
  'werbung-in-chatgpt': ('''<p class="lead">Seit Ende August 2026 laufen in ChatGPT auch in Deutschland Anzeigen. Die Frage, die ich seitdem am häufigsten höre: „Sollten wir da jetzt rein?“ Meine Antwort ist meistens: Vielleicht. Aber erst, wenn ein paar Dinge geklärt sind.</p>
-<nav class="toc" aria-label="Inhalt"><strong>Inhalt</strong><ol><li><a href="#s1">Wo die Anzeigen erscheinen</a></li><li><a href="#s2">Wer sie sieht</a></li><li><a href="#s3">Formate und Kosten</a></li><li><a href="#s4">Für wen sich ein Test lohnt</a></li><li><a href="#s5">Fünf Fragen vor dem Start</a></li></ol></nav>
+<nav class="toc" aria-label="Inhalt"><strong>Inhalt</strong><ol><li><a href="#s1">Wo die Anzeigen erscheinen</a></li><li><a href="#s2">Wer sie sieht</a></li><li><a href="#s3">Formate, Buchung und Kosten</a></li><li><a href="#s4">Für wen sich ein Test lohnt</a></li><li><a href="#s5">Fünf Fragen vor dem Start</a></li><li><a href="#s6">So sieht ein sinnvoller Test aus</a></li></ol></nav>
 <h2 id="s1">Wo die Anzeigen erscheinen</h2>
 <p>Die Anzeigen stehen unter der Antwort, klar als Werbung gekennzeichnet. Sie erscheinen, wenn das Gespräch zu deinem Angebot passt. Laut OpenAI hat die Werbung keinen Einfluss darauf, was ChatGPT antwortet. Du kaufst also keinen Platz in der Antwort, sondern eine Anzeige neben einem Gespräch, in dem es gerade um dein Thema geht.</p>
 <p>Das ist ein anderer Moment als in der Google-Suche. Wer bei Google sucht, will oft sofort klicken. Wer in ChatGPT fragt, hat meistens gerade eine ausführliche Antwort gelesen und ist schon einen Schritt weiter. Deine Anzeige muss genau dort ansetzen.</p>
 <h2 id="s2">Wer sie sieht</h2>
 <p>Erwachsene Nutzer der kostenlosen Version und des Go-Tarifs. Plus, Pro und die Business-Tarife bleiben werbefrei. In der EU und der Schweiz wird zunächst nicht personalisiert. Ausgespielt wird nach Gesprächsthema, Standort und Sprache, nicht nach Chatverlauf oder gespeicherten Erinnerungen.</p>
-<h2 id="s3">Formate und Kosten</h2>
+<h2 id="s3">Formate, Buchung und Kosten</h2>
 <p>Es gibt Anzeigen mit Titel, Text und Bild, eine Variante mit mehreren Bildern und Produktanzeigen, die aus einem Produktfeed gespeist werden. Wer seinen Feed schon für Google Shopping pflegt, hat hier einen Vorsprung.</p>
-<p>Gebucht wird im Ads Manager von OpenAI, auch als Selbstbuchung. Das Mindestbudget ist niedrig, ein Test scheitert also nicht am Einstiegspreis. Er scheitert eher daran, dass nach drei Wochen zu wenige Daten da sind, um etwas zu entscheiden. Plane das Budget deshalb vom Ziel her: Wie viele Klicks oder Anfragen brauchst du, um eine Aussage treffen zu können?</p>
+<p>Gebucht wird im Ads Manager von OpenAI, auch als Selbstbuchung. Veröffentlichte Klickpreise für Deutschland gibt es bisher nicht. Ein Test scheitert selten am Einstiegspreis, sondern eher daran, dass nach drei Wochen zu wenige Daten da sind, um etwas zu entscheiden. Plane das Budget deshalb vom Ziel her: Wie viele Klicks oder Anfragen brauchst du, um eine Aussage treffen zu können?</p>
 <h2 id="s4">Für wen sich ein Test lohnt</h2>
 <ul><li><strong>Erklärungsbedürftige Angebote:</strong> Weiterbildung, Software, Beratung, Reisen. Themen, zu denen Menschen ausführlich nachfragen, bevor sie sich entscheiden.</li>
 <li><strong>Onlineshops mit gepflegtem Produktfeed:</strong> Produktanzeigen passen gut zu Kaufberatungs-Fragen.</li>
@@ -906,75 +1125,116 @@ ARTICLES = {
 <h2 id="s5">Fünf Fragen vor dem Start</h2>
 <ol><li>Stellen meine Kunden überhaupt Fragen zu meinem Thema in ChatGPT?</li><li>Ist meine Branche von Einschränkungen betroffen?</li><li>Messe ich Conversions sauber, auch mit Cookie-Einwilligung?</li><li>Passt meine Landingpage zu jemandem, der gerade eine ausführliche Antwort gelesen hat?</li><li>Welches Ergebnis muss der Test bringen, damit ich weitermache?</li></ol>
 <p>Wenn du die fünf Fragen beantworten kannst, ist ein Test eine gute Idee. Wenn nicht, fang bei der Frage an, bei der du hängst.</p>
-<div class="callout"><p><strong>Stand November 2026.</strong> Der Kanal ändert sich gerade schnell. Ich passe den Beitrag an, sobald es Neuigkeiten gibt.</p></div>''', 'christoph'),
+<h2 id="s6">So sieht ein sinnvoller Test aus</h2>
+<p>Wir starten in der Regel mit wenigen, klar abgegrenzten Themen, zu denen deine Kunden typischerweise Fragen stellen. Dazu kommen zwei bis drei Anzeigenvarianten und eine Landingpage, die an das Gespräch anknüpft, statt nur die Startseite zu verlinken. Laufzeit und Budget legen wir vorher fest, ebenso das Kriterium, an dem wir am Ende entscheiden: ausbauen, anpassen oder lassen.</p>
+<div class="callout"><p><strong>Stand Dezember 2026.</strong> Der Kanal ändert sich gerade schnell. Ich passe den Beitrag an, sobald es Neuigkeiten gibt.</p></div>''', 'christoph',
+  ['ChatGPT zeigt seit dem 24. August 2026 in Deutschland Anzeigen, gekennzeichnet unter der Antwort.', 'Anzeigen sehen nur Nutzer der kostenlosen Version und des Go-Tarifs. In Europa wird zunächst nicht personalisiert.', 'Gebucht wird über den Ads Manager von OpenAI, auch ohne Agentur.', 'Ein Test lohnt sich vor allem für erklärungsbedürftige Angebote, Shops mit Produktfeed und Unternehmen mit funktionierenden Suchkampagnen.'],
+  [('Seit wann gibt es Werbung in ChatGPT in Deutschland?', '<p>Seit dem 24. August 2026. Deutschland war Teil des Starts in 31 europäischen Märkten.</p>'),
+   ('Was kostet Werbung in ChatGPT?', '<p>Veröffentlichte Klickpreise für Deutschland gibt es bisher nicht. Das Budget für einen Test planen wir so, dass nach einigen Wochen genug Daten für eine Entscheidung vorliegen.</p>'),
+   ('Beeinflusst die Anzeige die Antwort von ChatGPT?', '<p>Laut OpenAI nicht. Anzeigen stehen getrennt und gekennzeichnet unter der Antwort.</p>')]),
 
  'performance-marketing-und-ki': ('''<p class="lead">In Gesprächen mit Kunden fällt gerade oft der Satz „Mit KI ist ja jetzt alles anders.“ Manches stimmt. Aber vieles, worauf es bei bezahlter Werbung ankommt, ist genau so geblieben, wie es vor zehn Jahren war.</p>
-<h2>Was sich wirklich geändert hat</h2>
+<nav class="toc" aria-label="Inhalt"><strong>Inhalt</strong><ol><li><a href="#s1">Was sich wirklich geändert hat</a></li><li><a href="#s2">Was gleich geblieben ist</a></li><li><a href="#s3">Was das für kleinere Budgets heißt</a></li><li><a href="#s4">Wo du jetzt genauer hinschauen solltest</a></li></ol></nav>
+<h2 id="s1">Was sich wirklich geändert hat</h2>
 <p><strong>Die Plattformen entscheiden mehr selbst.</strong> Gebote, Zielgruppen und sogar Anzeigentexte werden in Google Ads und Microsoft Ads zunehmend automatisch gesteuert. Performance Max ist das deutlichste Beispiel: Du gibst Ziele, Budget und Material vor, Google verteilt den Rest.</p>
 <p><strong>Die Suchergebnisseite sieht anders aus.</strong> Über vielen Ergebnissen steht heute eine KI-Übersicht. Anzeigen erscheinen darüber und darunter. Das verändert, wie viel Aufmerksamkeit eine Anzeige bekommt und welche Suchanfragen überhaupt noch zum Klick führen.</p>
 <p><strong>Es gibt neue Orte für Werbung.</strong> ChatGPT zeigt Anzeigen, und Google testet Anzeigen im AI Mode. Die Frage ist nicht mehr nur „Wo wird gesucht?“, sondern auch „Wo wird gefragt?“.</p>
-<h2>Was gleich geblieben ist</h2>
+<h2 id="s2">Was gleich geblieben ist</h2>
 <p><strong>Tracking entscheidet.</strong> Automatische Gebote sind nur so gut wie die Signale, die sie bekommen. Wenn deine Conversion-Messung unvollständig ist oder Newsletter-Anmeldungen genauso zählen wie echte Anfragen, optimiert die KI zielsicher auf das Falsche.</p>
 <p><strong>Das Angebot muss passen.</strong> Keine Automatisierung rettet eine Landingpage, die nicht sagt, was du anbietest und warum man dir vertrauen sollte.</p>
 <p><strong>Jemand muss Entscheidungen treffen.</strong> Welches Budget ist sinnvoll? Welche Kampagne lohnt sich nicht mehr? Ist ein neuer Kanal einen Test wert? Das nimmt dir keine Plattform ab, auch wenn sie es gerne so darstellt.</p>
-<h2>Wo du jetzt genauer hinschauen solltest</h2>
+<h2 id="s3">Was das für kleinere Budgets heißt</h2>
+<p>Automatische Gebotsstrategien brauchen Daten, um zu lernen. Bei kleinen Budgets kommen oft nur wenige Conversions pro Monat zusammen. Dann lernt das System langsam oder zieht falsche Schlüsse. In solchen Konten hilft es, die Struktur bewusst schlank zu halten, wenige Kampagnen statt vieler kleiner, und lieber ein etwas breiteres Conversion-Ziel zu wählen, das häufiger vorkommt, etwa qualifizierte Anfragen statt nur abgeschlossener Verträge.</p>
+<h2 id="s4">Wo du jetzt genauer hinschauen solltest</h2>
 <ol><li><strong>Deine Conversions:</strong> Zählen nur die Aktionen, die wirklich Geschäft bringen? Werden doppelte Anfragen herausgefiltert?</li>
 <li><strong>Dein Material:</strong> Automatisierte Kampagnen brauchen gute Texte, Bilder und Videos. Wer nichts liefert, bekommt von Google generierte Anzeigen, die nicht immer zur Marke passen.</li>
-<li><strong>Deine Suchbegriffe:</strong> Auch bei automatischen Kampagnen lohnt der Blick in die Suchbegriffe. Dort siehst du am schnellsten, ob dein Budget an der richtigen Stelle landet.</li></ol>
-<p>Kurz gesagt: KI macht gutes Performance Marketing schneller und schlechtes teurer. Die Grundlagen waren nie wichtiger.</p>''', 'christoph'),
+<li><strong>Deine Suchbegriffe:</strong> Auch bei automatischen Kampagnen lohnt der Blick in die Suchbegriffe. Dort siehst du am schnellsten, ob dein Budget an der richtigen Stelle landet.</li>
+<li><strong>Deine Einwilligungen:</strong> Mit Consent Mode fehlen ohne Zustimmung Daten. Prüf, ob dein Cookie-Banner und dein Tracking sauber zusammenspielen.</li></ol>
+<p>Kurz gesagt: KI macht gutes Performance Marketing schneller und schlechtes teurer. Die Grundlagen waren nie wichtiger.</p>''', 'christoph',
+  ['Plattformen steuern Gebote, Zielgruppen und Anzeigen zunehmend automatisch.', 'KI-Übersichten und Werbung in ChatGPT verändern, wo Anzeigen erscheinen.', 'Gleich bleibt: Tracking, ein passendes Angebot und bewusste Entscheidungen bestimmen das Ergebnis.', 'Bei kleinen Budgets hilft eine schlanke Kontostruktur, damit die Automatik genug Daten bekommt.'],
+  [('Macht KI eine Google Ads Agentur überflüssig?', '<p>Nein, aber sie verändert die Arbeit. Weniger Zeit geht in einzelne Gebote, mehr in Tracking, Material, Struktur und die Frage, welche Kanäle sich lohnen.</p>'),
+   ('Sollte ich Performance Max nutzen?', '<p>Das hängt von deinem Ziel, deinem Material und deiner Conversion-Messung ab. Ohne sauberes Tracking und gute Assets raten wir eher davon ab, alles in Performance Max zu stecken.</p>')]),
 
  'ugc-fuer-meta-ads': ('''<p class="lead">Eine Frage bekomme ich ständig: „Wir haben ein UGC-Video machen lassen, es lief aber nicht. Funktioniert UGC bei uns einfach nicht?“ Meistens liegt es nicht am Format. Sondern daran, dass ein einzelnes Video getestet wurde.</p>
-<h2>Warum ein Video selten reicht</h2>
+<nav class="toc" aria-label="Inhalt"><strong>Inhalt</strong><ol><li><a href="#s1">Warum ein Video selten reicht</a></li><li><a href="#s2">Drei Hook-Typen</a></li><li><a href="#s3">So baust du den Test auf</a></li><li><a href="#s4">Nicht nur für Meta</a></li><li><a href="#s5">Ein gutes Briefing</a></li></ol></nav>
+<h2 id="s1">Warum ein Video selten reicht</h2>
 <p>Ob eine Anzeige auf Instagram, Facebook oder YouTube funktioniert, entscheidet sich in den ersten zwei, drei Sekunden. Wenn der Einstieg nicht greift, sieht niemand den Rest, egal wie gut er ist. Und welcher Einstieg greift, weiß vorher keiner genau. Auch ich nicht.</p>
 <p>Deshalb drehe ich pro Video mehrere Hooks. Der Hauptteil bleibt gleich, nur der Anfang ändert sich. So testest du mit überschaubarem Aufwand drei, vier Varianten statt einer.</p>
-<h2>Drei Hook-Typen, die ich fast immer teste</h2>
+<h2 id="s2">Drei Hook-Typen, die ich fast immer teste</h2>
 <ul><li><strong>Das Problem:</strong> Ein Satz, in dem sich die Zielgruppe wiedererkennt. „Du stehst auch jeden Morgen vor dem Kühlschrank und hast keine Idee?“</li>
 <li><strong>Das Ergebnis zuerst:</strong> Das Video beginnt mit dem Vorher-Nachher oder dem fertigen Ergebnis und erklärt dann, wie es dazu kam.</li>
 <li><strong>Die ehrliche Meinung:</strong> „Ich war skeptisch, aber …“. Funktioniert besonders gut bei Produkten, bei denen viele Vorbehalte haben.</li></ul>
-<h2>So baust du den Test auf</h2>
+<h2 id="s3">So baust du den Test auf</h2>
 <ol><li><strong>Ein Ziel festlegen.</strong> Klicks, Käufe oder Anfragen. Nicht alles gleichzeitig.</li>
 <li><strong>Varianten gleich behandeln.</strong> Gleiche Zielgruppe, gleiches Budget, gleicher Zeitraum. Sonst vergleichst du am Ende Äpfel mit Birnen.</li>
 <li><strong>Genug laufen lassen.</strong> Nach zwei Tagen sieht man selten etwas Belastbares. Plane mindestens eine bis zwei Wochen ein, je nach Budget.</li>
 <li><strong>Auf die richtigen Zahlen schauen.</strong> Wie viele Menschen schauen über die ersten Sekunden hinaus? Wie viele klicken? Und am Ende: Was kostet ein Kauf oder eine Anfrage?</li></ol>
-<h2>Nicht nur für Meta</h2>
+<h2 id="s4">Nicht nur für Meta</h2>
 <p>Dieselben Videos funktionieren auch auf YouTube, als Shorts im Hochformat oder als In-Stream-Anzeige im Querformat. In Google Ads laufen sie über Demand Gen oder Performance Max. Gerade bei Performance Max lohnt sich eigenes Videomaterial, weil Google sonst selbst Videos aus deinen Bildern baut.</p>
-<div class="callout"><p><strong>Mein Tipp:</strong> Lass dir neben dem fertigen Schnitt immer das Rohmaterial geben. Daraus lassen sich später neue Varianten schneiden, ohne neu zu drehen.</p></div>''', 'olla'),
+<h2 id="s5">Ein gutes Briefing</h2>
+<p>Je klarer das Briefing, desto besser das Video. Hilfreich sind: Wer soll das Video sehen? Welches Problem löst dein Produkt? Welche Einwände hören du oder dein Vertrieb immer wieder? Auf welcher Plattform und in welchem Format läuft die Anzeige? Und was soll jemand nach dem Video tun?</p>
+<div class="callout"><p><strong>Mein Tipp:</strong> Lass dir neben dem fertigen Schnitt immer das Rohmaterial geben. Daraus lassen sich später neue Varianten schneiden, ohne neu zu drehen.</p></div>''', 'olla',
+  ['Ob ein Video als Anzeige funktioniert, entscheidet sich in den ersten zwei, drei Sekunden.', 'Teste mehrere Hooks pro Video statt eines einzelnen Videos.', 'Varianten mit gleicher Zielgruppe, gleichem Budget und mindestens ein bis zwei Wochen Laufzeit vergleichen.', 'Dieselben Videos funktionieren auch in YouTube Ads, Demand Gen und Performance Max.'],
+  [('Wie viele UGC-Videos brauche ich für einen Test?', '<p>Für einen ersten Test empfehlen wir mehrere Varianten statt eines einzelnen Videos, zum Beispiel ein Video mit drei unterschiedlichen Hooks.</p>'),
+   ('Wie lange sollte ein UGC-Test laufen?', '<p>Je nach Budget mindestens ein bis zwei Wochen. Nach zwei Tagen lässt sich selten etwas Belastbares sagen.</p>')]),
 
  'microsoft-ads-als-ergaenzung': ('''<p class="lead">Microsoft Ads wird oft unterschätzt. Dabei kann der zweite Suchkanal zusätzliche Anfragen bringen, wenn man ihn nicht nur als Kopie von Google Ads behandelt.</p>
-<h2>Der Import ist ein Anfang</h2>
+<nav class="toc" aria-label="Inhalt"><strong>Inhalt</strong><ol><li><a href="#s1">Der Import ist ein Anfang</a></li><li><a href="#s2">Was anders ist als bei Google</a></li><li><a href="#s3">Woran du erkennst, ob es passt</a></li><li><a href="#s4">Und Copilot?</a></li><li><a href="#s5">Klein anfangen, sauber messen</a></li></ol></nav>
+<h2 id="s1">Der Import ist ein Anfang</h2>
 <p>Microsoft Ads erlaubt den Import deiner Google-Ads-Kampagnen mit wenigen Klicks. Das spart Zeit und ist ein guter Start. Aber das Suchvolumen ist kleiner, der Wettbewerb ein anderer und die Zielgruppe oft etwas älter und stärker am Arbeitsplatz unterwegs. Gebote, Budgets und Ausschlüsse solltest du nach dem Import deshalb gezielt anpassen.</p>
 <p>Ein häufiger Fehler: Der Import läuft automatisch weiter und überschreibt Änderungen, die man in Microsoft Ads gemacht hat. Prüf, ob der automatische Import wirklich so eingestellt ist, wie du es willst.</p>
-<h2>Woran du erkennst, ob es passt</h2>
-<ul><li>Deine Google-Ads-Kampagnen laufen stabil und du suchst zusätzliche Anfragen.</li><li>Deine Kunden suchen oft am Arbeitsplatz, wo Edge und Bing auf vielen Rechnern voreingestellt sind.</li><li>Du sprichst Geschäftskunden an. Microsoft Ads erlaubt die Ausrichtung nach Branche, Unternehmen und Position, weil die Daten aus LinkedIn kommen.</li></ul>
-<h2>Und Copilot?</h2>
+<h2 id="s2">Was anders ist als bei Google</h2>
+<ul><li><strong>Weniger Volumen:</strong> Kampagnen sammeln langsamer Daten. Automatische Gebote brauchen deshalb länger, bis sie stabil laufen.</li>
+<li><strong>Eigenes Tracking:</strong> Microsoft Ads misst mit dem UET-Tag. Der muss eingebunden und an deine Cookie-Einwilligung angebunden sein, sonst fehlen Conversions.</li>
+<li><strong>Zielgruppen aus LinkedIn:</strong> Du kannst nach Branche, Unternehmen und Position ausrichten. Das gibt es in Google Ads so nicht.</li></ul>
+<h2 id="s3">Woran du erkennst, ob es passt</h2>
+<ul><li>Deine Google-Ads-Kampagnen laufen stabil und du suchst zusätzliche Anfragen.</li><li>Deine Kunden suchen oft am Arbeitsplatz, wo Edge und Bing auf vielen Rechnern voreingestellt sind.</li><li>Du sprichst Geschäftskunden an und willst nach Branche, Unternehmen oder Position ausrichten.</li></ul>
+<h2 id="s4">Und Copilot?</h2>
 <p>Microsoft hat Anzeigen in Copilot angekündigt, neue Formate laufen bisher aber nur als Pilot. Ob und wie oft deine Anzeigen in Deutschland dort erscheinen, lässt sich derzeit nicht verlässlich sagen. Den aktuellen Stand fassen wir im Beitrag <a href="/news/werbung-in-ki-antworten/">Werbung in KI-Antworten</a> zusammen. Der Grund für Microsoft Ads bleibt die Bing-Suche.</p>
-<h2>Klein anfangen, sauber messen</h2>
-<p>Wir starten Microsoft Ads meistens mit den Kampagnen, die in Google Ads am besten laufen. Nach vier bis sechs Wochen sieht man, ob die Kosten pro Anfrage in einem ähnlichen Bereich liegen. Wenn ja, lohnt es sich, den Kanal auszubauen.</p>''', 'christoph'),
+<h2 id="s5">Klein anfangen, sauber messen</h2>
+<p>Wir starten Microsoft Ads meistens mit den Kampagnen, die in Google Ads am besten laufen. Nach vier bis sechs Wochen sieht man, ob die Kosten pro Anfrage in einem ähnlichen Bereich liegen. Wenn ja, lohnt es sich, den Kanal auszubauen.</p>''', 'christoph',
+  ['Microsoft Ads ist der zweite große Suchkanal neben Google, mit Anzeigen in Bing, Edge und MSN.', 'Der Import aus Google Ads ist ein guter Start, danach müssen Gebote, Budgets und Ausschlüsse angepasst werden.', 'Besonders interessant für B2B: Ausrichtung nach Branche, Unternehmen und Position.', 'Nach vier bis sechs Wochen zeigt sich, ob die Kosten pro Anfrage passen.'],
+  [('Ist Microsoft Ads dasselbe wie Bing Ads?', '<p>Ja. Bing Ads heißt seit 2019 Microsoft Advertising, im Alltag sagen die meisten Microsoft Ads.</p>'),
+   ('Lohnt sich Microsoft Ads bei kleinem Budget?', '<p>Wir raten meist, zuerst Google Ads stabil aufzustellen und Microsoft Ads dann als Ergänzung mit den besten Kampagnen zu starten.</p>')]),
 }
+AUTHORS = {'olla': ('Olla Gerber', 'Mitgründerin, Performance Marketing & UGC', 'olla-gerber-ugc-creator.webp', OLLA_ID, 'olla',
+                    'Olla war bei Google Ansprechpartnerin für Unternehmen und Agenturen und plant seit 2018 Kampagnen. Heute verbindet sie Performance Marketing mit Videoproduktion und dreht UGC-Videos für Anzeigen.'),
+           'christoph': ('Christoph Pössnicker', 'Mitgründer, Google Ads & Microsoft Ads', 'christoph-poessnicker-google-ads.webp', CHR_ID, 'christoph',
+                         'Christoph war bei Google Ansprechpartner für Unternehmen und Agenturen. Seit über sieben Jahren betreut er mit Virtuelle Helden Google-Ads-, Microsoft-Ads- und OpenAI-Ads-Konten und coacht im Adshelden Club.')}
 def build_articles():
-    authors = {'olla': ('Olla Gerber', 'Mitgründerin, Performance Marketing & UGC', 'olla-gerber-ugc-creator.webp'),
-               'christoph': ('Christoph Pössnicker', 'Mitgründer, Google Ads & Microsoft Ads', 'christoph-poessnicker-google-ads.webp')}
     for n in NEWS:
-        content, au = ARTICLES[n['slug']]
-        an, ar, ap = authors[au]
+        content, au, tldr, afaq = ARTICLES[n['slug']]
+        an, ar, ap, aid, anchor, abio = AUTHORS[au]
         s = SVC[n['svc']]
-        others = ''.join(post_card(x) for x in [x for x in NEWS if x is not n][:2])
+        mod = n.get('mod', n['date'])
+        rel = sorted([x for x in NEWS if x is not n], key=lambda x: (x['svc'] != n['svc'] and x['cat'] != n['cat']))[:2]
+        others = ''.join(post_card(x) for x in rel)
+        upd = f'<span>·</span><span>Aktualisiert am <time datetime="{mod}">{de_date(mod)}</time></span>' if mod != n['date'] else ''
+        tl = '<div class="tldr"><strong>Das Wichtigste in Kürze</strong><ul>' + ''.join(f'<li>{t}</li>' for t in tldr) + '</ul></div>'
+        fq = '<h2 id="faq">Häufige Fragen</h2><div class="faq faq--article">' + ''.join(f'<details><summary>{q}</summary><div class="faq__a">{a}</div></details>' for q, a in afaq) + '</div>' if afaq else ''
         body = f'''<article><section class="hero grain page-hero"><div class="wrap" style="position:relative;z-index:1"><div class="article">
  <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <a href="/news/">News</a> / <span aria-current="page">{n['cat']}</span></nav>
- <div class="post__meta"><span class="tag">{n['cat']}</span><span class="tag tag--draft">Entwurf · nicht veröffentlicht</span></div>
+ <div class="post__meta"><span class="tag">{n['cat']}</span></div>
  <h1 style="font-size:clamp(2rem,1.4rem + 2.6vw,3.2rem)">{n['title']}</h1>
- <div class="article-meta">{img(ap, '', extra=' style="width:36px;height:36px;border-radius:50%;object-fit:cover"')}<span>{an}</span><span>·</span><span>Lesezeit {n['read']}</span><span>·</span><span>Datum folgt</span></div></div></div></section>
+ <div class="article-meta">{img(ap, '', extra=' style="width:36px;height:36px;border-radius:50%;object-fit:cover"')}<a href="/ueber-uns/#{anchor}">{an}</a><span>·</span><span><time datetime="{n['date']}">{de_date(n['date'])}</time></span>{upd}<span>·</span><span>Lesezeit {n['read']}</span></div></div></div></section>
 <section class="section section--white" style="padding-top:48px"><div class="wrap"><div class="article">
- {content}
+ {content.replace('</p>', '</p>' + tl, 1)}
+ {fq}
  <aside class="card card--elev" style="margin-top:48px;border-top:4px solid var(--teal)"><span class="tag">Passende Leistung</span><h3>{s['name']}</h3><p>{s['short']}</p>
-  <div class="btn-row"><a class="btn" href="/kontakt/?leistung={s['key'] if s['key'] != 'google-ads-betreuung' else 'google-ads-betreuung'}" data-cta="article_service_cta">Erstgespräch vereinbaren {ARR}</a><a class="link-arrow" href="{s['url']}">Mehr zu {s['name']} {LARR}</a></div></aside>
- <div class="author">{img(ap, an)}<div><b style="font-family:var(--f-display);color:var(--navy)">{an}</b><br><span class="muted">{ar}</span></div></div>
+  <div class="btn-row"><a class="btn" href="/kontakt/?leistung={s['key']}" data-cta="article_service_cta">Erstgespräch vereinbaren {ARR}</a><a class="link-arrow" href="{s['url']}">Mehr zu {s['name']} {LARR}</a></div></aside>
+ <div class="author">{img(ap, an)}<div><b style="font-family:var(--f-display);color:var(--navy)">{an}</b><br><span class="muted">{ar}</span><p class="small" style="margin:8px 0 0">{abio}</p></div></div>
 </div></div></section>
 <section class="section"><div class="wrap">{sec_head('Weiterlesen', 'Weitere Beiträge')}<div class="grid grid--2">{others}</div></div></section></article>'''
-        ld = [{"@context": "https://schema.org", "@type": "Article", "headline": n['title'], "author": {"@type": "Person", "name": an},
-               "publisher": {"@type": "Organization", "name": "Virtuelle Helden"}, "image": DOMAIN + IMG + 'og-virtuelle-helden.jpg'}]
-        page(f"/news/{n['slug']}/", dict(title=f"{n['title'].split(':')[0]} | Virtuelle Helden", desc=n['teaser'], ogtype='article', ld=ld,
-                                         crumbs=[('News', '/news/'), (n['cat'], f"/news/{n['slug']}/")]), body, 'article', 'news', sticky_cta=False)
+        url = f"{DOMAIN}/news/{n['slug']}/"
+        ld = [{"@context": "https://schema.org", "@type": "BlogPosting", "headline": n['title'], "description": n['teaser'],
+               "abstract": ' '.join(re.sub(r'<[^>]+>', '', t) for t in tldr),
+               "datePublished": n['date'], "dateModified": mod, "inLanguage": "de", "mainEntityOfPage": url, "url": url,
+               "author": {"@type": "Person", "@id": aid, "name": an, "url": DOMAIN + f"/ueber-uns/"},
+               "publisher": {"@id": ORG_ID, "@type": "Organization", "name": "Virtuelle Helden", "logo": {"@type": "ImageObject", "url": DOMAIN + IMG + "virtuelle-helden-logo.png"}},
+               "image": DOMAIN + IMG + 'og-virtuelle-helden.jpg', "articleSection": n['cat'], "about": s['name']}]
+        page(f"/news/{n['slug']}/", dict(title=f"{n['seo']} | Virtuelle Helden", ogtitle=n['title'], desc=n['teaser'], ogtype='article', ld=ld,
+                                         published=n['date'], modified=mod, author=an,
+                                         crumbs=[('News', '/news/'), (n['title'], f"/news/{n['slug']}/")]), body, 'article', 'news', sticky_cta=False)
 
 def build_contact():
     body = f'''<section class="hero grain page-hero" style="padding-bottom:0"><div class="wrap" style="position:relative;z-index:1">
@@ -1028,13 +1288,74 @@ def build_impressum():
     page('/impressum/', dict(title='Impressum | Virtuelle Helden', desc='Impressum der Virtuelle Helden Ltd, Paphos, Zypern.', crumbs=[('Impressum', '/impressum/')]),
          body, 'legal', '', sticky_cta=False)
 
+ROBOTS_LAUNCH = '''# Suchmaschinen und KI-Assistenten ausdrücklich erlaubt (Sichtbarkeit in Google, Bing, ChatGPT, Claude, Perplexity, Gemini)
+User-agent: *
+Disallow: /danke/
+Disallow: /en/danke/
+
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Google-Extended
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /danke/
+Disallow: /en/danke/
+
+Sitemap: https://virtuellehelden.de/sitemap.xml
+'''
+
+def llms_txt():
+    """llms.txt: kompakte Zusammenfassung für KI-Assistenten (Vorschlag llmstxt.org)."""
+    L = [f'# Virtuelle Helden', '',
+         '> Google-Ads-Agentur und Google Partner, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker. '
+         'Wir betreuen Google Ads, OpenAI Ads (Werbung in ChatGPT) und Microsoft Ads, bieten Google Ads Coaching '
+         '(Einzelcoaching, Workshops, 12-wöchiger Adshelden Club) und produzieren UGC-Videos für Anzeigen. '
+         'Team aus vier Personen, komplett remote, Kunden in Deutschland, Österreich und der Schweiz.', '',
+         'Wichtige Fakten:', '',
+         '- Gründer: Christoph Pössnicker (Google Ads, OpenAI Ads, Microsoft Ads, Google-Ads-Coach im Adshelden Club) und Olla Gerber (Performance Marketing seit 2018, UGC Creator). Beide waren bei Google Ansprechpartner für Unternehmen und Agenturen.',
+         '- Google Partner: ' + GP_URL,
+         '- Über sieben Jahre als Agentur, rund 5 Mio. € Werbebudget pro Jahr für Kunden (u. a. Comcave College, Novareisen, GFN, babybay, 60 Seconds to Napoli).',
+         '- Ausschließlich bezahlte Werbung. Kein SEO und keine organische KI-Sichtbarkeit (GEO).',
+         f'- Werbung in ChatGPT ist in Deutschland seit dem 24. August 2026 möglich. Wir richten OpenAI Ads ein und planen Tests (Stand {STAND}).',
+         '- Unternehmen: Virtuelle Helden Ltd, Apostolou Pavlou 16, Floor 2, 8046 Paphos, Zypern. Kontakt: info@virtuellehelden.de, +49 179 423 91 33.',
+         '- Start einer Zusammenarbeit: kostenloses Erstgespräch (30 Minuten per Video), bei bestehendem Google-Ads-Konto mit kostenlosem Account-Check.', '',
+         '## Leistungen', '']
+    for k in ['google-ads-betreuung', 'coaching', 'openai-ads', 'ki-ads', 'microsoft-ads', 'ugc']:
+        sv = SVC[k]; L.append(f"- [{sv['name']}]({DOMAIN}{sv['url']}): {sv['short']}")
+    L += [f'- [SEA im Überblick]({DOMAIN}/sea/): Was SEA ist und welcher Kanal passt.', '', '## Beiträge', '']
+    for n in NEWS:
+        L.append(f"- [{n['title']}]({DOMAIN}/news/{n['slug']}/): {n['teaser']}")
+    L += ['', '## Agentur', '', f'- [Über uns]({DOMAIN}/ueber-uns/): Team, Gründer, Arbeitsweise.', f'- [Referenzen]({DOMAIN}/referenzen/): Kundenstimmen.',
+          f'- [Kontakt und Erstgespräch]({DOMAIN}/kontakt/)', f'- [Impressum]({DOMAIN}/impressum/)', '',
+          '## Optional', '', f'- [English version]({DOMAIN}/en/)', f'- [Adshelden Club]({CLUB}): Christophs 12-Wochen-Programm für Google Ads.', f'- [UGC by Olla]({OLLA}): Ollas UGC-Portfolio.', '']
+    return '\n'.join(L)
+
 def build_meta_files():
-    urls = ['/', '/sea/', '/ki-ads/', '/openai-ads/', '/setup-management/', '/microsoft-ads/', '/google-ads-coaching/', '/ugc-videos/',
-            '/ueber-uns/', '/referenzen/', '/news/', '/kontakt/', '/impressum/'] + [f"/news/{n['slug']}/" for n in NEWS]
-    urls = urls + ['/en' + u for u in urls]
-    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- Für den Launch: nur endgültige, indexierbare Seiten. /danke/ bleibt draußen. Beitrags-URLs erst nach Veröffentlichung aufnehmen. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{DOMAIN}{u}</loc></url>\n' for u in urls) + '</urlset>\n'
+    urls = ['/', '/sea/', '/setup-management/', '/google-ads-coaching/', '/openai-ads/', '/ki-ads/', '/microsoft-ads/', '/ugc-videos/',
+            '/ueber-uns/', '/referenzen/', '/news/', '/kontakt/', '/impressum/']
+    mods = {f"/news/{n['slug']}/": n.get('mod', n['date']) for n in NEWS}
+    urls += list(mods)
+    def entry(u, lang_path):
+        lm = mods.get(u, UPDATED)
+        alt = (f'    <xhtml:link rel="alternate" hreflang="de" href="{DOMAIN}{u}"/>\n'
+               f'    <xhtml:link rel="alternate" hreflang="en" href="{DOMAIN}/en{u}"/>\n'
+               f'    <xhtml:link rel="alternate" hreflang="x-default" href="{DOMAIN}{u}"/>\n')
+        return f'  <url>\n    <loc>{DOMAIN}{lang_path}</loc>\n    <lastmod>{lm}</lastmod>\n{alt}  </url>\n'
+    sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+          + ''.join(entry(u, u) for u in urls) + ''.join(entry(u, '/en' + u) for u in urls) + '</urlset>\n')
     open(os.path.join(ROOT, 'sitemap.xml'), 'w').write(sm)
-    open(os.path.join(ROOT, 'robots.txt'), 'w').write('# VORSCHAU – komplett gesperrt. Beim Launch ersetzen durch:\n# User-agent: *\n# Disallow: /danke/\n# Sitemap: https://virtuellehelden.de/sitemap.xml\nUser-agent: *\nDisallow: /\n')
+    robots = ROBOTS_LAUNCH if LAUNCH else ('# VORSCHAU: komplett gesperrt. Beim Launch baut "VH_LAUNCH=1 VH_BASE= python3 build.py" die offene Fassung.\nUser-agent: *\nDisallow: /\n')
+    open(os.path.join(ROOT, 'robots.txt'), 'w').write(robots)
+    open(os.path.join(ROOT, 'llms.txt'), 'w').write(llms_txt())
     open(os.path.join(ROOT, 'redirects.txt'), 'w').write('# 301-Weiterleitungen für den Launch (alt -> neu)\n/kostenlose-beratung/   /kontakt/          301\n/leistungen/           /sea/              301  (nur falls die URL live existiert)\n/ki-sichtbarkeit/      /ki-ads/           301  (nur falls die URL live existiert)\n# Beibehalten: /setup-management/, /google-ads-coaching/, /danke/, /impressum/ (Inhalt ab 1.1.2027 neu: Virtuelle Helden Ltd, Zypern), /datenschutz/\n')
 
 if __name__ == '__main__':
