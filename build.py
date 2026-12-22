@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Virtuelle Helden – Relaunch.
+"""Virtuelle Helden: Relaunch.
 Erzeugt statische HTML-Seiten aus wiederverwendbaren Abschnitten.
 Aufruf:  python3 build.py   ->  Seiten liegen danach im Projektordner (/, /leistungen/, …)
 """
@@ -10,7 +10,16 @@ from i18n import faq_ld
 ROOT = os.path.dirname(os.path.abspath(__file__))
 IMG = '/assets/img/web/'
 DOMAIN = 'https://virtuellehelden.de'
-TIDYCAL = 'https://tidycal.com/heldenhafte/beratung'  # bestehender Buchungslink (nur Hinweis, im Entwurf nicht eingebunden)
+TIDYCAL_PATH = 'heldenhafte/beratung'   # TidyCal-Buchungsseite (wie auf der bisherigen Website)
+TIDYCAL = 'https://tidycal.com/' + TIDYCAL_PATH
+GTM_ID = 'GTM-TG554BS'      # aktiver Container der bisherigen Website (enthält GA4 G-LJTFRCE618 und Google-Ads-Conversions)
+GSC_TOKEN = 'HToq4M0EACgLB_tZSRgkCjxCgvup64X4Q3nJ9wf_85g'  # Search-Console-Verifizierung (bestehende Property)
+# Kontaktformular: Web3Forms-Access-Key (kostenlos, web3forms.com, mit der Empfänger-Adresse für Anfragen anlegen).
+# Leer = Formular öffnet als Rückfall das E-Mail-Programm.
+FORM_KEY = os.environ.get('VH_FORM_KEY', '')
+# Newsletter „Bleib am Ball“: ID des Kit-Formulars (kit.com, gleiches Konto wie „Der Spielplan“).
+KIT_FORM = os.environ.get('VH_KIT_FORM', '')
+PHONE, PHONE_TXT, MAIL = '+491794239133', '+49 179 423 91 33', 'info@virtuellehelden.de'
 CLUB = 'https://adshelden.de/'
 # Pfad-Präfix, falls die Vorschau in einem Unterordner läuft (GitHub Pages ohne eigene Domain).
 # Leer lassen für eigene Domain (preview.virtuellehelden.de) bzw. Live-Betrieb.
@@ -68,7 +77,7 @@ def gp_badge(cls=''):
 # ------------------------------------------------------------------ Kundenstimmen (Quelle: virtuellehelden.de / adshelden.de)
 QUOTES = {
     'sascha': ('Wir konnten die Performance unserer Paid-Search-Kampagnen durch die Zusammenarbeit mit Virtuelle Helden signifikant verbessern. Die mittlerweile mehrjährige Zusammenarbeit ist geprägt durch ein hohes Maß an gegenseitigem Vertrauen. Wir fühlen uns mit unserem Google-Ads-Account hier 100 % gut aufgehoben.', 'Sascha', 'Comcave College · Weiterbildung', 'kunde-sascha-comcave.webp'),
-    'stefan': ('Wir arbeiten mittlerweile über zwei Jahre erfolgreich mit Christoph und den Virtuellen Helden zusammen. Die Aufbereitung der Google-Kampagnen, das Consulting, die Keyword-Optimierung und das Reporting sind immer auf einem top professionellen Niveau. Wir haben auch gute Erfolge erzielt – was in der Reisebranche nicht immer ganz einfach ist.', 'Stefan', 'Novareisen · Reisebranche', 'kunde-stefan-novareisen.webp'),
+    'stefan': ('Wir arbeiten mittlerweile über zwei Jahre erfolgreich mit Christoph und den Virtuellen Helden zusammen. Die Aufbereitung der Google-Kampagnen, das Consulting, die Keyword-Optimierung und das Reporting sind immer auf einem top professionellen Niveau. Wir haben auch gute Erfolge erzielt, was in der Reisebranche nicht immer ganz einfach ist.', 'Stefan', 'Novareisen · Reisebranche', 'kunde-stefan-novareisen.webp'),
     'sue': ('Sehr angenehme und persönliche Zusammenarbeit. Das Team von Virtuelle Helden begleitet uns schon seit der Gründung. Das Coaching war extrem wertvoll, somit konnten wir intern unsere Expertise erweitern und ausbauen.', 'Sue', '60 Seconds to Napoli · Gastronomie', 'kunde-sue-60-seconds.webp'),
     'robin': ('Mit dem Coaching von Virtuelle Helden gelingt der Einstieg in Google Ads um ein Vielfaches schneller und qualitativer. Das Coaching wird flexibel an individuelle Ziele, Bedürfnisse und Fortschritte angepasst. Die jahrelange Erfahrung ist Gold wert.', 'Robin', 'Olai Interactive · Webdesign-Agentur', 'kunde-robin-olai.webp'),
     'gilian': ('Die Zusammenarbeit mit Christoph war nicht nur fachlich eine große Bereicherung, sondern auch menschlich. Er war jederzeit ansprechbar, hat uns mit viel Geduld begleitet und war mehr als „nur“ ein externer Experte. Dank ihm konnten wir unsere Ergebnisse verbessern und selbst viel dazulernen.', 'Gilian Helstone Endriss', 'Bildungsdienstleister', 'kunde-gilian-endriss.webp'),
@@ -121,6 +130,12 @@ COOKIE_BANNER = '''<div class="cc" id="cc" role="dialog" aria-labelledby="cc-tit
  </div>
 </div>'''
 
+# Google Tag Manager (nur im Live-Build). Consent Mode v2 wird vorher auf "abgelehnt" gesetzt,
+# GA4 und Google-Ads-Tags im Container respektieren das automatisch.
+GTM_HEAD = f"""
+<script>(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}})(window,document,'script','dataLayer','{GTM_ID}');</script>"""
+GTM_BODY = f'<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>\n'
+
 # ------------------------------------------------------------------ Grundgerüst
 def head(m, path):
     title, desc = m['title'], m['desc']
@@ -154,7 +169,8 @@ window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)
 gtag('consent','default',{{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500}});
 window.uetq=window.uetq||[];window.uetq.push('consent','default',{{ad_storage:'denied'}});
 try{{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c){{gtag('consent','update',{{analytics_storage:c.statistics?'granted':'denied',ad_storage:c.marketing?'granted':'denied',ad_user_data:c.marketing?'granted':'denied',ad_personalization:c.marketing?'granted':'denied'}});window.uetq.push('consent','update',{{ad_storage:c.marketing?'granted':'denied'}});}}}}catch(e){{}}
-</script>
+</script>{GTM_HEAD if LAUNCH else ''}
+<meta name="google-site-verification" content="{GSC_TOKEN}">
 <meta property="og:type" content="{m.get('ogtype', 'website')}">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Virtuelle Helden">
@@ -178,7 +194,17 @@ def header(active):
     drop = ''.join(f'<a href="{s["url"]}"><strong>{s["name"]}</strong><small>{s["short"]}</small></a>' for s in sea)
     msub = ''.join(f'<li class="sub"><a href="{s["url"]}">{s["name"]}</a></li>' for s in sea)
     def cur(k): return ' aria-current="page"' if active == k else ''
-    return f'''{'' if LAUNCH else '<div class="preview-bar"><strong>Vorschau</strong> · nicht im Suchindex · Formulare, Buchung &amp; Tracking sind Demos</div>'}
+    PHONE_ICO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>'
+    MAIL_ICO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>'
+    prev = '' if LAUNCH else '<span class="topbar__preview" title="Vorschau, nicht im Suchindex">Vorschau</span>'
+    return f'''<div class="topbar"><div class="wrap topbar__in">
+ <p class="topbar__news">{prev}<a href="/news/#newsletter" data-cta="topbar_newsletter"><span class="topbar__ball" aria-hidden="true"></span><strong>Bleib am Ball:</strong> <span class="topbar__long">jede Woche die wichtigsten SEA-News per E-Mail</span><span class="topbar__short">wöchentliche SEA-News</span> <span aria-hidden="true">→</span></a></p>
+ <div class="topbar__meta">
+  <a class="topbar__link" href="tel:{PHONE}" data-cta="topbar_phone">{PHONE_ICO}<span>{PHONE_TXT}</span></a>
+  <a class="topbar__link" href="mailto:{MAIL}" data-cta="topbar_mail">{MAIL_ICO}<span>{MAIL}</span></a>
+  <div class="lang" translate="no" role="group" aria-label="Sprache / Language"><a class="lang__opt is-active" href="__PATH__" lang="de" hreflang="de" aria-current="true">DE</a><a class="lang__opt" href="/en__PATH__" lang="en" hreflang="en">EN</a></div>
+ </div>
+</div></div>
 <header class="site-header">
  <div class="wrap nav">
   <a class="nav__logo" href="/" aria-label="Virtuelle Helden, zur Startseite">{img('virtuelle-helden-logo.png', 'Virtuelle Helden', lazy=False)}</a>
@@ -193,15 +219,14 @@ def header(active):
     <li><a class="nav__link" href="/news/"{cur('news')}>News</a></li>
    </ul>
   </nav>
-  <div class="lang" translate="no" role="group" aria-label="Sprache / Language"><a class="lang__opt is-active" href="__PATH__" lang="de" hreflang="de" aria-current="true">DE</a><a class="lang__opt" href="/en__PATH__" lang="en" hreflang="en">EN</a></div>
-  <a class="btn btn--sm nav__cta" href="/kontakt/" data-cta="header">Erstgespräch vereinbaren</a>
+  <a class="btn btn--sm nav__cta" href="/kontakt/" data-cta="header">Kontakt</a>
   <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menü öffnen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
  </div>
  <nav class="mnav" id="mnav" aria-label="Mobile Navigation"><div class="wrap"><ul>
   <li><a href="/sea/">SEA</a></li>{msub}
   <li><a href="/ki-ads/">KI-Ads</a></li><li><a href="/ugc-videos/">UGC</a></li>
   <li><a href="/ueber-uns/">Über uns</a></li><li><a href="/referenzen/">Referenzen</a></li><li><a href="/news/">News</a></li></ul>
-  <a class="btn" href="/kontakt/" data-cta="mobile_menu">Erstgespräch vereinbaren {ARR}</a></div></nav>
+  <a class="btn" href="/kontakt/" data-cta="mobile_menu">Kontakt {ARR}</a></div></nav>
 </header>'''
 
 def footer():
@@ -217,7 +242,7 @@ def footer():
    <div><h3>Agentur</h3><ul><li><a href="/ueber-uns/">Über uns</a></li><li><a href="/referenzen/">Referenzen</a></li><li><a href="/news/">News</a></li><li><a href="/kontakt/">Kontakt</a></li>
     <li><a href="{CLUB}" target="_blank" rel="noopener" data-outbound="adshelden_club">Adshelden Club ↗</a></li><li><a href="{OLLA}" target="_blank" rel="noopener" data-outbound="ugc_portfolio">UGC by Olla ↗</a></li></ul></div>
    <div><h3>Kontakt</h3><ul>
-    <li><a href="tel:+491794239133" data-cta="footer_phone">+49 179 423 91 33</a></li>
+    <li><a href="tel:{PHONE}" data-cta="footer_phone">{PHONE_TXT}</a></li>
     <li><a href="mailto:info@virtuellehelden.de" data-cta="footer_mail">info@virtuellehelden.de</a></li>
     <li>Virtuelle Helden Ltd<br>Apostolou Pavlou 16, Floor 2<br>8046 Paphos, Zypern</li></ul></div>
   </div>
@@ -226,13 +251,13 @@ def footer():
  </div>
 </footer>'''
 
-def sticky(label='Erstgespräch vereinbaren', href='/kontakt/'):
+def sticky(label='Kontakt', href='/kontakt/'):
     return f'<div class="sticky-cta" aria-hidden="false"><a class="btn" href="{href}" data-cta="sticky_mobile">{label} {ARR}</a></div>'
 
-def page(path, m, body, page_type, active='', sticky_cta=True, sticky_label='Erstgespräch vereinbaren', sticky_href='/kontakt/'):
+def page(path, m, body, page_type, active='', sticky_cta=True, sticky_label='Kontakt', sticky_href='/kontakt/'):
     fl = faq_ld(body)  # FAQPage-Daten aus den sichtbaren Fragen (gleiche Funktion baut die englische Fassung)
     if fl: m = dict(m, ld=m.get('ld', []) + [fl])
-    out = head(m, path) + f'\n<body data-page="{page_type}"{" class=\"has-sticky\"" if sticky_cta else ""}>\n<a class="sr-only" href="#main">Zum Inhalt springen</a>\n' + header(active) + f'\n<main id="main">{body}</main>\n' + footer()
+    out = head(m, path) + f'\n<body data-page="{page_type}"{" class=\"has-sticky\"" if sticky_cta else ""}>\n' + (GTM_BODY if LAUNCH else '') + '<a class="sr-only" href="#main">Zum Inhalt springen</a>\n' + header(active) + f'\n<main id="main">{body}</main>\n' + footer()
     if sticky_cta: out += sticky(sticky_label, sticky_href)
     out += COOKIE_BANNER
     out = out.replace('__PATH__', path)
@@ -273,7 +298,7 @@ def cta_band(h2, text, leistung='', loc='cta_band', quotes=('sascha', 'stefan', 
     sec_href = '/kontakt/' + (f'?leistung={leistung}' if leistung else '') + '#anfrage'
     faces = ''.join(img(QUOTES[q][3], '') for q in quotes)
     return f'''<div class="cta-band grain"><div><h2>{h2}</h2><p>{text}</p>
- <div class="cta-band__proof">{faces}<span>Persönlich, unkompliziert, zielorientiert – sagen unsere Kunden.</span></div></div>
+ <div class="cta-band__proof">{faces}<span>„Persönlich, unkompliziert, zielorientiert“, sagen unsere Kunden.</span></div></div>
  <div class="btn-row"><a class="btn btn--navy" href="{href}" data-cta="{loc}">{primary} {ARR}</a><a class="btn btn--ghost" href="{sec_href}" data-cta="{loc}_anfrage">{secondary[0]}</a></div></div>'''
 
 def faq(items, title='Oft gestellte Fragen', eyebrow='FAQ', lead=''):
@@ -288,8 +313,9 @@ def checks(items, two=False):
 
 def lead_form(preselect='', fid='anfrage-form'):
     opts = ''.join(f'<option value="{v}">{t}</option>' for v, t in FORM_OPTIONS)
-    return f'''<form class="form" id="{fid}" data-lead-form data-preselect="{preselect}" novalidate>
+    return f'''<form class="form" id="{fid}" data-lead-form data-preselect="{preselect}"{f' data-key="{FORM_KEY}"' if FORM_KEY else ''} novalidate>
  <div class="form__summary" role="alert" aria-live="assertive"></div>
+ <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
  <div class="form__row">
   <div class="field"><label for="{fid}-name">Dein Name</label><input id="{fid}-name" name="name" autocomplete="name" required aria-describedby="{fid}-name-err"><span class="field__err" id="{fid}-name-err"></span></div>
   <div class="field"><label for="{fid}-email">E-Mail</label><input id="{fid}-email" name="email" type="email" inputmode="email" autocomplete="email" required aria-describedby="{fid}-email-err"><span class="field__err" id="{fid}-email-err"></span></div>
@@ -305,15 +331,16 @@ def lead_form(preselect='', fid='anfrage-form'):
 </form>'''
 
 def booking_widget():
-    return '''<div class="booking" data-booking>
- <span class="demo-flag">Demo · später TidyCal</span>
- <div><p class="small muted" style="margin:0 0 8px">1. Tag wählen</p><div class="days" role="group" aria-label="Tag wählen"></div></div>
- <div><p class="small muted" style="margin:0 0 8px">2. Uhrzeit wählen</p><div class="slots" role="group" aria-label="Uhrzeit wählen"><p class="small muted" style="grid-column:1/-1;margin:0">Bitte zuerst einen Tag auswählen.</p></div></div>
- <button class="btn" type="button" data-confirm disabled>Erstgespräch verbindlich buchen <span class="arr" aria-hidden="true">→</span></button>
- <p class="privacy">Im Live-Betrieb öffnet sich hier der Kalender. Als Lead zählt erst die abgeschlossene Buchung, nicht der Klick.</p>
+    # TidyCal wird erst nach Klick geladen (kein Drittanbieter-Aufruf ohne Zutun der Besucher).
+    # In TidyCal einstellen: Weiterleitung nach der Buchung auf https://virtuellehelden.de/danke/?typ=termin
+    return f'''<div class="booking" data-booking data-tidycal="{TIDYCAL_PATH}">
+ <div class="booking__intro"><ul class="booking__facts"><li>{CHECK}30 Minuten per Video</li><li>{CHECK}kostenlos und unverbindlich</li><li>{CHECK}Termin direkt im Kalender wählen</li></ul>
+ <button class="btn" type="button" data-booking-open>Freie Termine anzeigen {ARR}</button>
+ <p class="privacy">Der Kalender wird von unserem Buchungsdienst TidyCal geladen, sobald du auf den Button klickst. <a href="{TIDYCAL}" target="_blank" rel="noopener" data-booking-ext>Kalender in neuem Tab öffnen ↗</a></p></div>
+ <div class="booking__cal" data-booking-cal hidden></div>
 </div>'''
 
-def contact_section(preselect='', title='Lass uns über dein Vorhaben sprechen', lead='Such dir aus, was dir lieber ist: ein kurzes Videogespräch oder eine schriftliche Anfrage. Wir melden uns persönlich – kein Callcenter, kein Vertriebsteam.', sid='kontakt'):
+def contact_section(preselect='', title='Lass uns über dein Vorhaben sprechen', lead='Such dir aus, was dir lieber ist: ein kurzes Videogespräch oder eine schriftliche Anfrage. Wir melden uns persönlich. Kein Callcenter, kein Vertriebsteam.', sid='kontakt'):
     return f'''<section class="section section--white" id="{sid}"><div class="wrap">
  {sec_head('Kontakt', title, lead)}
  <div class="contact">
@@ -321,9 +348,9 @@ def contact_section(preselect='', title='Lass uns über dein Vorhaben sprechen',
    <p>30 Minuten per Video mit jemandem aus unserem Team. Wir schauen uns deine Situation an und sagen dir ehrlich, ob und wie wir helfen können.</p>
    {booking_widget()}
    <div class="or">oder direkt</div>
-   <div class="contact-direct"><a href="tel:+491794239133" data-cta="contact_phone">+49 179 423 91 33</a><a href="mailto:info@virtuellehelden.de" data-cta="contact_mail">info@virtuellehelden.de</a></div>
+   <div class="contact-direct"><a href="tel:{PHONE}" data-cta="contact_phone">{PHONE_TXT}</a><a href="mailto:{MAIL}" data-cta="contact_mail">{MAIL}</a></div>
   </div>
-  <div class="card card--elev" id="anfrage"><span class="demo-flag">Demo · keine echte Übermittlung</span><h3>Anfrage senden</h3>
+  <div class="card card--elev" id="anfrage"><h3>Anfrage senden</h3>
    <p>Drei Pflichtfelder, mehr brauchen wir nicht. Du bekommst eine Antwort von uns persönlich.</p>
    {lead_form(preselect)}
   </div>
@@ -352,8 +379,8 @@ def chat_visual():
   <div class="chat__ad"><i>DA</i><span><b>Deine Akademie</b><small>Online-Marketing-Kurs, Start jeden Monat · Gesponsert</small></span></div></div>
 </div>'''
 
-def duo():
-    return f'''<div class="duo">
+def duo(gp=False):
+    return f'''<div class="duo">{f'<div class="duo__gp">{gp_badge("gp-badge--label")}</div>' if gp else ''}
  <div class="duo__badge">{img('favicon.png', '', lazy=False)}Olla &amp; Christoph · Gründer</div>
  <figure>{img('olla-gerber-ugc-creator.webp', 'Olla Gerber, Gründerin von Virtuelle Helden', prio=True, lazy=False)}<figcaption>Olla<span>Performance Marketing &amp; UGC</span></figcaption></figure>
  <figure>{img('christoph-poessnicker-google-ads.webp', 'Christoph Pössnicker, Gründer von Virtuelle Helden, mit Basketball in Google-Farben', prio=True, lazy=False)}<figcaption>Christoph<span>Performance Marketing &amp; AI</span></figcaption></figure>
@@ -384,6 +411,11 @@ def services_block(h_tag='h2'):
 # Beiträge: neueste zuerst. 'date' = Veröffentlichung, 'mod' = letzte inhaltliche Prüfung.
 # Vor dem Launch: Datum auf den tatsächlichen Veröffentlichungstag setzen.
 NEWS = [
+    dict(slug='sea-news-kw-51-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='6 Min.', date='2026-12-21',
+         title='SEA-News KW 51/2026: Callouts als Headline, AI-Max-Updates und Shopping-Gebote ab Januar',
+         seo='SEA-News KW 51/2026: Google Ads, AI Max, ChatGPT Ads',
+         teaser='Callouts können jetzt als RSA-Headline erscheinen, Smart Bidding Exploration kommt im Januar zu Shopping, AI Max wird übersichtlicher. Dazu: Neues bei ChatGPT Ads und AI-Mode-Anzeigen.',
+         svc='google-ads-betreuung', author='christoph'),
     dict(slug='google-ads-coaching-finden', cat='Coaching', color='navy', icon='illu-coaching.webp', read='8 Min.', date='2026-12-18',
          title='Google Ads Coaching: So findest du den passenden Coach',
          seo='Google Ads Coaching: Woran du einen guten Coach erkennst',
@@ -428,9 +460,14 @@ NEWS = [
 MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
 def de_date(iso):
     y, mo, d = iso.split('-'); return f'{int(d)}. {MONATE[int(mo) - 1]} {y}'
+def cover(n):
+    c = n.get('cover') or f"cover-{n['slug']}.webp"
+    return c if os.path.exists(os.path.join(ROOT, 'assets/img/web', c)) else ''
 def post_card(n, feature=False):
+    cv = cover(n)
+    media = f'<div class="post__img post__img--cover">{img(cv, "")}</div>' if cv else f'<div class="post__img post__img--{n["color"]}">{img(n["icon"], "")}</div>'
     return f'''<a class="post{' post--feature' if feature else ''}" href="/news/{n['slug']}/" data-cta="news_card" data-cat="{n['cat']}">
- <div class="post__img post__img--{n['color']}">{img(n['icon'], '')}</div>
+ {media}
  <div class="post__body"><div class="post__meta"><span class="tag">{n['cat']}</span><time class="post__date" datetime="{n['date']}">{de_date(n['date'])}</time></div>
  <h3>{n['title']}</h3><p>{n['teaser']}</p><span class="link-arrow">Beitrag lesen {LARR}</span></div></a>'''
 
@@ -477,6 +514,22 @@ def svc_ld(name, path, desc, extra=None):
     if extra: d.update(extra)
     return [d]
 
+def nl_box(loc, sid='', compact=False):
+    """Newsletter „Bleib am Ball“: Anmeldung direkt an Kit (Double-Opt-in)."""
+    pts = ['Die wichtigsten Neuerungen aus Google Ads, Microsoft Ads und ChatGPT-Werbung', 'Kurz eingeordnet: Was heißt das für deine Kampagnen?', 'Einmal pro Woche, kostenlos, jederzeit abbestellbar']
+    li = ''.join(f'<li>{CHECK}{t}</li>' for t in pts)
+    return f'''<div class="nl grain{' nl--compact' if compact else ''}"{f' id="{sid}"' if sid else ''}><div><span class="eyebrow">Newsletter · Bleib am Ball</span>
+ <h2>Die SEA-News der Woche, direkt in dein Postfach</h2>
+ <p>Was sich bei Google Ads und Co. geändert hat und was du jetzt tun solltest. Geschrieben von unserem Team, nicht von einem Newsbot.</p>
+ <ul class="nl__list">{li}</ul></div>
+ <form data-nl="{KIT_FORM}" data-loc="{loc}" novalidate>
+  <label for="nl-{loc}-name">Vorname <span class="opt">(optional)</span></label><input type="text" id="nl-{loc}-name" name="fields[first_name]" autocomplete="given-name" placeholder="Dein Vorname">
+  <label for="nl-{loc}-mail">E-Mail-Adresse</label><input type="email" id="nl-{loc}-mail" name="email_address" autocomplete="email" inputmode="email" required placeholder="name@firma.de">
+  <button class="btn" type="submit">Kostenlos anmelden {ARR}</button>
+  <p class="nl__msg" role="status" aria-live="polite" hidden></p>
+  <p class="privacy">Du bekommst zuerst eine E-Mail zur Bestätigung. Versand über Kit, Abmeldung jederzeit mit einem Klick. Mehr in der <a href="https://virtuellehelden.de/datenschutz/">Datenschutzerklärung</a>.</p>
+ </form></div>'''
+
 def glance(title, rows):
     """'Auf einen Blick': kurze, eindeutige Fakten. Leicht zitierbar für Suchmaschinen und KI-Assistenten."""
     dl = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in rows)
@@ -502,8 +555,8 @@ def build_home():
     body = hero(
         'Performance Marketing für <span class="hl">Suche und KI</span>',
         'Wir bringen deine Anzeigen dorthin, wo deine Kunden fragen: in die Google-Suche, zu Microsoft und neuerdings auch in ChatGPT. Persönlich betreut von einem erfahrenen Expertenteam.',
-        'Google Ads Agentur · Performance Marketing', duo(), secondary=('SEA-Leistungen ansehen', '/sea/'),
-        trust=['Gegründet von Ex-Googlern', 'Über 7 Jahre Erfahrung als Agentur'], badge=True)
+        'Google Ads Agentur · Performance Marketing', duo(gp=True), secondary=('SEA-Leistungen ansehen', '/sea/'),
+        trust=['Gegründet von Ex-Googlern', 'Über 7 Jahre Erfahrung als Agentur'])
     body += logos()
     body += f'''<section class="section" id="leistungen"><div class="wrap">
  {sec_head('Leistungen', 'Unsere Superkräfte', 'Die Basis ist das, was wir seit Jahren jeden Tag machen: Suchanzeigen, die sich rechnen. Neu dazugekommen ist Werbung dort, wo Menschen heute eine KI fragen.')}
@@ -514,7 +567,7 @@ def build_home():
   <div class="team__sticker">Persönlich, unkompliziert, zielorientiert.<span>Unser Motto seit Tag eins</span></div></div>
  <div><span class="eyebrow">Über uns</span><h2>Hi, wir sind Virtuelle Helden</h2>
   <p class="lead">Gegründet haben uns Olla und Christoph, die beide bei Google Unternehmen und Agenturen bei ihren Kampagnen betreut haben. Seit über sieben Jahren machen wir das unter eigenem Namen, heute als Team aus vier Leuten.</p>
-  <p>Bei uns sprichst du mit den Menschen, die auch in deinem Konto arbeiten. Keine Weitergabe an wechselnde Ansprechpartner, keine Präsentationen voller Fachbegriffe. Wir sagen dir offen, was funktioniert, was nicht – und was wir selbst noch testen.</p>
+  <p>Bei uns sprichst du mit den Menschen, die auch in deinem Konto arbeiten. Keine Weitergabe an wechselnde Ansprechpartner, keine Präsentationen voller Fachbegriffe. Wir sagen dir offen, was funktioniert, was nicht und was wir selbst noch testen.</p>
   <div class="stats"><div class="stat"><b>Ex-Googler</b><span>Beide waren bei Google Ansprechpartner für Unternehmen und Agenturen</span></div>
    <div class="stat"><b>5 Mio. €</b><span>Werbebudget, das wir pro Jahr für Kunden steuern</span></div>
    <div class="stat"><b>100 % remote</b><span>Mit Sitz auf Zypern, für Kunden im DACH-Raum</span></div></div>
@@ -623,22 +676,22 @@ def build_ki():
 
 def build_openai():
     facts = f'''<div class="facts"><h3>Stand {STAND}: Das ist bestätigt</h3><ul>
- <li>ChatGPT zeigt seit dem 24. August 2026 auch in Deutschland, Österreich und der Schweiz Anzeigen – als Teil des Starts in 31 europäischen Märkten.</li>
+ <li>ChatGPT zeigt seit dem 24. August 2026 auch in Deutschland, Österreich und der Schweiz Anzeigen, als Teil des Starts in 31 europäischen Märkten.</li>
  <li>Anzeigen sehen erwachsene Nutzer der Tarife Free und Go. Plus, Pro, Business, Enterprise und Edu bleiben werbefrei.</li>
  <li>Die Anzeigen erscheinen klar gekennzeichnet unter der Antwort. Die Antwort selbst wird davon laut OpenAI nicht beeinflusst.</li>
- <li>In EWR und Schweiz ist personalisierte Werbung zunächst aus. Ausgespielt wird nach Gesprächskontext, Standort und Sprache – nicht nach Chatverlauf oder Erinnerungen.</li>
+ <li>In EWR und Schweiz ist personalisierte Werbung zunächst aus. Ausgespielt wird nach Gesprächskontext, Standort und Sprache, nicht nach Chatverlauf oder Erinnerungen.</li>
  <li>Formate: Anzeigen mit Titel, Text und Bild, eine Variante mit mehreren Bildern (Beta) sowie Produktanzeigen aus einem Produktfeed.</li>
  <li>Gebucht wird über den Ads Manager von OpenAI, auch als Selbstbuchung für Unternehmen in Europa.</li></ul>
  <p class="src">Quellen: OpenAI-Ankündigungen und Hilfe-Center (openai.com, help.openai.com). Wir prüfen die Angaben regelmäßig, weil sich der Kanal schnell entwickelt.</p></div>'''
     body = hero('OpenAI Ads Agentur: Werbung in ChatGPT vorbereiten und testen',
-                'ChatGPT zeigt jetzt auch in Deutschland Anzeigen. Ob das für dich ein sinnvoller Kanal ist, hängt von deinem Angebot ab. Wir helfen dir, das herauszufinden – und bereiten den Einstieg und einen ersten, klar abgegrenzten Test mit dir vor.',
+                'ChatGPT zeigt jetzt auch in Deutschland Anzeigen. Ob das für dich ein sinnvoller Kanal ist, hängt von deinem Angebot ab. Wir helfen dir, das herauszufinden, und bereiten den Einstieg und einen ersten, klar abgegrenzten Test mit dir vor.',
                 'OpenAI Ads · ChatGPT-Werbung', chat_visual(), crumbs=[('SEA', '/sea/'), ('OpenAI Ads', None)],
                 primary=('Erstgespräch vereinbaren', '/kontakt/?leistung=openai-ads'), secondary=('Was ist bestätigt?', '#fakten'),
                 trust=['Beratung & Vorbereitung', 'Test mit klaren Kriterien', 'Erfahrung aus Google & Microsoft Ads'])
     body += f'''<section class="section section--white" id="fakten"><div class="wrap split">
- <div>{sec_head('Der Kanal', 'Was OpenAI Ads sind – und was nicht')}
+ <div>{sec_head('Der Kanal', 'Was OpenAI Ads sind und was nicht')}
   <p>OpenAI Ads sind bezahlte Anzeigen in ChatGPT. Sie erscheinen, wenn eine Unterhaltung zu deinem Angebot passt, und stehen getrennt unter der Antwort. Du kaufst damit also <strong>keinen Platz in der Antwort</strong>, sondern eine klar gekennzeichnete Anzeige daneben. Welche anderen KI-Kanäle es gibt, zeigt unsere Übersicht zu <a href="/ki-ads/">KI-Ads</a>.</p>
-  <p>Für dich heißt das: Die Anzeige muss in einer Situation überzeugen, in der jemand gerade eine ausführliche Antwort gelesen hat. Das ist ein anderer Moment als in der Google-Suche – und braucht eigene Anzeigen und Landingpages.</p></div>
+  <p>Für dich heißt das: Die Anzeige muss in einer Situation überzeugen, in der jemand gerade eine ausführliche Antwort gelesen hat. Das ist ein anderer Moment als in der Google-Suche und braucht eigene Anzeigen und Landingpages.</p></div>
  {facts}
 </div></section>
 <section class="section"><div class="wrap">
@@ -652,11 +705,11 @@ def build_openai():
 </div></section>
 <section class="section section--white"><div class="wrap">
  {sec_head('Was wir übernehmen', 'Beratung und Vorbereitung für deinen Einstieg', 'Wie weit wir die laufende Betreuung übernehmen, legen wir gemeinsam fest. Der Start sieht in der Regel so aus:')}
- {steps([('Eignung prüfen', 'Passt dein Angebot zum Kanal und zu den Richtlinien? Welche Fragen stellen deine Kunden in ChatGPT überhaupt?'), ('Grundlagen schaffen', 'Ads-Manager-Konto, Conversion-Messung, passende Landingpages und – für Shops – den Produktfeed.'), ('Test planen', 'Ziel, Budget, Laufzeit und die Kriterien, an denen wir Erfolg messen. Plus Anzeigentexte und Bildmaterial.'), ('Auswerten', 'Nach der Testphase schauen wir gemeinsam auf die Zahlen und entscheiden: ausbauen, anpassen oder lassen.')])}
+ {steps([('Eignung prüfen', 'Passt dein Angebot zum Kanal und zu den Richtlinien? Welche Fragen stellen deine Kunden in ChatGPT überhaupt?'), ('Grundlagen schaffen', 'Ads-Manager-Konto, Conversion-Messung, passende Landingpages und bei Shops den Produktfeed.'), ('Test planen', 'Ziel, Budget, Laufzeit und die Kriterien, an denen wir Erfolg messen. Plus Anzeigentexte und Bildmaterial.'), ('Auswerten', 'Nach der Testphase schauen wir gemeinsam auf die Zahlen und entscheiden: ausbauen, anpassen oder lassen.')])}
  <p style="margin-top:24px" class="muted">Bildmaterial für die Anzeigen fehlt? Olla produziert <a href="/ugc-videos/">Creator-Content</a> mit Performance-Blick.</p>
 </div></section>
 <section class="section"><div class="wrap split">
- <div class="card card--elev"><h3>Im Erstgespräch klären wir</h3>{checks(['Was du anbietest und wer deine Kunden sind', 'Welche Kanäle heute schon laufen und wie du Erfolg misst', 'Ob ein Test in ChatGPT für dich jetzt sinnvoll ist – oder später', 'Was ein erster Test ungefähr kosten würde, inklusive Werbebudget'])}</div>
+ <div class="card card--elev"><h3>Im Erstgespräch klären wir</h3>{checks(['Was du anbietest und wer deine Kunden sind', 'Welche Kanäle heute schon laufen und wie du Erfolg misst', 'Ob ein Test in ChatGPT für dich jetzt sinnvoll ist oder erst später', 'Was ein erster Test ungefähr kosten würde, inklusive Werbebudget'])}</div>
  <div>{quote('stefan', True)}</div>
 </div></section>
 <section class="section section--white"><div class="wrap">{cta_band('Lohnt sich Werbung in ChatGPT für dich?', 'Lass es uns in 30 Minuten gemeinsam einschätzen. Ohne Verkaufsdruck, mit einer ehrlichen Empfehlung.', 'openai-ads', 'openai_cta_band')}</div></section>'''
@@ -666,7 +719,7 @@ def build_openai():
         ('Warum mit einer Agentur statt allein starten?', '<p>Buchen kannst du OpenAI Ads auch selbst. Wir bringen die Erfahrung aus Google Ads und Microsoft Ads mit: saubere Conversion-Messung, Testplanung mit klaren Kriterien und Anzeigen, die zum Moment im Chat passen. So weißt du nach dem Test, ob sich der Kanal für dich lohnt.</p>'),
         ('Kann ich OpenAI Ads selbst buchen?', '<p>Ja, über den Ads Manager von OpenAI. Wir unterstützen dich bei Einrichtung, Tracking und Testplanung, damit der erste Test aussagekräftige Ergebnisse liefert.</p>'),
         ('Werden meine Anzeigen in der Antwort angezeigt?', '<p>Nein. Anzeigen erscheinen getrennt und gekennzeichnet unter der Antwort. Auf die Antwort selbst haben Anzeigen laut OpenAI keinen Einfluss.</p>'),
-        ('Wie viel Budget brauche ich für einen Test?', '<p>Das hängt von deinem Angebot und deinen Zielen ab. Wir planen das Budget so, dass am Ende genug Daten für eine Entscheidung da sind – und besprechen die Größenordnung im Erstgespräch.</p>'),
+        ('Wie viel Budget brauche ich für einen Test?', '<p>Das hängt von deinem Angebot und deinen Zielen ab. Wir planen das Budget so, dass am Ende genug Daten für eine Entscheidung da sind, und besprechen die Größenordnung im Erstgespräch.</p>'),
         ('Übernehmt ihr auch die laufende Betreuung?', '<p>Das klären wir individuell. Der Kanal ist neu, deshalb starten wir mit Beratung und Vorbereitung und legen den weiteren Umfang nach dem ersten Test gemeinsam fest.</p>'),
     ], 'Fragen zu OpenAI Ads')
     body += '<section class="section section--white" style="padding-top:0"><div class="wrap"><p class="muted">Weiterlesen: <a href="/news/werbung-in-chatgpt/">Werbung in ChatGPT: Was OpenAI Ads sind und für wen sich ein Test lohnt</a> · <a href="/news/in-chatgpt-sichtbar-werden/">In ChatGPT sichtbar werden</a></p></div></section>'
@@ -677,12 +730,12 @@ def build_openai():
 
 def build_setup():
     variants = {
-        'betreuung': {'h1': 'Google Ads Betreuung: Wir kümmern uns laufend um deine Kampagnen', 'lead': 'Budget, Gebote, Keywords, Anzeigen und Reporting – wir übernehmen die laufende Optimierung deines Google-Ads-Kontos. Du bekommst feste Ansprechpartner und weißt jederzeit, was passiert.'},
-        'setup': {'h1': 'Google Ads Setup: Dein Konto sauber aufgesetzt', 'lead': 'Kontoanalyse, Kampagnenstruktur, Keywords, Anzeigen und Tracking – wir bauen dein Google-Ads-Konto so auf, dass du ab dem ersten Tag weißt, welche Klicks Anfragen bringen.'},
+        'betreuung': {'h1': 'Google Ads Betreuung: Wir kümmern uns laufend um deine Kampagnen', 'lead': 'Budget, Gebote, Keywords, Anzeigen und Reporting: Wir übernehmen die laufende Optimierung deines Google-Ads-Kontos. Du bekommst feste Ansprechpartner und weißt jederzeit, was passiert.'},
+        'setup': {'h1': 'Google Ads Setup: Dein Konto sauber aufgesetzt', 'lead': 'Kontoanalyse, Kampagnenstruktur, Keywords, Anzeigen und Tracking: Wir bauen dein Google-Ads-Konto so auf, dass du ab dem ersten Tag weißt, welche Klicks Anfragen bringen.'},
         'agentur': {'h1': 'Deine Google Ads Agentur: persönlich, von Ex-Googlern', 'lead': 'Wir übernehmen Setup und laufende Betreuung deiner Google-Ads-Kampagnen. Mit einem erfahrenen Team, gegründet von zwei Ex-Googlern, das auch wirklich selbst in deinem Konto arbeitet.'}}
     vis = f'<figure class="media media--fade" style="max-width:460px;margin:0 auto">{img("christoph-google-ads-laptop.webp", "Christoph Pössnicker mit Laptop und Basketball in Google-Farben", prio=True, lazy=False)}<figcaption class="media__cap">Christoph<span>Google Ads seit über 7 Jahren</span></figcaption></figure>'
     body = hero('Google Ads Agentur für Setup und Betreuung',
-                'Wir bauen dein Google-Ads-Konto sauber auf oder übernehmen die laufende Betreuung – mit klarem Tracking, nachvollziehbaren Entscheidungen und Ansprechpartnern, die auch wirklich in deinem Konto arbeiten.',
+                'Wir bauen dein Google-Ads-Konto sauber auf oder übernehmen die laufende Betreuung, mit klarem Tracking, nachvollziehbaren Entscheidungen und Ansprechpartnern, die auch wirklich in deinem Konto arbeiten.',
                 'Google Ads', vis, crumbs=[('SEA', '/sea/'), ('Google Ads', None)],
                 primary=('Erstgespräch vereinbaren', '/kontakt/?leistung=google-ads-betreuung'), secondary=None,
                 trust=['Kostenloser Account-Check', 'Gegründet von Ex-Googlern'], variants=variants, badge=True)
@@ -697,26 +750,26 @@ def build_setup():
  <a class="chip" href="#setup">Einmaliges Setup</a><a class="chip" href="#betreuung">Laufende Betreuung</a><a class="chip" href="#ablauf">So starten wir</a><a class="chip" href="#faq">FAQ</a></div></div></section>
 <section class="section" style="padding-top:48px"><div class="wrap">
  <div class="block" id="setup"><div class="block__head"><div><span class="tag">Einmalig</span><h2>Google Ads Setup</h2></div><a class="btn btn--sm btn--ghost" href="/kontakt/?leistung=google-ads-setup" data-cta="setup_block">Setup anfragen</a></div>
-  <p class="lead" style="margin-bottom:32px">Du startest neu oder dein bestehendes Konto ist über die Jahre gewachsen und unübersichtlich geworden? Dann bauen wir es mit dir einmal richtig auf. Danach kannst du selbst weitermachen – oder wir übernehmen die Betreuung.</p>
+  <p class="lead" style="margin-bottom:32px">Du startest neu oder dein bestehendes Konto ist über die Jahre gewachsen und unübersichtlich geworden? Dann bauen wir es mit dir einmal richtig auf. Danach kannst du selbst weitermachen, oder wir übernehmen die Betreuung.</p>
   <div class="kv">
    <div><h3>Kontoanalyse</h3><p>Bei bestehenden Konten schauen wir uns Struktur, Suchbegriffe, Budgetverteilung und Messung an und zeigen dir, wo Geld verloren geht.</p></div>
-   <div><h3>Kampagnenstrategie</h3><p>Ziele, Zielgruppen und Budget – daraus leiten wir ab, welche Kampagnentypen du brauchst: Suche, Shopping, Performance Max, YouTube oder Display.</p></div>
+   <div><h3>Kampagnenstrategie</h3><p>Ziele, Zielgruppen und Budget: Daraus leiten wir ab, welche Kampagnentypen du brauchst: Suche, Shopping, Performance Max, YouTube oder Display.</p></div>
    <div><h3>Tracking</h3><p>Wir richten die Conversion-Messung mit dir ein: Formularanfragen, Anrufe, Käufe. Damit du ab Tag eins weißt, welche Klicks Kunden bringen.</p></div>
    <div><h3>Aufbau</h3><p>Kampagnenstruktur, Keywords, auszuschließende Keywords, Anzeigen und Assets. Du gibst alles frei, bevor es live geht.</p></div>
    <div><h3>Landingpage-Tipps</h3><p>Wir schauen auch links und rechts: Passt die Seite zur Anzeige? Wo springen Besucher ab? Du bekommst konkrete Empfehlungen.</p></div>
    <div><h3>Übergabe</h3><p>Zum Abschluss gehen wir alles gemeinsam durch. Du weißt, was wo läuft und worauf du in den ersten Wochen achten solltest.</p></div>
   </div></div>
  <div class="block" id="betreuung"><div class="block__head"><div><span class="tag tag--gold">Laufend</span><h2>Google Ads Betreuung</h2></div><a class="btn btn--sm" href="/kontakt/?leistung=google-ads-betreuung" data-cta="betreuung_block">Betreuung anfragen {ARR}</a></div>
-  <p class="lead" style="margin-bottom:32px">Du willst dich nicht selbst um Budget, Gebote und Optimierung kümmern? Dann übernehmen wir das – regelmäßig, nachvollziehbar und mit festen Ansprechpartnern.</p>
+  <p class="lead" style="margin-bottom:32px">Du willst dich nicht selbst um Budget, Gebote und Optimierung kümmern? Dann übernehmen wir das: regelmäßig, nachvollziehbar und mit festen Ansprechpartnern.</p>
   <div class="split" style="align-items:start">
-   {checks(['<strong>Budget überwachen und steuern</strong> – damit nichts aus dem Ruder läuft und das Geld dorthin geht, wo es wirkt.', '<strong>Laufend optimieren</strong> – Suchbegriffe, Gebote, Anzeigen und Zielgruppen, auf Basis echter Daten.', '<strong>Neues testen</strong> – Google ändert ständig etwas. Wir prüfen, was davon für dich relevant ist.', '<strong>Verständlich berichten</strong> – regelmäßige Reportings und Gespräche, in denen wir dir sagen, was passiert ist und was als Nächstes kommt.', '<strong>Skalieren, wenn es passt</strong> – mehr Budget nur dort, wo die Zahlen es rechtfertigen.'])}
+   {checks(['<strong>Budget überwachen und steuern</strong>: damit nichts aus dem Ruder läuft und das Geld dorthin geht, wo es wirkt.', '<strong>Laufend optimieren</strong>: Suchbegriffe, Gebote, Anzeigen und Zielgruppen, auf Basis echter Daten.', '<strong>Neues testen</strong>: Google ändert ständig etwas. Wir prüfen, was davon für dich relevant ist.', '<strong>Verständlich berichten</strong>: regelmäßige Reportings und Gespräche, in denen wir dir sagen, was passiert ist und was als Nächstes kommt.', '<strong>Skalieren, wenn es passt</strong>: mehr Budget nur dort, wo die Zahlen es rechtfertigen.'])}
    <div class="card" style="background:var(--base)"><h3>Warum mindestens drei Monate?</h3><p>Nach einem Setup oder größeren Änderungen braucht ein Konto Zeit, bis die Zahlen belastbar sind. Realistisch sieht das so aus:</p>
     <ol style="margin:0;padding-left:1.2em"><li><strong>Monat 1:</strong> Konzept, Struktur, Recherche</li><li><strong>Monat 2:</strong> Setup und Launch</li><li><strong>Monat 3:</strong> Auswertung, Review, Reporting</li></ol></div>
   </div></div>
 </div></section>
 <section class="section section--white" id="ablauf"><div class="wrap">
  {sec_head('Zusammenarbeit', 'So starten wir zusammen', 'Bevor du dich festlegst, schauen wir uns gemeinsam an, ob eine Zusammenarbeit für beide Seiten Sinn ergibt.')}
- {steps([('Kennenlernen', '30 Minuten per Video: Was bietest du an, was ist dein Ziel, was läuft heute schon?'), ('Account-Check', 'Hast du schon ein Konto, analysieren wir es kostenlos und zeigen dir, wo Potenzial liegt.'), ('Angebot', 'Wir besprechen die Ergebnisse und schicken dir ein individuelles Angebot für Setup, Betreuung oder beides.'), ('Superkräfte aktivieren', 'Nach deinem Okay legen wir los: Zugang, Tracking, Struktur – und du hast feste Ansprechpartner.')])}
+ {steps([('Kennenlernen', '30 Minuten per Video: Was bietest du an, was ist dein Ziel, was läuft heute schon?'), ('Account-Check', 'Hast du schon ein Konto, analysieren wir es kostenlos und zeigen dir, wo Potenzial liegt.'), ('Angebot', 'Wir besprechen die Ergebnisse und schicken dir ein individuelles Angebot für Setup, Betreuung oder beides.'), ('Superkräfte aktivieren', 'Nach deinem Okay legen wir los: Zugang, Tracking, Struktur. Und du hast feste Ansprechpartner.')])}
 </div></section>
 <section class="section"><div class="wrap">
  {sec_head('Referenzen', 'Was Kunden über die Betreuung sagen')}
@@ -726,12 +779,12 @@ def build_setup():
     body += faq([
         ('Was kostet eine Google Ads Agentur?', '<p>Das hängt vom Umfang ab: wie viele Kampagnen und Kanäle, wie viel Werbebudget und ob es um ein einmaliges Setup oder um laufende Betreuung geht. Nach dem Erstgespräch und dem Account-Check bekommst du ein individuelles Angebot. Das Werbebudget zahlst du direkt an Google.</p>'),
         ('Seid ihr Google Partner?', f'<p>Ja. Virtuelle Helden ist Google Partner. Unser <a href="{GP_URL}" target="_blank" rel="noopener">Profil bei Google</a> kannst du direkt einsehen. Gegründet wurde die Agentur von Olla und Christoph, die beide vorher bei Google gearbeitet haben.</p>'),
-        ('Gibt es eine vertragliche Bindung?', '<p>Ein einmaliges Setup oder eine Umstrukturierung kannst du ohne weitere Bindung buchen. Für die laufende Betreuung gilt eine Mindestlaufzeit von drei Monaten – warum, steht <a href="#betreuung">oben bei der Betreuung</a>.</p>'),
+        ('Gibt es eine vertragliche Bindung?', '<p>Ein einmaliges Setup oder eine Umstrukturierung kannst du ohne weitere Bindung buchen. Für die laufende Betreuung gilt eine Mindestlaufzeit von drei Monaten. Warum, steht <a href="#betreuung">oben bei der Betreuung</a>.</p>'),
         ('Was ist beim Setup alles drin?', '<p>Alles, was wir in der Analyse und im Gesamtkonzept erarbeiten. Wir gestalten das für jeden Kunden individuell. Dazu gehören immer die Einrichtung des Trackings und Tipps für deine Website.</p>'),
         ('Ist Google Ads nur Suchanzeigen?', '<p>Nein. Neben der Suche gibt es Shopping, Performance Max, YouTube, Display, Demand Gen und App-Kampagnen. Welche davon für dich passen, klären wir in der Strategie.</p>'),
         ('Warum muss eine Kampagne laufend betreut werden?', '<p>Weil sich Suchverhalten, Wettbewerb und die Plattform ständig ändern. Ziel der Betreuung ist, die Qualität der Besucher zu verbessern, unnötige Klicks zu vermeiden und dein Budget dorthin zu lenken, wo es Anfragen bringt.</p>'),
         ('Betreut ihr auch Microsoft Ads?', '<p>Ja. Viele Kunden nutzen <a href="/microsoft-ads/">Microsoft Ads</a> als zweiten Suchkanal. Das lässt sich gut mit der Google-Ads-Betreuung verbinden.</p>'),
-        ('Ich möchte Google Ads lieber selbst lernen.', '<p>Dann schau dir unser <a href="/google-ads-coaching/">Google Ads Coaching</a> an – oder den Adshelden Club, Christophs 12-Wochen-Programm. Bei der Entscheidung hilft unser Beitrag <a href="/news/google-ads-agentur-oder-selbst-machen/">Google Ads selbst machen, Coaching oder Agentur?</a></p>'),
+        ('Ich möchte Google Ads lieber selbst lernen.', '<p>Dann schau dir unser <a href="/google-ads-coaching/">Google Ads Coaching</a> an, oder den Adshelden Club, Christophs 12-Wochen-Programm. Bei der Entscheidung hilft unser Beitrag <a href="/news/google-ads-agentur-oder-selbst-machen/">Google Ads selbst machen, Coaching oder Agentur?</a></p>'),
     ], 'Fragen zu Setup und Betreuung')
     page('/setup-management/', dict(title='Google Ads Agentur: Setup & Betreuung von Ex-Googlern | Virtuelle Helden',
                                     desc='Google Ads Agentur und Google Partner, gegründet von Ex-Googlern: Setup oder laufende Betreuung mit Kontoanalyse, Tracking, Optimierung und Reporting. Mit kostenlosem Account-Check.',
@@ -741,20 +794,20 @@ def build_setup():
 def build_microsoft():
     vis = f'<div class="card card--elev" style="max-width:440px;margin:0 auto;text-align:center">{img("illu-microsoft-ads.webp", "Illustration: Suchanzeigen in Microsoft Bing", lazy=False)}</div>'
     body = hero('Microsoft Ads Agentur: Setup und Betreuung für Bing &amp; Co.',
-                'Microsoft Ads ist der zweite große Suchkanal neben Google. Wir richten deine Kampagnen ein und betreuen sie laufend – meist als Ergänzung zu Google Ads, mit eigenem Blick auf das, was dort anders funktioniert.',
+                'Microsoft Ads ist der zweite große Suchkanal neben Google. Wir richten deine Kampagnen ein und betreuen sie laufend, meist als Ergänzung zu Google Ads, mit eigenem Blick auf das, was dort anders funktioniert.',
                 'Microsoft Ads · ehemals Bing Ads', vis, crumbs=[('SEA', '/sea/'), ('Microsoft Ads', None)],
                 primary=('Erstgespräch vereinbaren', '/kontakt/?leistung=microsoft-ads'), secondary=None,
                 trust=['Setup & Betreuung', 'Gut kombinierbar mit Google Ads', 'Klare Erfolgsmessung'])
     body += f'''<section class="section section--white"><div class="wrap split">
  <div>{sec_head('Für wen', 'Wann Microsoft Ads sinnvoll sein kann')}
-  {checks(['Deine Google-Ads-Kampagnen laufen gut und du suchst zusätzliche Anfragen zu vergleichbaren Kosten.', 'Deine Kunden suchen oft am Arbeitsplatz – viele Firmenrechner nutzen Edge und Bing als Standard.', 'Du sprichst Geschäftskunden an und willst nach Branche, Unternehmen oder Position ausrichten.'])}</div>
+  {checks(['Deine Google-Ads-Kampagnen laufen gut und du suchst zusätzliche Anfragen zu vergleichbaren Kosten.', 'Deine Kunden suchen oft am Arbeitsplatz: Viele Firmenrechner nutzen Edge und Bing als Standard.', 'Du sprichst Geschäftskunden an und willst nach Branche, Unternehmen oder Position ausrichten.'])}</div>
  <div class="card card--elev"><h3>Wo deine Anzeigen erscheinen</h3><p>In der Bing-Suche, in Microsoft Edge, auf MSN und bei Partnern im Microsoft-Netzwerk. Welche Platzierungen genau verfügbar sind, hängt von Kampagnentyp und Markt ab.</p>
   </div>
 </div></section>
 <section class="section"><div class="wrap">
  {sec_head('Was wir übernehmen', 'Setup und laufende Optimierung')}
  <div class="grid grid--2">
-  <div class="card"><span class="tag">Setup</span><h3>Einrichtung</h3>{checks(['Konto anlegen oder bestehendes Konto prüfen', 'Import aus Google Ads – und danach gezielt anpassen', 'Conversion-Messung mit UET-Tag und Consent', 'Gebote und Budgets passend zum kleineren Volumen'])}</div>
+  <div class="card"><span class="tag">Setup</span><h3>Einrichtung</h3>{checks(['Konto anlegen oder bestehendes Konto prüfen', 'Import aus Google Ads, danach gezielt anpassen', 'Conversion-Messung mit UET-Tag und Consent', 'Gebote und Budgets passend zum kleineren Volumen'])}</div>
   <div class="card"><span class="tag tag--gold">Betreuung</span><h3>Laufende Optimierung</h3>{checks(['Suchbegriffe, Keywords und Ausschlüsse pflegen', 'Anzeigen und Assets testen', 'Zielgruppen, z. B. nach Branche oder Unternehmen', 'Gemeinsames Reporting mit Google Ads'])}</div>
  </div>
  <div class="callout"><p><strong>Warum nicht einfach importieren?</strong> Der Import aus Google Ads ist ein guter Start. Aber Volumen, Wettbewerb und Zielgruppe unterscheiden sich. Wer die importierten Kampagnen nicht nachschärft, verschenkt das Potenzial des Kanals.</p></div>
@@ -770,14 +823,14 @@ def build_microsoft():
     ], 'Fragen zu Microsoft Ads')
     body += '<section class="section section--white" style="padding-top:0"><div class="wrap"><p class="muted">Weiterlesen: <a href="/news/microsoft-ads-als-ergaenzung/">Microsoft Ads als Ergänzung zu Google Ads</a></p></div></section>'
     page('/microsoft-ads/', dict(title='Microsoft Ads Agentur: Setup & Betreuung für Bing Ads | Virtuelle Helden',
-                                 desc='Microsoft Ads als zweiter Suchkanal: Wir richten deine Kampagnen in Bing, Edge und MSN ein und betreuen sie laufend – ideal als Ergänzung zu Google Ads.',
+                                 desc='Microsoft Ads als zweiter Suchkanal: Wir richten deine Kampagnen in Bing, Edge und MSN ein und betreuen sie laufend, ideal als Ergänzung zu Google Ads.',
                                  crumbs=[('SEA', '/sea/'), ('Microsoft Ads', '/microsoft-ads/')],
                                  ld=svc_ld('Microsoft Ads Betreuung', '/microsoft-ads/', 'Einrichtung und Betreuung von Microsoft-Advertising-Kampagnen.')), body, 'service_microsoft', 'sea', sticky_href='/kontakt/?leistung=microsoft-ads')
 
 def build_coaching():
     vis = f'<figure class="media media--fade" style="max-width:460px;margin:0 auto">{img("christoph-basketball-google-farben.webp", "Christoph Pössnicker dreht einen Basketball in Google-Farben auf dem Finger", prio=True, lazy=False)}<figcaption class="media__cap">Christoph Pössnicker<span>Ex-Googler, Google-Ads-Coach</span></figcaption></figure>'
     body = hero('Google Ads Coaching mit Ex-Googler Christoph Pössnicker',
-                'Du willst Google Ads selbst verstehen und umsetzen? Im Coaching lernst du, deine Kampagnen eigenständig aufzubauen und zu optimieren – einzeln, in der Gruppe oder im 12-wöchigen Adshelden Club.',
+                'Du willst Google Ads selbst verstehen und umsetzen? Im Coaching lernst du, deine Kampagnen eigenständig aufzubauen und zu optimieren: einzeln, in der Gruppe oder im 12-wöchigen Adshelden Club.',
                 'Google Ads Coaching &amp; Schulung', vis, crumbs=[('SEA', '/sea/'), ('Google Ads Coaching', None)],
                 primary=('Coaching anfragen', '/kontakt/?leistung=coaching'), secondary=('Zum Adshelden Club', '#adshelden-club'),
                 trust=['Ex-Googler', 'Live statt Videokurs', 'Im eigenen Konto'], note='Kostenloses Erstgespräch · 30 Minuten per Video', loc='coaching_hero')
@@ -791,13 +844,13 @@ def build_coaching():
     body += f'''<section class="section section--white"><div class="wrap">
  {sec_head('Formate', 'Drei Wege, Google Ads zu lernen', 'Welches Format passt, hängt davon ab, wo du stehst und wie viel Begleitung du dir wünschst.')}
  <div class="grid grid--3">
-  <div class="card"><span class="tag">1:1</span><h3>Einzelcoaching</h3><p>Du hast konkrete Fragen oder willst dich gezielt weiterentwickeln? Im 1:1-Mentoring gehen wir zu 100 % auf dich ein – egal ob Unternehmen, Agentur oder Privatperson, egal welcher Wissensstand.</p><p class="small muted">Einheiten von 60 bis 120 Minuten, remote.</p></div>
-  <div class="card"><span class="tag">Gruppe</span><h3>Gruppencoaching &amp; Workshop</h3><p>Für Einsteiger, damit alle auf dem gleichen Stand starten. Digital oder nach Absprache als Workshop vor Ort – auch für Teams in Unternehmen und Agenturen.</p><p class="small muted">Inklusive Roadmap, Tools und Vorlagen.</p></div>
+  <div class="card"><span class="tag">1:1</span><h3>Einzelcoaching</h3><p>Du hast konkrete Fragen oder willst dich gezielt weiterentwickeln? Im 1:1-Mentoring gehen wir zu 100 % auf dich ein, egal ob Unternehmen, Agentur oder Privatperson, egal welcher Wissensstand.</p><p class="small muted">Einheiten von 60 bis 120 Minuten, remote.</p></div>
+  <div class="card"><span class="tag">Gruppe</span><h3>Gruppencoaching &amp; Workshop</h3><p>Für Einsteiger, damit alle auf dem gleichen Stand starten. Digital oder nach Absprache als Workshop vor Ort, auch für Teams in Unternehmen und Agenturen.</p><p class="small muted">Inklusive Roadmap, Tools und Vorlagen.</p></div>
   <div class="card card--elev" style="border-top:4px solid var(--teal)"><span class="tag tag--gold">12 Wochen</span><h3>Adshelden Club</h3><p>Christophs Programm für Selbstständige und kleine Unternehmen: ein individueller Fahrplan, Umsetzung im eigenen Konto und persönliche Begleitung.</p><a class="link-arrow" href="#adshelden-club">Mehr zum Club {LARR}</a></div>
  </div></div></section>
 <section class="section"><div class="wrap split">
  <div><span class="eyebrow">Ziele des Coachings</span><h2>Was du danach kannst</h2>
-  {checks(['Eine eigene Google-Ads-Strategie für dein Unternehmen entwickeln', 'Dich in der Google-Ads-Oberfläche so sicher bewegen wie im eigenen Wohnzimmer', 'Kampagnen selbst aufbauen – aktuell und ohne unnötiges Kostenrisiko', 'Kampagnen analysieren und gezielt optimieren', 'Die wichtigsten Kennzahlen verstehen und richtig einordnen', 'Erkennen, ob eine Kampagne gut läuft – und an welchen Stellschrauben du drehen musst'])}</div>
+  {checks(['Eine eigene Google-Ads-Strategie für dein Unternehmen entwickeln', 'Dich in der Google-Ads-Oberfläche so sicher bewegen wie im eigenen Wohnzimmer', 'Kampagnen selbst aufbauen, aktuell und ohne unnötiges Kostenrisiko', 'Kampagnen analysieren und gezielt optimieren', 'Die wichtigsten Kennzahlen verstehen und richtig einordnen', 'Erkennen, ob eine Kampagne gut läuft und an welchen Stellschrauben du drehen musst'])}</div>
  <div>{quote('robin', True)}</div>
 </div></section>
 <section class="section section--white"><div class="wrap split">
@@ -811,14 +864,14 @@ def build_coaching():
   <div><span class="eyebrow">Adshelden Club</span><h2>Du möchtest Google Ads selbst in die Hand nehmen?</h2>
    <p class="lead" style="color:#C9D2E6">Im Adshelden Club entwickelst du mit Christoph in 12 Wochen einen Fahrplan für dein Unternehmen. Du setzt deine Kampagnen Schritt für Schritt im eigenen Konto um und bekommst dabei persönliche Begleitung, praktische Vorlagen und Austausch im Club.</p>
    <div class="btn-row on-dark" style="margin-top:32px"><a class="btn" href="{CLUB}" target="_blank" rel="noopener" data-outbound="adshelden_club">Adshelden Club kennenlernen {ARR}</a></div>
-   <p class="cta-note" style="color:#9FB0D0">Öffnet adshelden.de – dort findest du alle Details zum Programm.</p></div>
+   <p class="cta-note" style="color:#9FB0D0">Öffnet adshelden.de. Dort findest du alle Details zum Programm.</p></div>
   <figure class="media media--zoom" style="margin:0">{img('christoph-spielplan-basketball.webp', 'Christoph Pössnicker hält einen Basketball in Google-Farben vor dunklem Hintergrund')}</figure>
  </div>
  <div class="grid grid--4" style="margin-top:64px">
-  <div class="card"><h3>Individueller Fahrplan</h3><p>Abgestimmt auf dein Angebot, deine Zielgruppe und dein Budget – kein Schema F.</p></div>
+  <div class="card"><h3>Individueller Fahrplan</h3><p>Abgestimmt auf dein Angebot, deine Zielgruppe und dein Budget. Kein Schema F.</p></div>
   <div class="card"><h3>Umsetzung im eigenen Konto</h3><p>Du baust deine Kampagnen selbst, Schritt für Schritt. Das Wissen bleibt bei dir.</p></div>
   <div class="card"><h3>Persönliche Begleitung</h3><p>Wöchentliche Strategietalks mit Christoph und direkter Support, wenn du festhängst.</p></div>
-  <div class="card"><h3>Vorlagen &amp; Austausch</h3><p>Kampagnenstrukturen, Checklisten und Sheets – plus Austausch mit anderen im Club.</p></div>
+  <div class="card"><h3>Vorlagen &amp; Austausch</h3><p>Kampagnenstrukturen, Checklisten und Sheets, dazu Austausch mit anderen im Club.</p></div>
  </div>
  <div class="split" style="margin-top:64px">
   <figure class="media" style="margin:0;max-width:520px">{img('der-spielplan-google-ads-magazin.webp', 'Das kostenlose Google-Ads-Magazin „Der Spielplan“, aufgeschlagen')}</figure>
@@ -828,7 +881,7 @@ def build_coaching():
  </div>
 </div></section>
 <section class="section section--white"><div class="wrap">{sec_head('Coaching-Kunden', 'Das sagen Teilnehmer')}<div class="grid grid--2">{quote('gilian')}{quote('sue')}</div></div></section>
-<section class="section"><div class="wrap">{cta_band('Welches Coaching passt zu dir?', 'Erzähl uns, wo du stehst. Wir empfehlen dir das passende Format – Einzelcoaching, Gruppe oder Club.', 'coaching', 'coaching_cta_band', quotes=('robin', 'gilian', 'sue'), primary='Coaching anfragen')}</div></section>'''
+<section class="section"><div class="wrap">{cta_band('Welches Coaching passt zu dir?', 'Erzähl uns, wo du stehst. Wir empfehlen dir das passende Format: Einzelcoaching, Gruppe oder Club.', 'coaching', 'coaching_cta_band', quotes=('robin', 'gilian', 'sue'), primary='Coaching anfragen')}</div></section>'''
     body += faq([
         ('Was kostet ein Google Ads Coaching?', '<p>Das hängt vom Format ab. Einzelcoaching buchst du nach Bedarf, der Adshelden Club ist ein festes Programm über zwölf Wochen. Im kostenlosen Erstgespräch klären wir, was du brauchst, und du bekommst ein passendes Angebot.</p>'),
         ('Für wen ist das Google Ads Coaching geeignet?', '<p>Für Selbstständige, kleine und mittlere Unternehmen, Marketing-Teams und Agenturen, die Google Ads selbst verstehen und umsetzen wollen. Vorwissen brauchst du nicht.</p>'),
@@ -861,11 +914,11 @@ def build_ugc():
                 trust=['Gemacht für Anzeigen', 'Mehrere Hooks pro Video', 'Rohmaterial inklusive'], note='Preise individuell nach Umfang und Nutzungsrechten', loc='ugc_hero')
     body = body.replace(f'href="{OLLA}" data-cta="ugc_hero_secondary"', f'href="{OLLA}" target="_blank" rel="noopener" data-outbound="ugc_portfolio"')
     body += f'''<section class="section section--white"><div class="wrap split">
- <div>{sec_head('Was ist UGC?', 'Videos, die wie Empfehlungen wirken – nicht wie Werbung')}
-  <p>UGC steht für User Generated Content: Inhalte, die aussehen, als hätte sie ein echter Kunde gedreht. Marken beauftragen dafür Creator, die das Produkt ehrlich zeigen – im Alltag, im Hochformat, in der Sprache der Zielgruppe.</p>
+ <div>{sec_head('Was ist UGC?', 'Videos, die wie Empfehlungen wirken, nicht wie Werbung')}
+  <p>UGC steht für User Generated Content: Inhalte, die aussehen, als hätte sie ein echter Kunde gedreht. Marken beauftragen dafür Creator, die das Produkt ehrlich zeigen: im Alltag, im Hochformat, in der Sprache der Zielgruppe.</p>
   <p>Bei uns steht der Einsatz <strong>als Anzeige</strong> im Mittelpunkt: in Meta Ads auf Instagram und Facebook, in YouTube Ads und Shorts, auf TikTok und als Video-Asset in Google-Kampagnen wie Performance Max oder Demand Gen. Organisch auf Social Media oder auf Produktseiten funktionieren die Videos natürlich auch.</p></div>
  <div class="card card--elev"><h3>Warum Olla?</h3><p>Olla war bei Google und plant seit 2018 Kampagnen für Unternehmen. Sie weiß, wie Anzeigen gemessen werden und was in den ersten Sekunden passieren muss, damit jemand nicht weiterscrollt.</p>
-  <p>Ihre eigenen Reels haben ohne große Followerzahl über vier Millionen Aufrufe erreicht – mit Storytelling, Alltagsnähe und klaren Hooks.</p>
+  <p>Ihre eigenen Reels haben ohne große Followerzahl über vier Millionen Aufrufe erreicht, mit Storytelling, Alltagsnähe und klaren Hooks.</p>
   <a class="link-arrow" href="{OLLA}" target="_blank" rel="noopener" data-outbound="ugc_portfolio">Ollas Portfolio ansehen ↗</a></div>
 </div></section>
 <section class="section"><div class="wrap">
@@ -881,10 +934,10 @@ def build_ugc():
 <section class="section section--white"><div class="wrap">
  {sec_head('Formate', 'Was Olla für dich dreht', 'Jedes Video wird auf dein Produkt und dein Kampagnenziel abgestimmt. Typische Formate:')}
  <div class="formats">
-  <div class="card"><h3>Produktdemo</h3><p>Auspacken, ausprobieren, zeigen, was das Produkt kann – nah dran und ohne Hochglanz.</p></div>
+  <div class="card"><h3>Produktdemo</h3><p>Auspacken, ausprobieren, zeigen, was das Produkt kann. Nah dran und ohne Hochglanz.</p></div>
   <div class="card"><h3>How-to</h3><p>Schritt für Schritt erklärt: Anwendung, Tipps und Anleitungen, die Fragen vor dem Kauf beantworten.</p></div>
   <div class="card"><h3>Storytelling</h3><p>Ein Problem aus dem Alltag, eine Lösung, ein Ergebnis. Geschichten, die hängen bleiben.</p></div>
-  <div class="card"><h3>Testbericht</h3><p>Ehrlicher Eindruck nach dem Ausprobieren – das Format, das Vertrauen aufbaut.</p></div>
+  <div class="card"><h3>Testbericht</h3><p>Ehrlicher Eindruck nach dem Ausprobieren: das Format, das Vertrauen aufbaut.</p></div>
   <div class="card"><h3>Vorher-Nachher</h3><p>Zeigt den Unterschied, den dein Produkt macht, in wenigen Sekunden.</p></div>
   <div class="card"><h3>Trend-Videos</h3><p>Aktuelle Formate und Sounds, angepasst an deine Marke.</p></div>
  </div>
@@ -897,11 +950,11 @@ def build_ugc():
 </div></section>
 <section class="section section--white"><div class="wrap">
  {sec_head('Ablauf', 'Vom Briefing zum fertigen Video')}
- {steps([('Briefing', 'Produkt, Zielgruppe, Kampagnenziel und Plattform. Was soll das Video erreichen?'), ('Idee & Hook', 'Olla schlägt Formate und Einstiege vor – abgestimmt auf deine Anzeigen.'), ('Dreh & Schnitt', 'Gedreht im Alltag, geschnitten im Hochformat, mit Untertiteln, wenn gewünscht.'), ('Lieferung', 'Fertige Videos plus Rohmaterial, damit du Varianten testen kannst.')])}
+ {steps([('Briefing', 'Produkt, Zielgruppe, Kampagnenziel und Plattform. Was soll das Video erreichen?'), ('Idee & Hook', 'Olla schlägt Formate und Einstiege vor, abgestimmt auf deine Anzeigen.'), ('Dreh & Schnitt', 'Gedreht im Alltag, geschnitten im Hochformat, mit Untertiteln, wenn gewünscht.'), ('Lieferung', 'Fertige Videos plus Rohmaterial, damit du Varianten testen kannst.')])}
  <div style="margin-top:48px">{cta_band('Lust auf Videos, die nicht nach Werbung aussehen?', 'Erzähl uns von deinem Produkt. Olla meldet sich persönlich mit Ideen und einem passenden Angebot.', 'ugc', 'ugc_cta_band', quotes=('sue', 'robin', 'gilian'), primary='UGC-Videos anfragen')}</div>
 </div></section>'''
     body += faq([
-        ('Was kosten UGC-Videos?', '<p>Das hängt von Anzahl, Länge und Nutzungsrechten ab. Du bekommst ein individuelles Angebot – vom einzelnen Testvideo bis zum Abo.</p>'),
+        ('Was kosten UGC-Videos?', '<p>Das hängt von Anzahl, Länge und Nutzungsrechten ab. Du bekommst ein individuelles Angebot, vom einzelnen Testvideo bis zum Abo.</p>'),
         ('Darf ich die Videos als Anzeigen nutzen?', '<p>Ja, dafür sind sie gemacht. Die Nutzungsrechte für Anzeigen legen wir im Angebot fest.</p>'),
         ('Schaltet ihr die Anzeigen auch?', '<p>Für YouTube und Google Ads können wir die Videos direkt in deine Kampagnen einbauen. Meta- und TikTok-Kampagnen betreuen wir nicht selbst. Olla liefert die Videos dafür aber so, dass du oder deine Agentur sie sofort testen könnt: in den passenden Formaten, mit mehreren Hooks und Untertiteln.</p>'),
         ('Wie viele Videos brauche ich für einen Test?', '<p>Für einen ersten aussagekräftigen Test empfehlen wir mehrere Varianten statt eines einzelnen Videos, zum Beispiel ein Video mit drei unterschiedlichen Hooks. So siehst du schnell, welcher Einstieg funktioniert.</p>'),
@@ -923,7 +976,7 @@ def build_about():
 <section class="section section--white"><div class="wrap">
  {sec_head('Unsere Geschichte', 'Vom Google-Büro zur eigenen Agentur')}
  <div class="grid grid--2">
-  <div><p>Bei Google waren wir Ansprechpartner für Unternehmen und Agenturen. Dort haben wir gelernt, wie die Plattform von innen funktioniert – und gesehen, wie viel Budget verloren geht, wenn Kampagnen ohne System laufen.</p>
+  <div><p>Bei Google waren wir Ansprechpartner für Unternehmen und Agenturen. Dort haben wir gelernt, wie die Plattform von innen funktioniert, und gesehen, wie viel Budget verloren geht, wenn Kampagnen ohne System laufen.</p>
    <p>Mit Virtuelle Helden haben wir uns selbstständig gemacht. Unser Fokus lag immer darauf, Google Ads verständlich zu machen: in der Betreuung genauso wie im Coaching.</p></div>
   <div><p>Heute sind wir zu viert und arbeiten komplett remote. Zu Google Ads sind Microsoft Ads und Werbung in ChatGPT dazugekommen. Und mit Olla als UGC Creator auch Videos für deine Anzeigen.</p>
    <p>Was gleich geblieben ist: Du arbeitest direkt mit uns. Persönlich, unkompliziert und zielorientiert.</p></div>
@@ -933,13 +986,13 @@ def build_about():
   <p>War bei Google Ansprechpartnerin für Unternehmen und Agenturen. Plant seit 2018 Google-Ads-Kampagnen und entwickelt datenbasierte Strategien. Verbindet heute Performance Marketing mit Videoproduktion und dreht als UGC Creator Videos für Marken.</p>
   <a class="link-arrow" href="/ugc-videos/">UGC mit Olla {LARR}</a></div>
  <div class="card card--elev" id="christoph"><div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">{img('christoph-poessnicker-google-ads.webp', 'Christoph Pössnicker', extra=' style="width:80px;height:80px;border-radius:50%;object-fit:cover"')}<div><h2 style="font-size:1.6rem;margin:0">Christoph Pössnicker</h2><span class="muted">Mitgründer · Google Ads, OpenAI Ads &amp; Coaching</span></div></div>
-  <p>War bei Google Ansprechpartner für Unternehmen und Agenturen. Verantwortet heute die Kampagnen in Google Ads, Microsoft Ads und OpenAI Ads und coacht Unternehmen, die Google Ads selbst lernen wollen – unter anderem im Adshelden Club.</p>
+  <p>War bei Google Ansprechpartner für Unternehmen und Agenturen. Verantwortet heute die Kampagnen in Google Ads, Microsoft Ads und OpenAI Ads und coacht Unternehmen, die Google Ads selbst lernen wollen, unter anderem im Adshelden Club.</p>
   <a class="link-arrow" href="/google-ads-coaching/">Coaching mit Christoph {LARR}</a></div>
 </div></section>
 <section class="section section--white"><div class="wrap">
  {sec_head('Werte', 'Wie wir arbeiten')}
  <div class="grid grid--3">
-  <div class="card"><h3>Klarheit statt Fachchinesisch</h3><p>Wir erklären, was wir tun und warum – so, dass du es nachvollziehen kannst.</p></div>
+  <div class="card"><h3>Klarheit statt Fachchinesisch</h3><p>Wir erklären, was wir tun und warum, so dass du es nachvollziehen kannst.</p></div>
   <div class="card"><h3>Ehrlichkeit statt Wunderversprechen</h3><p>Keine Garantien, die niemand halten kann. Wir sagen dir, was realistisch ist.</p></div>
   <div class="card"><h3>Ergebnisse statt Aktionismus</h3><p>Es geht nicht um viele Klicks, sondern um Anfragen, die dein Geschäft voranbringen.</p></div>
  </div></div></section>
@@ -968,7 +1021,7 @@ def build_refs():
 
 def build_news():
     first, rest = NEWS[0], NEWS[1:]
-    chips = ''.join(f'<button class="chip" type="button" aria-pressed="{"true" if c == "Alle" else "false"}">{c}</button>' for c in ['Alle', 'KI-Ads', 'OpenAI Ads', 'Google Ads', 'Coaching', 'Microsoft Ads', 'UGC'])
+    chips = ''.join(f'<button class="chip" type="button" aria-pressed="{"true" if c == "Alle" else "false"}">{c}</button>' for c in ['Alle', 'SEA-News', 'KI-Ads', 'OpenAI Ads', 'Google Ads', 'Coaching', 'Microsoft Ads', 'UGC'])
     body = f'''<section class="hero grain page-hero"><div class="wrap" style="position:relative;z-index:1">
  <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">News</span></nav>
  <span class="eyebrow">News</span><h1>News zu Google Ads, Microsoft Ads und KI</h1>
@@ -976,10 +1029,11 @@ def build_news():
  <div class="quickfind" role="group" aria-label="Nach Thema filtern" data-filter>{chips}</div></div></section>
 <section class="section" style="padding-top:48px"><div class="wrap">
  {post_card(first, True)}
+ <div style="margin-top:24px">{nl_box('news', sid='newsletter')}</div>
  <div class="grid grid--2" style="margin-top:24px">{''.join(post_card(n) for n in rest)}</div>
 </div></section>
-<section class="section section--white" style="padding-top:0"><div class="wrap">
- <div class="newsletter grain" id="newsletter"><div><span class="eyebrow">Kostenlos</span><h2>„Der Spielplan“: Christophs Google-Ads-Magazin</h2>
+<section class="section section--white"><div class="wrap">
+ <div class="newsletter grain" id="spielplan"><div><span class="eyebrow">Kostenlos</span><h2>„Der Spielplan“: Christophs Google-Ads-Magazin</h2>
   <p>Praxiswissen zu Google Ads für Selbstständige und kleine Unternehmen, kompakt und ohne Fachchinesisch. Die Anmeldung findest du auf der Website des Adshelden Clubs.</p></div>
   <div class="btn-row on-dark"><a class="btn" href="{CLUB}" target="_blank" rel="noopener" data-outbound="adshelden_club_magazin">Zum Magazin auf adshelden.de {ARR}</a></div></div>
 </div></section>'''
@@ -989,6 +1043,66 @@ def build_news():
 
 # Beitragstexte. Je Beitrag: Text, Autor, "Das Wichtigste in Kürze" (Liste) und FAQ (Frage, Antwort-HTML).
 ARTICLES = {
+ 'sea-news-kw-51-2026': ('''<p class="lead">Kurz vor Weihnachten war noch einmal viel los. Google ändert, wie Callouts in Suchanzeigen ausgespielt werden, kündigt eine Änderung bei Shopping-Geboten für Januar an und räumt bei AI Max auf. Bei ChatGPT Ads gibt es ein neues Anzeigenformat, und Google zeigt Anzeigen im AI Mode in zwei weiteren Ländern. Deutschland ist noch nicht dabei. Hier ist alles, was du wissen musst, mit unserer Einschätzung.</p>
+<nav class="toc" aria-label="Inhalt"><strong>Diese Woche</strong><ol><li><a href="#n1">Google Ads: Callouts und Sitenamen als Headline</a></li><li><a href="#n2">Google Ads: Smart Bidding Exploration für Shopping ab 18. Januar</a></li><li><a href="#n3">Google Ads: Vier Verbesserungen für AI Max</a></li><li><a href="#n4">Google Ads: Suchkampagnen per KI übersetzen (Beta)</a></li><li><a href="#n5">Google Ads: Neuer Bericht „Search insights“</a></li><li><a href="#n6">AI Mode: Anzeigen in Brasilien und Mexiko</a></li><li><a href="#n7">ChatGPT Ads: Button „Start chat“</a></li><li><a href="#n8">Nachtrag: Demand Gen Drop im Dezember</a></li><li><a href="#n9">Im Blick behalten: Shopping-Anzeigen im EWR</a></li></ol></nav>
+<div class="issue-items">
+<h2 id="n1">Google Ads: Callouts und Sitenamen können als Headline erscheinen</h2>
+<p>Google hat die Hilfeseite zu responsiven Suchanzeigen ergänzt. Dort steht jetzt: Bis zu ein <strong>Callout, der Sitename oder die Domain</strong> kann als Headline ausgespielt werden. Callouts können außerdem an den Anfang der Beschreibung rücken. Seit dem 19. Dezember gilt das laut Hilfe auch für automatisch erstellte (dynamische) Callouts.</p>
+<p>Verhindern kannst du das, indem du eigene Headlines auf Position 1 bis 3 pinnst, einzelne Callouts pausierst oder dynamische Callouts abschaltest. Ob Google das Verhalten neu eingeführt oder nur die Dokumentation nachgezogen hat, ist offen.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Schau dir deine Callouts mit neuen Augen an. Ein Callout wie „Kostenloser Versand“ funktioniert als Zusatz, aber nicht unbedingt als Headline. Formuliere Callouts so, dass sie auch allein oben stehen können. Pinnen würden wir nur dort, wo es rechtlich oder markenseitig nötig ist, weil Pins die Kombinationen stark einschränken.</div>
+<p class="src">Quelle: <a href="https://support.google.com/google-ads/answer/7684791" target="_blank" rel="noopener">Google-Ads-Hilfe zu responsiven Suchanzeigen</a>, <a href="https://www.seroundtable.com/google-ads-callouts-site-names-urls-42775.html" target="_blank" rel="noopener">Search Engine Roundtable</a></p>
+
+<h2 id="n2">Google Ads: Smart Bidding Exploration gilt ab 18. Januar auch für Shopping</h2>
+<p>Bisher betraf Smart Bidding Exploration nur Suchkampagnen. Laut einer Benachrichtigung an Werbetreibende ändert sich das am <strong>18. Januar 2027</strong>: Shopping-Kampagnen in einer <strong>Portfolio-Gebotsstrategie</strong> mit aktivierter Exploration nutzen dann die ROAS-Toleranz des Portfolios. Ein Beispiel: Bei einem Ziel-ROAS von 200 % und 10 % Toleranz bietet Google effektiv auf 180 %.</p>
+<p>Traffic, Kosten und ROAS können sich dadurch verschieben, auch unter dein Ziel. Shopping-Kampagnen mit einer normalen Standardstrategie sind nicht betroffen. Wer das nicht möchte, schaltet die Exploration im Portfolio vorher ab oder wechselt die Strategie.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Prüf noch vor dem Jahreswechsel, welche Shopping-Kampagnen in Portfolios laufen und ob dort Exploration aktiv ist. Für Shops mit knapper Marge ist ein ROAS unter Ziel kein Experiment, sondern ein Verlust. Wenn du testen willst: mit einer Kampagne anfangen und den ROAS ab dem 18. Januar täglich im Blick behalten.</div>
+<p class="src">Quelle: Google-Ads-Benachrichtigung, berichtet von <a href="https://ppcnewsfeed.com/ppc-news/2026-12/smart-bidding-exploration-to-affect-shopping-campaigns-2027/" target="_blank" rel="noopener">PPC News Feed</a></p>
+
+<h2 id="n3">Google Ads: Vier Verbesserungen für AI Max</h2>
+<p>Ginny Marvin, die Google Ads Liaison, hat vier kleinere Neuerungen für AI Max for Search angekündigt:</p>
+<ul><li>Neue <strong>Kampagnenfilter</strong>, mit denen du AI-Max-Kampagnen schnell findest.</li><li>Ein <strong>Hinweis zum Final-URL-Suffix</strong>, wenn Final-URL-Erweiterung oder Seitenfeeds aktiv sind. So sollen Tracking-Parameter nicht verloren gehen.</li><li>Links im Suchbegriff- und Asset-Bericht öffnen jetzt die <strong>echte Landingpage</strong>. Das macht die Kontrolle der Ziel-URLs einfacher.</li><li>Textrichtlinien greifen schneller, und die Vorschau der Assets läuft flüssiger.</li></ul>
+<div class="take"><strong>Unsere Einschätzung:</strong> Kein großer Wurf, aber nützlich. Der Hinweis zum URL-Suffix ist der wichtigste Punkt: Wer mit UTM-Parametern oder einem CRM arbeitet, sollte prüfen, ob bei erweiterten URLs alle Parameter ankommen. Sonst fehlen Daten im Reporting.</div>
+<p class="src">Quelle: <a href="https://www.linkedin.com/posts/ginnymarvin_googleads-ppc-aimax-activity-7538649646257205248-0ene" target="_blank" rel="noopener">Ginny Marvin auf LinkedIn</a>, <a href="https://ppcnewsfeed.com/ppc-news/2026-12/ai-max-workflows-get-four-useful-updates/" target="_blank" rel="noopener">PPC News Feed</a></p>
+
+<h2 id="n4">Google Ads: Ganze Suchkampagnen per KI übersetzen (Beta)</h2>
+<p>Ein neues Werkzeug in der öffentlichen Beta erstellt aus einer bestehenden englischen Suchkampagne eine neue Kampagne in einer anderen Sprache, darunter <strong>Deutsch</strong>, Französisch, Italienisch, Niederländisch, Polnisch und Portugiesisch. Übersetzt werden Headlines, Beschreibungen, Sitelinks, Callouts und Keywords. Vor dem Anlegen kannst du alles in einer Tabelle prüfen und ändern.</p>
+<p>Budgets und Gebote werden ohne Währungsumrechnung übernommen. Performance Max wird noch nicht unterstützt.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Praktisch für internationale Shops und SaaS-Anbieter, die mit einer englischen Kampagne gestartet sind. Aber: Eine Übersetzung ist noch keine deutsche Kampagne. Keywords funktionieren im Deutschen oft anders, etwa durch zusammengesetzte Wörter. Und die fehlende Währungsumrechnung kann bei Geboten schnell teuer werden. Bitte jede Zeile prüfen.</div>
+<p class="src">Quelle: <a href="https://support.google.com/google-ads/answer/10324164" target="_blank" rel="noopener">Google-Ads-Hilfe</a>, <a href="https://ppcnewsfeed.com/ppc-news/2026-12/google-ads-rolls-out-ai-campaign-translation-tool/" target="_blank" rel="noopener">PPC News Feed</a></p>
+
+<h2 id="n5">Google Ads: Neuer Bericht „Search insights“</h2>
+<p>Ein neuer Bericht bündelt Suchbegriffe, Anzeigentexte und Landingpages in einer Ansicht, für Suchkampagnen, AI Max und Performance Max. Er zeigt, wie Suchanfragen zugeordnet wurden, wonach Menschen gesucht haben, welche Assets ausgespielt wurden und auf welcher Seite sie gelandet sind. Traffic, den Googles KI beeinflusst hat, wird gesondert ausgewiesen. Der Bericht wurde bisher in einzelnen Konten gesichtet. Eine offizielle Ankündigung gibt es noch nicht.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Wenn das so kommt, ist es einer der hilfreichsten Berichte des Jahres. Gerade bei AI Max war bisher schwer nachzuvollziehen, welcher Suchbegriff zu welcher Anzeige und Seite geführt hat. Wir schauen, sobald er in unseren Konten auftaucht.</div>
+<p class="src">Quelle: <a href="https://ppctimes.com/news/google-ads-search-insights-report" target="_blank" rel="noopener">PPC Times</a>, <a href="https://ppcnewsfeed.com/ppc-news/2026-12/google-ads-search-insights-report-shows-unified-data-view/" target="_blank" rel="noopener">PPC News Feed</a></p>
+
+<h2 id="n6">AI Mode: Anzeigen jetzt auch in Brasilien und Mexiko</h2>
+<p>Google zeigt Anzeigen im AI Mode und in den KI-Übersichten nun auch in <strong>Brasilien und Mexiko</strong>. Im Oktober waren bereits zehn Länder dazugekommen, darunter Australien, Kanada und Indien. Für Deutschland und die EU gibt es weiterhin keinen Termin. In den USA testet Google parallel neue Elemente in AI-Mode-Anzeigen, etwa sichtbare URLs, Rabatt-Hinweise und Standortangaben von Händlern.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Für deutsche Werbetreibende ändert sich noch nichts. Wer sich vorbereiten will, sorgt für saubere Produktdaten im Merchant Center und für Kampagnentypen, die Google für den AI Mode nutzt: Performance Max, Shopping und Suchkampagnen mit AI Max oder weitgehend passenden Keywords. Mehr dazu in unserem Überblick <a href="/news/werbung-in-ki-antworten/">Werbung in KI-Antworten</a>.</div>
+<p class="src">Quelle: <a href="https://www.seroundtable.com/google-ads-ai-mode-overviews-brazil-mexico-42781.html" target="_blank" rel="noopener">Search Engine Roundtable</a></p>
+
+<h2 id="n7">ChatGPT Ads: Neuer Button „Start chat“ und ChatGPT for Marketing</h2>
+<p>Anzeigen in ChatGPT können jetzt zwei Buttons zeigen: <strong>„Visit site“</strong> und <strong>„Start chat“</strong>. Mit „Start chat“ landen Nutzer bei einem gesponserten Agenten des Werbetreibenden, der zum Beispiel einen Produktfeed für Empfehlungen nutzt. Die Gespräche selbst sehen Werbetreibende nicht. OpenAI rollt das Format schrittweise für berechtigte Werbetreibende aus, Länder nennt OpenAI nicht.</p>
+<p>Außerdem hat OpenAI am 18. Dezember „ChatGPT for Marketing“ vorgestellt: einen Arbeitsbereich für Recherche, Briefings und Anzeigenideen, verbunden mit dem Ads Manager.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Spannend für Shops mit vielen Produkten und für erklärungsbedürftige Angebote. Ob das Format in Deutschland schon verfügbar ist, prüfen wir gerade in den Konten unserer Kunden. Weil die Gespräche nicht einsehbar sind, ist sauberes Conversion-Tracking auf der eigenen Seite umso wichtiger. Grundlagen dazu: <a href="/news/werbung-in-chatgpt/">Werbung in ChatGPT</a>.</div>
+<p class="src">Quelle: <a href="https://help.openai.com/en/articles/20001651-setting-up-a-sponsored-business-agent-in-ads-manager" target="_blank" rel="noopener">OpenAI Help Center</a>, <a href="https://ppc.land/chatgpt-ads-get-a-start-chat-button-but-advertisers-dont-see-the-chats/" target="_blank" rel="noopener">PPC Land</a></p>
+
+<h2 id="n8">Nachtrag: Demand Gen Drop im Dezember</h2>
+<p>Am 10. Dezember hat Google seine Neuerungen für Demand Gen zum Jahresende vorgestellt. Die wichtigsten Punkte: Bild- und Videoassets werden per KI an weitere Formate angepasst, ein neuer <strong>Kanalbericht</strong> zeigt, wo deine Anzeigen laufen, und mit der <strong>Kanalpriorisierung</strong> verschiebt Google Budget in die Kanäle, die deine CPA- oder ROAS-Ziele am besten erreichen. Dazu kommen unter anderem View-through-Conversions als Optimierungsziel. In welchen Ländern was verfügbar ist, nennt Google nicht.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Der Kanalbericht ist für uns das Highlight. Bei Demand Gen war bisher kaum zu sehen, ob YouTube, Discover oder Gmail die Ergebnisse bringt. Bei View-through-Conversions wären wir vorsichtig: Sie lassen Kampagnen oft besser aussehen, als sie sind.</div>
+<p class="src">Quelle: <a href="https://blog.google/products/ads-commerce/demand-gen-drop-december-2026/" target="_blank" rel="noopener">Google Blog</a></p>
+
+<h2 id="n9">Im Blick behalten: Shopping-Anzeigen im EWR ab Januar</h2>
+<p>Seit dem 16. Dezember zeigt Google in <strong>Italien</strong> keine Shopping-Anzeigen mehr, auch keine Anzeigen über Preisvergleichsdienste (CSS) und keine Anzeigen für lokales Inventar. Das betrifft auch deutsche Shops, die Kunden in Italien erreichen wollen. Kostenlose Produkteinträge und Textanzeigen laufen weiter. Google kündigt für <strong>Januar 2027</strong> eine neue Version der Shopping-Anzeigen für den gesamten Europäischen Wirtschaftsraum an, ohne genaues Datum.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Wenn du in Italien verkaufst, plane dort vorerst mit Suchanzeigen. Für Deutschland ist noch offen, wie die neue Version aussieht. Wir melden uns hier, sobald Google Details nennt.</div>
+<p class="src">Quelle: <a href="https://support.google.com/google-ads/answer/2454022" target="_blank" rel="noopener">Google-Ads-Hilfe</a>, <a href="https://seroundtable.com/google-shopping-ads-italy-removal-42672.html" target="_blank" rel="noopener">Search Engine Roundtable</a></p>
+</div>
+<p>Das war die letzte Ausgabe vor den Feiertagen. Wir wünschen dir ruhige Tage und einen guten Start ins neue Jahr. Wenn du wissen willst, was eine der Änderungen für dein Konto bedeutet, <a href="/kontakt/">schreib uns kurz</a>.</p>''', 'christoph',
+  ['Callouts, Sitename oder Domain können als RSA-Headline erscheinen. Callouts so formulieren, dass sie auch allein funktionieren.',
+   'Ab 18. Januar 2027 gilt Smart Bidding Exploration auch für Shopping-Kampagnen in Portfolio-Strategien. Vorher prüfen.',
+   'AI Max bekommt Filter, einen Hinweis zum URL-Suffix und echte Landingpage-Links in Berichten.',
+   'Anzeigen im AI Mode gibt es jetzt auch in Brasilien und Mexiko, in Deutschland weiterhin nicht.',
+   'ChatGPT Ads testen einen Button „Start chat“, der zu einem Agenten des Werbetreibenden führt.'],
+  []),
  'google-ads-coaching-finden': ('''<p class="lead">Ich gebe seit Jahren Google Ads Coachings. Am Anfang fragen fast alle dasselbe: Lohnt sich ein Coaching überhaupt, oder reicht ein Onlinekurs? Und woran erkenne ich, ob ein Coach etwas taugt? Hier ist meine ehrliche Sicht. Dass ich selbst Coach bin, solltest du beim Lesen im Hinterkopf behalten.</p>
 <nav class="toc" aria-label="Inhalt"><strong>Inhalt</strong><ol><li><a href="#s1">Coaching, Kurs oder Agentur?</a></li><li><a href="#s2">Fünf Merkmale eines guten Coachings</a></li><li><a href="#s3">Warnsignale</a></li><li><a href="#s4">Welche Formate es gibt</a></li><li><a href="#s5">Was ein Coaching kostet</a></li><li><a href="#s6">Fragen fürs Erstgespräch</a></li><li><a href="#s7">So läuft das Coaching bei uns</a></li></ol></nav>
 <h2 id="s1">Coaching, Kurs oder Agentur?</h2>
@@ -1218,28 +1332,30 @@ def build_articles():
  <h1 style="font-size:clamp(2rem,1.4rem + 2.6vw,3.2rem)">{n['title']}</h1>
  <div class="article-meta">{img(ap, '', extra=' style="width:36px;height:36px;border-radius:50%;object-fit:cover"')}<a href="/ueber-uns/#{anchor}">{an}</a><span>·</span><span><time datetime="{n['date']}">{de_date(n['date'])}</time></span>{upd}<span>·</span><span>Lesezeit {n['read']}</span></div></div></div></section>
 <section class="section section--white" style="padding-top:48px"><div class="wrap"><div class="article">
+ {f'<figure class="article-cover">{img(cover(n), "", lazy=False, prio=True)}</figure>' if cover(n) else ''}
  {content.replace('</p>', '</p>' + tl, 1)}
  {fq}
  <aside class="card card--elev" style="margin-top:48px;border-top:4px solid var(--teal)"><span class="tag">Passende Leistung</span><h3>{s['name']}</h3><p>{s['short']}</p>
   <div class="btn-row"><a class="btn" href="/kontakt/?leistung={s['key']}" data-cta="article_service_cta">Erstgespräch vereinbaren {ARR}</a><a class="link-arrow" href="{s['url']}">Mehr zu {s['name']} {LARR}</a></div></aside>
  <div class="author">{img(ap, an)}<div><b style="font-family:var(--f-display);color:var(--navy)">{an}</b><br><span class="muted">{ar}</span><p class="small" style="margin:8px 0 0">{abio}</p></div></div>
 </div></div></section>
-<section class="section"><div class="wrap">{sec_head('Weiterlesen', 'Weitere Beiträge')}<div class="grid grid--2">{others}</div></div></section></article>'''
+<section class="section"><div class="wrap">{nl_box('article')}<div style="margin-top:64px">{sec_head('Weiterlesen', 'Weitere Beiträge')}</div><div class="grid grid--2">{others}</div></div></section></article>'''
         url = f"{DOMAIN}/news/{n['slug']}/"
         ld = [{"@context": "https://schema.org", "@type": "BlogPosting", "headline": n['title'], "description": n['teaser'],
                "abstract": ' '.join(re.sub(r'<[^>]+>', '', t) for t in tldr),
                "datePublished": n['date'], "dateModified": mod, "inLanguage": "de", "mainEntityOfPage": url, "url": url,
                "author": {"@type": "Person", "@id": aid, "name": an, "url": DOMAIN + f"/ueber-uns/"},
                "publisher": {"@id": ORG_ID, "@type": "Organization", "name": "Virtuelle Helden", "logo": {"@type": "ImageObject", "url": DOMAIN + IMG + "virtuelle-helden-logo.png"}},
-               "image": DOMAIN + IMG + 'og-virtuelle-helden.jpg', "articleSection": n['cat'], "about": s['name']}]
-        page(f"/news/{n['slug']}/", dict(title=f"{n['seo']} | Virtuelle Helden", ogtitle=n['title'], desc=n['teaser'], ogtype='article', ld=ld,
+               "image": DOMAIN + IMG + (cover(n) or 'og-virtuelle-helden.jpg'), "articleSection": n['cat'], "about": s['name']}]
+        og = (cover(n).replace('.webp', '.jpg') if cover(n) and os.path.exists(os.path.join(ROOT, 'assets/img/web', cover(n).replace('.webp', '.jpg'))) else 'og-virtuelle-helden.jpg')
+        page(f"/news/{n['slug']}/", dict(title=f"{n['seo']} | Virtuelle Helden", ogtitle=n['title'], desc=n['teaser'], ogtype='article', ld=ld, og=og,
                                          published=n['date'], modified=mod, author=an,
                                          crumbs=[('News', '/news/'), (n['title'], f"/news/{n['slug']}/")]), body, 'article', 'news', sticky_cta=False)
 
 def build_contact():
     body = f'''<section class="hero grain page-hero" style="padding-bottom:0"><div class="wrap" style="position:relative;z-index:1">
  <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">Kontakt</span></nav>
- <span class="eyebrow">Kontakt</span><h1>Erstgespräch vereinbaren</h1>
+ <span class="eyebrow">Kontakt</span><h1>Kontakt: Erstgespräch buchen oder Anfrage senden</h1>
  <p class="lead">30 Minuten per Video mit jemandem aus unserem Team, kostenlos und unverbindlich. Lieber schreiben? Dann schick uns eine kurze Anfrage.</p>
  <ul class="trust"><li>{CHECK}Persönliche Antwort, kein Vertriebsteam</li><li>{CHECK}Ehrliche Einschätzung, auch wenn wir nicht passen</li><li>{CHECK}Bei bestehendem Konto: kostenloser Account-Check</li></ul></div></section>'''
     body += contact_section(title='Was passt dir besser?', lead='Im Erstgespräch klären wir, wo du stehst, was dein Ziel ist und ob wir dir helfen können. Danach bekommst du eine klare Empfehlung für den nächsten Schritt.', sid='kontakt-optionen')
@@ -1248,6 +1364,11 @@ def build_contact():
                            desc='Buch dein kostenloses Erstgespräch mit unserem Team oder schick uns eine kurze Anfrage zu Google Ads, OpenAI Ads, Microsoft Ads, KI-Ads oder UGC.',
                            crumbs=[('Kontakt', '/kontakt/')]), body, 'contact', '', sticky_cta=False)
 
+DEMO_THANKS = ''' <div data-thanks class="demo-data"><span class="demo-flag">Nur in der Vorschau sichtbar · Daten zur Anfrage</span>
+  <table><tbody id="demo-lead-table"><tr><td colspan="2" class="muted">Keine Anfrage in dieser Sitzung.</td></tr></tbody></table>
+  <p class="small muted" style="margin:12px 0 0">Die Lead-Conversion (<code>generate_lead</code>) feuert nur einmal pro Lead-ID. Ein Neuladen dieser Seite zählt nicht doppelt.</p>
+  <div class="pipeline" aria-label="CRM-Stufen"><span class="on">Anfrage eingegangen</span><span>qualifiziert</span><span>Kunde gewonnen</span></div></div>'''
+
 def build_thanks():
     body = f'''<section class="hero grain page-hero"><div class="wrap thanks" style="position:relative;z-index:1">
  <div class="thanks__icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
@@ -1255,12 +1376,9 @@ def build_thanks():
   <p class="lead" style="margin-inline:auto">Wir lesen jede Anfrage selbst und melden uns innerhalb von zwei Werktagen per E-Mail bei dir. Wenn es schneller gehen soll, buch dir direkt einen Termin.</p>
   <div class="btn-row" style="justify-content:center"><a class="btn" href="/kontakt/#kontakt-optionen" data-cta="thanks_book">Termin direkt buchen {ARR}</a><a class="btn btn--ghost" href="/news/">Zu den News</a></div></div>
  <div data-typ="termin" hidden><h1>Dein Erstgespräch ist gebucht.</h1>
-  <p class="lead" style="margin-inline:auto">Wir sehen uns am <strong data-lead-when></strong>. Die Bestätigung mit dem Video-Link kommt per E-Mail. Falls etwas dazwischenkommt, kannst du den Termin dort verschieben.</p>
+  <p class="lead" style="margin-inline:auto">Die Bestätigung mit dem Video-Link kommt gleich per E-Mail. Falls etwas dazwischenkommt, kannst du den Termin dort verschieben.</p>
   <div class="btn-row" style="justify-content:center"><a class="btn btn--ghost" href="/ueber-uns/">Wer dich erwartet</a></div></div>
- <div data-thanks class="demo-data"><span class="demo-flag">Demo · Daten, die später ans CRM gehen</span>
-  <table><tbody id="demo-lead-table"><tr><td colspan="2" class="muted">Keine Demo-Anfrage in dieser Sitzung. Schick zuerst das Formular ab oder buch einen Demo-Termin.</td></tr></tbody></table>
-  <p class="small muted" style="margin:12px 0 0">Die Lead-Conversion (<code>generate_lead</code>) feuert nur einmal pro Lead-ID – ein Neuladen dieser Seite zählt nicht doppelt.</p>
-  <div class="pipeline" aria-label="CRM-Stufen"><span class="on">Anfrage eingegangen</span><span>qualifiziert</span><span>Kunde gewonnen</span></div></div>
+{'<div data-thanks hidden></div>' if LAUNCH else DEMO_THANKS}
 </div></section>'''
     page('/danke/', dict(title='Danke für deine Anfrage | Virtuelle Helden', desc='Bestätigung deiner Anfrage bei Virtuelle Helden.', robots='noindex, nofollow'),
          body, 'thank_you', '', sticky_cta=False)

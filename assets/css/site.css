@@ -1,5 +1,5 @@
 /* =========================================================
-   Virtuelle Helden – Relaunch-Entwurf (Runde 1)
+   Virtuelle Helden: Relaunch
    Farben aus dem bestehenden Logo, Typo verwandt mit dem Adshelden Club
    ========================================================= */
 :root{
@@ -47,9 +47,7 @@ ul{padding-left:1.2em}
 .section--navy h2,.section--navy h3{color:#fff}
 .lead{font-size:clamp(1.08rem,1rem + .35vw,1.25rem);line-height:1.65;color:var(--body);max-width:62ch}
 .eyebrow{display:inline-flex;align-items:center;gap:var(--s2);font:700 .78rem/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--teal-700);margin-bottom:var(--s4)}
-.eyebrow::before{content:"";width:22px;height:2px;background:var(--teal);border-radius:2px}
 .section--navy .eyebrow{color:var(--teal)}
-.section--navy .eyebrow::before,.newsletter .eyebrow::before{background:var(--teal)}
 .sec-head{max-width:760px;margin-bottom:var(--s7)}
 .sec-link{margin-bottom:var(--s6)}@media(min-width:720px){.sec-link{margin-bottom:var(--s7)}}
 .sec-head--center{margin-inline:auto;text-align:center}
@@ -88,7 +86,7 @@ ul{padding-left:1.2em}
 .nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:var(--s5)}
 .nav__logo img{height:34px;width:auto}
 @media(min-width:960px){.nav{height:84px}.nav__logo img{height:40px}}
-.nav__menu{display:none}
+.nav__menu{display:none;margin-left:auto}
 .nav__list{list-style:none;margin:0;padding:0;display:flex;gap:var(--s2);align-items:center}
 .nav__link{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:var(--r-btn);font:600 .97rem/1 var(--f-display);color:var(--navy);text-decoration:none;background:none;border:0;cursor:pointer;transition:opacity .2s}
 .nav__link:hover{color:var(--teal-700);background:var(--teal-50)}
@@ -312,7 +310,6 @@ button.chip{cursor:pointer}
   linear-gradient(90deg,transparent calc(50% - 1px),#fff calc(50% - 1px),#fff calc(50% + 1px),transparent calc(50% + 1px));pointer-events:none}
 .club h2,.club h3{color:#fff}
 .club .eyebrow{color:var(--gold)}
-.club .eyebrow::before{background:linear-gradient(90deg,var(--g-blue) 25%,var(--g-red) 25% 50%,var(--g-yellow) 50% 75%,var(--g-green) 75%)}
 .club .card{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);box-shadow:none;color:#C9D2E6}
 .club .card h3{color:#fff}
 .gdots{display:inline-flex;gap:5px;vertical-align:middle}
@@ -603,3 +600,65 @@ body.cc-open .dt{display:none}
 .article-meta a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .article-meta a:hover{color:var(--teal-700)}
 .article-meta a:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:2px}
+
+/* ---------- Topbar: Newsletter, Telefon, E-Mail, Sprache ---------- */
+.topbar{background:var(--navy-ink);color:#B8C3DB;font-size:.82rem;line-height:1.3}
+.topbar__in{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);min-height:40px}
+.topbar__news{margin:0;display:flex;align-items:center;gap:var(--s3);min-width:0}
+.topbar__news a{display:inline-flex;align-items:center;gap:8px;color:#E6ECF7;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s}
+.topbar__news a:hover{color:#fff}.topbar__news a:hover strong{color:#fff}
+.topbar__news a:active{opacity:.7}
+.topbar__news strong{color:var(--teal);font-weight:700}
+.topbar__ball{width:12px;height:12px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFC98A,var(--gold-600));box-shadow:inset -2px -2px 0 rgba(0,0,0,.12)}
+.topbar__preview{flex:none;font:700 .66rem/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--navy-ink);background:var(--gold);border-radius:var(--r-sm);padding:4px 6px}
+.topbar__short{display:none}
+.topbar__meta{display:flex;align-items:center;gap:var(--s4);flex:none}
+.topbar__link{display:inline-flex;align-items:center;gap:6px;color:#B8C3DB;text-decoration:none;transition:opacity .2s}
+.topbar__link:hover{color:#fff}.topbar__link:active{opacity:.7}
+.topbar a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.topbar .lang{margin-left:var(--s2);border-color:rgba(255,255,255,.18);background:transparent;padding:2px}
+.topbar .lang__opt{min-width:30px;height:24px;color:#B8C3DB}
+.topbar .lang__opt:hover{color:#fff}
+.topbar .lang__opt.is-active{background:var(--teal);color:var(--navy-ink)}
+@media(max-width:899px){.topbar__link span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.topbar__link{width:28px;height:28px;justify-content:center}.topbar__long{display:none}.topbar__short{display:inline}}
+@media(max-width:420px){.topbar__link{display:none}}
+
+/* ---------- Buchung (TidyCal, lädt nach Klick) ---------- */
+.booking__facts{list-style:none;padding:0;margin:0 0 var(--s4);display:grid;gap:6px}
+.booking__facts li{display:flex;gap:8px;align-items:center;font-weight:500;color:var(--navy)}
+.booking__facts svg{flex:none;color:var(--teal)}
+.booking__cal{min-height:560px;border-radius:var(--r-lg);overflow:hidden;background:var(--base)}
+.booking__cal iframe{width:100%!important;border:0}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+
+/* ---------- Newsletter „Bleib am Ball“ ---------- */
+.nl{border-radius:var(--r-xl);padding:var(--s6);background:radial-gradient(60% 90% at 100% 0%,rgba(32,179,188,.28),transparent 60%),radial-gradient(50% 70% at 0% 100%,rgba(249,188,95,.16),transparent 60%),linear-gradient(135deg,var(--navy),#16345F);color:#C9D2E6;position:relative;overflow:hidden;box-shadow:var(--sh-2)}
+@media(min-width:960px){.nl{padding:var(--s7) var(--s8);display:grid;grid-template-columns:1.1fr 1fr;gap:var(--s7);align-items:center}}
+.nl h2{color:#fff;font-size:clamp(1.6rem,1.2rem + 1.6vw,2.4rem)}
+.nl .eyebrow{color:var(--gold)}
+.nl__list{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.nl__list li{display:flex;gap:8px;align-items:flex-start}
+.nl__list svg{flex:none;margin-top:5px;color:var(--teal)}
+.nl form{display:grid;gap:var(--s3);margin-top:var(--s4)}
+@media(min-width:960px){.nl form{margin-top:0}}
+.nl label{font:600 .85rem/1.2 var(--f-display);color:#fff}
+.nl input[type=email],.nl input[type=text]{width:100%;min-height:50px;border-radius:var(--r);border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:0 14px;font:inherit;transition:border-color .2s}
+.nl input::placeholder{color:#8C9AB8}
+.nl input:focus-visible{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(32,179,188,.35)}
+.nl .privacy{color:#9FB0D0;font-size:.8rem;margin:0}
+.nl .privacy a{color:#fff}
+.nl__msg{margin:0;font-weight:600;color:#fff}
+.nl__msg.is-err{color:#FFC3B5}
+.nl--compact{margin-top:var(--s7)}
+.issue-items h2{font-size:clamp(1.3rem,1.15rem + .6vw,1.6rem);margin-top:var(--s7)}
+.take{background:var(--teal-50);border-left:3px solid var(--teal);border-radius:var(--r);padding:var(--s4) var(--s5);margin:var(--s4) 0}
+.take strong{color:var(--navy)}
+.src{font-size:.85rem;color:var(--muted)}
+.post__img--cover img{width:100%;height:100%;object-fit:cover}
+.article-cover{border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--sh-2);margin:0 0 var(--s6)}
+.article-cover img{width:100%;height:auto}
+
+/* Google-Partner-Badge als Label über den Gründerfotos (Startseite) */
+.duo__gp{grid-column:1/-1;justify-self:end;margin-bottom:calc(-1 * var(--s2))}
+.gp-badge--label img{height:96px;filter:drop-shadow(0 6px 14px rgba(19,34,74,.14)) drop-shadow(0 1px 2px rgba(19,34,74,.08))}
+@media(max-width:600px){.gp-badge--label img{height:72px}}
