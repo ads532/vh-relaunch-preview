@@ -1202,7 +1202,7 @@ ARTICLES = {
 <div class="take"><strong>Unsere Einschätzung:</strong> Wenn du in Italien verkaufst, plane dort vorerst mit Suchanzeigen. Für Deutschland ist noch offen, wie die neue Version aussieht. Wir melden uns hier, sobald Google Details nennt.</div>
 <p class="src">Quelle: <a href="https://support.google.com/google-ads/answer/2454022" target="_blank" rel="noopener">Google-Ads-Hilfe</a>, <a href="https://seroundtable.com/google-shopping-ads-italy-removal-42672.html" target="_blank" rel="noopener">Search Engine Roundtable</a></p>
 </div>
-<p>Das war die letzte Ausgabe vor den Feiertagen. Wir wünschen dir ruhige Tage und einen guten Start ins neue Jahr. Wenn du wissen willst, was eine der Änderungen für dein Konto bedeutet, <a href="/kontakt/">schreib uns kurz</a>.</p>''', 'christoph',
+<p>Zum Jahresabschluss folgt noch unser SEA-Rückblick 2026. Wir wünschen dir ruhige Tage und einen guten Start ins neue Jahr. Wenn du wissen willst, was eine der Änderungen für dein Konto bedeutet, <a href="/kontakt/">schreib uns kurz</a>.</p>''', 'christoph',
   ['Callouts, Sitename oder Domain können als RSA-Headline erscheinen. Callouts so formulieren, dass sie auch allein funktionieren.',
    'Ab 18. Januar 2027 gilt Smart Bidding Exploration auch für Shopping-Kampagnen in Portfolio-Strategien. Vorher prüfen.',
    'AI Max bekommt Filter, einen Hinweis zum URL-Suffix und echte Landingpage-Links in Berichten.',
