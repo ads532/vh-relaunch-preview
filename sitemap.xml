@@ -78,6 +78,13 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://virtuellehelden.de/news/"/>
   </url>
   <url>
+    <loc>https://virtuellehelden.de/newsletter/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://virtuellehelden.de/newsletter/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://virtuellehelden.de/en/newsletter/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://virtuellehelden.de/newsletter/"/>
+  </url>
+  <url>
     <loc>https://virtuellehelden.de/kontakt/</loc>
     <lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://virtuellehelden.de/kontakt/"/>
@@ -90,6 +97,13 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://virtuellehelden.de/impressum/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://virtuellehelden.de/en/impressum/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://virtuellehelden.de/impressum/"/>
+  </url>
+  <url>
+    <loc>https://virtuellehelden.de/news/sea-jahresrueckblick-2026/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://virtuellehelden.de/news/sea-jahresrueckblick-2026/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://virtuellehelden.de/en/news/sea-jahresrueckblick-2026/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://virtuellehelden.de/news/sea-jahresrueckblick-2026/"/>
   </url>
   <url>
     <loc>https://virtuellehelden.de/news/sea-news-kw-51-2026/</loc>
@@ -232,6 +246,13 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://virtuellehelden.de/news/"/>
   </url>
   <url>
+    <loc>https://virtuellehelden.de/en/newsletter/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://virtuellehelden.de/newsletter/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://virtuellehelden.de/en/newsletter/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://virtuellehelden.de/newsletter/"/>
+  </url>
+  <url>
     <loc>https://virtuellehelden.de/en/kontakt/</loc>
     <lastmod>2026-12-20</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://virtuellehelden.de/kontakt/"/>
@@ -244,6 +265,13 @@
     <xhtml:link rel="alternate" hreflang="de" href="https://virtuellehelden.de/impressum/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://virtuellehelden.de/en/impressum/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://virtuellehelden.de/impressum/"/>
+  </url>
+  <url>
+    <loc>https://virtuellehelden.de/en/news/sea-jahresrueckblick-2026/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://virtuellehelden.de/news/sea-jahresrueckblick-2026/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://virtuellehelden.de/en/news/sea-jahresrueckblick-2026/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://virtuellehelden.de/news/sea-jahresrueckblick-2026/"/>
   </url>
   <url>
     <loc>https://virtuellehelden.de/en/news/sea-news-kw-51-2026/</loc>

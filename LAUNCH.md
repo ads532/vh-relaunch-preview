@@ -19,8 +19,20 @@ ClaudeBot, PerplexityBot …). `sitemap.xml` (mit lastmod + hreflang) und `llms.
 - [ ] LinkedIn-Profile von Christoph und Olla in `PERSON_CHR` / `PERSON_OLLA` → `sameAs` eintragen
 - [ ] Kontaktformular: bei web3forms.com mit der Empfänger-Adresse einen Access Key anlegen → `VH_FORM_KEY`
       (ohne Key öffnet das Formular als Rückfall das E-Mail-Programm)
-- [ ] Newsletter „Bleib am Ball“: in Kit ein eigenes Formular anlegen (Double-Opt-in an, Tag „Agentur/SEA-News“)
-      → Formular-ID als `VH_KIT_FORM`. Kit-AV-Vertrag abschließen, Kit in der Datenschutzerklärung nennen
+- [ ] Newsletter „Bleib am Ball“ in Kit (gleiches Konto wie „Der Spielplan“ von Ads-Helden):
+      - [x] Formular „VH SEA-News“ mit Double-Opt-in, ID 10370102 → beim Live-Build `VH_KIT_FORM=10370102`
+      - [x] Trennung über Segmente: „VH SEA-News“ (ID 619763) und „Ads-Helden“ (Landingpage „Adshelden LM LP“).
+            Regeln (automatisches Taggen) gibt es im kostenlosen Tarif nicht
+      - [x] Bestätigungsmail und Erfolgsmeldung in Kit auf Deutsch (Absender bleibt info@adshelden.de)
+      - [x] Footer-Adresse in Kit: Virtuelle Helden Ltd, Paphos (gilt fürs ganze Konto, auch Ads-Helden)
+      - [ ] Nach dem Launch in Kit beim Formular eintragen: „After confirming redirect to“ → `https://virtuellehelden.de/newsletter/bestaetigt/`
+            (Seite ist gebaut, noindex, nicht in der Sitemap)
+      - [ ] Klären, ob eine Abmeldung für das ganze Konto gilt
+      - [x] E-Mail-Design: Kit-Vorlage „Bleib am Ball“ (HTML in newsletter-vorlage.html)
+      - [ ] Direkt nach dem Launch: in der Kit-Vorlage „Bleib am Ball“ die Logo-Adresse von ads532.github.io/vh-relaunch-preview
+            auf virtuellehelden.de umstellen, dann `python3 newsletter.py --entwurf` (stellt das Titelbild automatisch um)
+      - [ ] adshelden.de in Kit als Absender-Domain verifizieren (bisher keine Domain verifiziert, DNS nötig)
+      - [ ] Kit-AV-Vertrag abschließen, Kit in der Datenschutzerklärung nennen
 - [ ] TidyCal (heldenhafte/beratung): nach der Buchung weiterleiten auf `https://virtuellehelden.de/danke/?typ=termin`
 - [ ] GTM: Trigger für die neue Seite prüfen. Lead-Conversion = Event `generate_lead` (feuert nur auf /danke/),
       Newsletter = `newsletter_signup` (kein Lead). Alte Trigger der WordPress-Seite (Formular-Plugin, Borlabs) entfernen
@@ -42,4 +54,6 @@ KI-Assistenten nennen vor allem Anbieter, die auch in unabhängigen Quellen auft
 ## Wöchentliche SEA-News „Bleib am Ball“
 - Neue Ausgabe = neuer Eintrag ganz oben in `NEWS` (cat `SEA-News`, cover `cover-sea-news-woche.webp`)
   plus Text in `ARTICLES` (Aufbau wie KW 51/2026: Meldung, „Unsere Einschätzung“, Quelle)
-- Danach den Beitrag in Kit als Newsletter verschicken (Teaser + Link)
+- Slug immer `sea-news-kw-<Woche>-<Jahr>`, dann erscheint die Ausgabe automatisch im Archiv auf `/newsletter/`
+- `python3 newsletter.py` erzeugt die Mail-Vorschau, `--entwurf` legt sie als Entwurf in Kit an
+  (braucht `VH_KIT_KEY`, geht immer an das Segment „VH SEA-News“). Erst Beitrag veröffentlichen, dann in Kit prüfen und senden

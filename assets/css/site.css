@@ -662,3 +662,16 @@ body.cc-open .dt{display:none}
 .duo__gp{grid-column:1/-1;justify-self:end;margin-bottom:calc(-1 * var(--s2))}
 .gp-badge--label img{height:96px;filter:drop-shadow(0 6px 14px rgba(19,34,74,.14)) drop-shadow(0 1px 2px rgba(19,34,74,.08))}
 @media(max-width:600px){.gp-badge--label img{height:72px}}
+
+/* Newsletter-Archiv nach Kalenderwoche */
+.issues{list-style:none;margin:0 0 var(--s6);padding:0;display:grid;gap:var(--s3)}
+.issues__year{margin:0 0 var(--s3)}
+.issues a{display:flex;align-items:center;gap:var(--s4);padding:var(--s4) var(--s5);background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1);color:inherit;text-decoration:none;transition:transform .4s var(--ease)}
+.issues a:hover{transform:translateY(-3px);border-color:var(--teal);color:inherit}
+.issues a:active{transform:none}
+.issues a:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.issues__kw{flex:none;padding:8px 12px;border-radius:var(--r-sm);background:var(--navy);color:#fff;font:700 .9rem/1.2 var(--f-display)}
+.issues__txt{flex:1;min-width:0;display:grid;gap:4px}
+.issues__txt strong{color:var(--navy);font-family:var(--f-display);line-height:1.35}
+.issues__txt time{font-size:.85rem;color:var(--muted)}
+@media(max-width:600px){.issues a{padding:var(--s4);gap:var(--s3)}}

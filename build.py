@@ -3,7 +3,7 @@
 Erzeugt statische HTML-Seiten aus wiederverwendbaren Abschnitten.
 Aufruf:  python3 build.py   ->  Seiten liegen danach im Projektordner (/, /leistungen/, …)
 """
-import json, os, html, re
+import datetime, json, os, html, re
 from PIL import Image
 from i18n import faq_ld
 
@@ -198,7 +198,7 @@ def header(active):
     MAIL_ICO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>'
     prev = '' if LAUNCH else '<span class="topbar__preview" title="Vorschau, nicht im Suchindex">Vorschau</span>'
     return f'''<div class="topbar"><div class="wrap topbar__in">
- <p class="topbar__news">{prev}<a href="/news/#newsletter" data-cta="topbar_newsletter"><span class="topbar__ball" aria-hidden="true"></span><strong>Bleib am Ball:</strong> <span class="topbar__long">jede Woche die wichtigsten SEA-News per E-Mail</span><span class="topbar__short">wöchentliche SEA-News</span> <span aria-hidden="true">→</span></a></p>
+ <p class="topbar__news">{prev}<a href="/newsletter/" data-cta="topbar_newsletter"><span class="topbar__ball" aria-hidden="true"></span><strong>Bleib am Ball:</strong> <span class="topbar__long">jede Woche die wichtigsten SEA-News per E-Mail</span><span class="topbar__short">wöchentliche SEA-News</span> <span aria-hidden="true">→</span></a></p>
  <div class="topbar__meta">
   <a class="topbar__link" href="tel:{PHONE}" data-cta="topbar_phone">{PHONE_ICO}<span>{PHONE_TXT}</span></a>
   <a class="topbar__link" href="mailto:{MAIL}" data-cta="topbar_mail">{MAIL_ICO}<span>{MAIL}</span></a>
@@ -239,7 +239,7 @@ def footer():
     {gp_badge('gp-badge--foot')}
    </div>
    <div><h3>SEA</h3><ul>{svc}<li><a href="/sea/">Was ist SEA?</a></li></ul><h3 style="margin-top:24px">Mehr</h3><ul><li><a href="/ki-ads/">KI-Ads</a></li><li><a href="/ugc-videos/">UGC-Videos</a></li></ul></div>
-   <div><h3>Agentur</h3><ul><li><a href="/ueber-uns/">Über uns</a></li><li><a href="/referenzen/">Referenzen</a></li><li><a href="/news/">News</a></li><li><a href="/kontakt/">Kontakt</a></li>
+   <div><h3>Agentur</h3><ul><li><a href="/ueber-uns/">Über uns</a></li><li><a href="/referenzen/">Referenzen</a></li><li><a href="/news/">News</a></li><li><a href="/newsletter/">Newsletter</a></li><li><a href="/kontakt/">Kontakt</a></li>
     <li><a href="{CLUB}" target="_blank" rel="noopener" data-outbound="adshelden_club">Adshelden Club ↗</a></li><li><a href="{OLLA}" target="_blank" rel="noopener" data-outbound="ugc_portfolio">UGC by Olla ↗</a></li></ul></div>
    <div><h3>Kontakt</h3><ul>
     <li><a href="tel:{PHONE}" data-cta="footer_phone">{PHONE_TXT}</a></li>
@@ -411,6 +411,11 @@ def services_block(h_tag='h2'):
 # Beiträge: neueste zuerst. 'date' = Veröffentlichung, 'mod' = letzte inhaltliche Prüfung.
 # Vor dem Launch: Datum auf den tatsächlichen Veröffentlichungstag setzen.
 NEWS = [
+    dict(slug='sea-jahresrueckblick-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='7 Min.', date='2026-12-23',
+         title='SEA-Jahresrückblick 2026: Neun Änderungen, die 2027 zählen',
+         seo='SEA-Jahresrückblick 2026: Google Ads, ChatGPT, Microsoft',
+         teaser='Neue Gebotslogik, das Ende von DSA und Display-Kampagnen, Werbung in ChatGPT: Das war 2026 im SEA wichtig. Mit unserer Einschätzung und einer Checkliste für Januar.',
+         svc='google-ads-betreuung', author='christoph'),
     dict(slug='sea-news-kw-51-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='6 Min.', date='2026-12-21',
          title='SEA-News KW 51/2026: Callouts als Headline, AI-Max-Updates und Shopping-Gebote ab Januar',
          seo='SEA-News KW 51/2026: Google Ads, AI Max, ChatGPT Ads',
@@ -1041,8 +1046,109 @@ def build_news():
                         desc='Praxiswissen zu Google Ads, Google Ads Coaching, OpenAI Ads (Werbung in ChatGPT), Microsoft Ads, KI-Ads und UGC, erklärt von unserem Team aus Ex-Googlern.',
                         crumbs=[('News', '/news/')]), body, 'news_overview', 'news', sticky_cta=False)
 
+def issues():
+    """Alle SEA-News-Ausgaben, neueste zuerst: (Jahr, Kalenderwoche, Beitrag).
+    Slug-Schema: sea-news-kw-51-2026. Der Jahresrückblick (sea-jahresrueckblick-2026) bekommt die Kalenderwoche seines Datums."""
+    out = []
+    for n in NEWS:
+        m = re.fullmatch(r'sea-news-kw-(\d{1,2})-(\d{4})', n['slug'])
+        if m: out.append((int(m.group(2)), int(m.group(1)), n))
+        elif n['slug'].startswith('sea-jahresrueckblick-'):
+            y, kw, _ = datetime.date.fromisoformat(n['date']).isocalendar()
+            out.append((y, kw, n))
+    return sorted(out, key=lambda x: x[:2], reverse=True)
+
+def build_newsletter():
+    arch, year = '', None
+    for y, kw, n in issues():
+        if y != year:
+            arch += ('</ol>' if year else '') + f'<h3 class="issues__year">{y}</h3><ol class="issues">'
+            year = y
+        arch += (f'<li><a href="/news/{n["slug"]}/" data-cta="newsletter_issue"><span class="issues__kw">KW {kw}</span>'
+                 f'<span class="issues__txt"><strong>{re.sub(r"^SEA-News KW [^:]*: ", "", n["title"])}</strong><time datetime="{n["date"]}">{de_date(n["date"])}</time></span>{LARR}</a></li>')
+    arch += '</ol>'
+    body = f'''<section class="hero grain page-hero"><div class="wrap" style="position:relative;z-index:1">
+ <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">Newsletter</span></nav>
+ <span class="eyebrow">Newsletter</span><h1>Bleib am Ball: die SEA-News der Woche</h1>
+ <p class="lead">Google Ads, Microsoft Ads und Werbung in ChatGPT ändern sich ständig. Wir sagen dir einmal pro Woche, was davon für deine Kampagnen zählt.</p></div></section>
+<section class="section" style="padding-top:48px"><div class="wrap">{nl_box('newsletter_page', sid='anmelden')}</div></section>
+<section class="section section--white" id="ausgaben"><div class="wrap">
+ {sec_head('Archiv', 'Alle Ausgaben nach Kalenderwoche', 'Jede Ausgabe kannst du auch hier auf der Website nachlesen.')}
+ {arch}</div></section>'''
+    page('/newsletter/', dict(title='SEA-Newsletter „Bleib am Ball“ | Virtuelle Helden',
+                              desc='Der wöchentliche SEA-Newsletter von Virtuelle Helden: Neues zu Google Ads, Microsoft Ads und ChatGPT-Werbung, kurz eingeordnet. Mit Archiv nach Kalenderwoche.',
+                              crumbs=[('Newsletter', '/newsletter/')]), body, 'newsletter', '', sticky_cta=False)
+
+def build_newsletter_confirmed():
+    """Ziel nach dem Klick auf „Anmeldung bestätigen“ (in Kit beim Formular als Weiterleitung eintragen)."""
+    n = issues()[0][2]
+    body = f'''<section class="hero grain page-hero"><div class="wrap thanks" style="position:relative;z-index:1">
+ <div class="thanks__icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
+ <h1>Deine Anmeldung ist bestätigt.</h1>
+ <p class="lead" style="margin-inline:auto">Schön, dass du dabei bist. Ab jetzt bekommst du „Bleib am Ball“ mit den SEA-News der Woche per E-Mail. Bis zur nächsten Ausgabe kannst du hier schon mal reinlesen.</p>
+ <div class="btn-row" style="justify-content:center"><a class="btn" href="/news/{n['slug']}/" data-cta="newsletter_confirmed_latest">Neueste Ausgabe lesen {ARR}</a><a class="btn btn--ghost" href="/newsletter/#ausgaben" data-cta="newsletter_confirmed_archive">Alle Ausgaben</a></div>
+</div></section>'''
+    page('/newsletter/bestaetigt/', dict(title='Anmeldung bestätigt | Virtuelle Helden', desc='Deine Anmeldung zum Newsletter „Bleib am Ball“ ist bestätigt.', robots='noindex, nofollow'),
+         body, 'newsletter_confirmed', '', sticky_cta=False)
+
 # Beitragstexte. Je Beitrag: Text, Autor, "Das Wichtigste in Kürze" (Liste) und FAQ (Frage, Antwort-HTML).
 ARTICLES = {
+ 'sea-jahresrueckblick-2026': ('''<p class="lead">2026 hat sich im Suchmaschinenmarketing viel verändert. Google steuert Gebote anders, zwei bekannte Kampagnentypen laufen aus, und mit ChatGPT gibt es in Deutschland einen neuen Werbekanal. Wir haben die neun Themen herausgesucht, die für deine Kampagnen wirklich zählen, und sagen dir, was du im Januar prüfen solltest.</p>
+<nav class="toc" aria-label="Inhalt"><strong>Der Rückblick</strong><ol><li><a href="#n1">Google-Suche: Die Klicks wachsen langsamer</a></li><li><a href="#n2">Gebote: Der Zielwert ist jetzt wirklich das Ziel</a></li><li><a href="#n3">AI Max kommt, Dynamic Search Ads gehen</a></li><li><a href="#n4">Display zieht in Demand Gen um</a></li><li><a href="#n5">Performance Max: endlich mehr Kontrolle</a></li><li><a href="#n6">ChatGPT Ads: ein neuer Kanal in Deutschland</a></li><li><a href="#n7">Microsoft Ads: AI Max mit mehr Spielraum</a></li><li><a href="#n8">KI-Bilder und KI-Videos: neue Regeln zur Kennzeichnung</a></li><li><a href="#n9">Shopping in Europa: Umbau im Januar</a></li><li><a href="#n10">Deine Checkliste für Januar</a></li></ol></nav>
+<div class="issue-items">
+<h2 id="n1">Google-Suche: Die Klicks wachsen langsamer</h2>
+<p>Die bezahlten Klicks in der Google-Suche sind laut Quartalsbericht von Alphabet im ersten und zweiten Quartal um jeweils <strong>13 %</strong> gewachsen, im dritten nur noch um <strong>8 %</strong>. Der Preis pro Klick stieg im gleichen Zeitraum um 4 %. In den Zahlen stecken auch Klicks aus Gmail, Maps und Google Play.</p>
+<p>Anzeigen im AI Mode gibt es inzwischen in den USA und einer wachsenden Zahl weiterer Länder. Im Oktober kamen zehn dazu, im Dezember Brasilien und Mexiko. <strong>Deutschland ist noch nicht dabei.</strong></p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Mehr Klicks um jeden Preis zu kaufen, wird teurer. Umso wichtiger ist, was nach dem Klick passiert: eine gute Landingpage, ein klares Angebot und sauberes Tracking. Was Werbung in KI-Antworten bedeutet, liest du in unserem Überblick <a href="/news/werbung-in-ki-antworten/">Werbung in KI-Antworten</a>.</div>
+<p class="src">Quelle: <a href="https://www.searchenginejournal.com/googles-10-q-says-cpcs-rose-4-one-advertiser-says-costs-tripled/598148/" target="_blank" rel="noopener">Search Engine Journal</a>, <a href="https://blog.google/products/ads-commerce/ads-in-ai-mode-global/" target="_blank" rel="noopener">Google Blog</a></p>
+
+<h2 id="n2">Gebote: Der Zielwert ist jetzt wirklich das Ziel</h2>
+<p>Seit dem <strong>17. August</strong> verhalten sich Kampagnen mit Ziel-CPA oder Ziel-ROAS anders, wenn ihr Budget knapp ist. Früher haben sie ihr Ziel oft übertroffen. Jetzt steuern sie auf genau den Wert zu, den du eingestellt hast. Google nennt selbst ein Beispiel: Steht der Ziel-CPA auf 10 und liegt der echte CPA bei 5, bewegt sich die Kampagne in Richtung 10.</p>
+<p>Google ändert deine Ziele und Budgets dabei nicht automatisch. Der Anbieter Smarter Ecommerce hat in seinen Daten gemessen, dass die Klickpreise in budgetbegrenzten Ziel-ROAS-Kampagnen im ersten Monat um 15,8 % gestiegen sind. Wie viele Kampagnen dahinterstehen, nennt er nicht.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Für uns die wichtigste Änderung des Jahres. Ein Zielwert, der seit Jahren „irgendwie passt“, kann jetzt Geld kosten. Vergleich in jeder Kampagne mit knappem Budget das eingestellte Ziel mit dem, was du wirklich erreichst. Liegt beides weit auseinander, setz das Ziel in kleinen Schritten näher an den echten Wert.</div>
+<p class="src">Quelle: <a href="https://support.google.com/google-ads/answer/17061251" target="_blank" rel="noopener">Google-Ads-Hilfe</a>, <a href="https://smarter-ecommerce.com/blog/en/google-ads/google-ends-its-bid-suppression-era-what-it-means-for-your-roas/" target="_blank" rel="noopener">Smarter Ecommerce</a></p>
+
+<h2 id="n3">AI Max kommt, Dynamic Search Ads gehen</h2>
+<p>Google löst die dynamischen Suchanzeigen (DSA) ab. Ursprünglich sollte die automatische Umstellung im September 2026 starten, sie wurde aber verschoben. Der aktuelle Plan: Ab <strong>Januar 2027</strong> kannst du keine neuen DSA mehr anlegen, ab <strong>Februar 2027</strong> stellt Google die verbliebenen Kampagnen automatisch um.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Warte nicht auf die automatische Umstellung. Wenn DSA bei dir gut laufen, teste AI Max jetzt als Experiment dagegen und schau dir die Suchbegriffe jede Woche an. So entscheidest du mit eigenen Zahlen und nicht unter Zeitdruck.</div>
+<p class="src">Quelle: <a href="https://developers.google.com/ads/blog/posts/2026/06/dynamic-search-ads-dsa-automigration" target="_blank" rel="noopener">Google Ads Developer Blog</a></p>
+
+<h2 id="n4">Display zieht in Demand Gen um</h2>
+<p>Eigenständige Display-Kampagnen laufen aus. Das Display-Netzwerk selbst bleibt, du buchst es künftig über Demand Gen. Für den Umzug gibt es ein Werkzeug im Konto. Wichtig: <strong>Der Umzug lässt sich nicht rückgängig machen</strong>, die alte Kampagne wird dabei entfernt.</p>
+<p>Fachmedien nennen Januar 2027 als Termin, ab dem keine neuen Display-Kampagnen mehr möglich sind. Google selbst schreibt in der Hilfe bisher nur „später“.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Zieh nicht alles auf einmal um. Fang mit einer Kampagne an, die nicht geschäftskritisch ist, und sichere vorher deine Zahlen und Einstellungen. Remarketing-Kampagnen, die gut laufen, würden wir zuletzt anfassen.</div>
+<p class="src">Quelle: <a href="https://support.google.com/google-ads/answer/17051545" target="_blank" rel="noopener">Google-Ads-Hilfe</a>, <a href="https://searchengineland.com/google-display-demand-gen-migration-protect-ad-budget-493779" target="_blank" rel="noopener">Search Engine Land</a></p>
+
+<h2 id="n5">Performance Max: endlich mehr Kontrolle</h2>
+<p>Seit Oktober führt Google die <strong>Kanalpriorisierung</strong> ein, für Search, Shopping, Performance Max und Demand Gen. Du legst fest, welche Kanäle zuerst Budget bekommen, und kannst die Ausgaben für nachrangige Kanäle begrenzen. In Performance Max gibt es dabei eine Einschränkung: Suche, YouTube, Maps, Gmail und Discover zählen gemeinsam als ein Block. Einzeln steuern kannst du dort nur die Partnernetzwerke und das Display-Netzwerk.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Ein guter Schritt, aber noch keine echte Steuerung pro Kanal. Für viele Konten lohnt sich trotzdem ein Blick: Standardmäßig hat jeder Kanal hohe Priorität. Wer Display oder Suchpartner nur als Beigabe möchte, muss das selbst einstellen.</div>
+<p class="src">Quelle: <a href="https://blog.google/products/ads-commerce/channel-prioritization-budget-allocation/" target="_blank" rel="noopener">Google Blog</a></p>
+
+<h2 id="n6">ChatGPT Ads: ein neuer Kanal in Deutschland</h2>
+<p>Im Februar begann OpenAI mit Anzeigentests in den USA, seit <strong>Ende August</strong> laufen Anzeigen auch in Deutschland. Seit dem 31. August können Unternehmen im Ads Manager selbst buchen. Zu sehen sind die Anzeigen nur in der kostenlosen Version und im Go-Tarif.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Der spannendste neue Kanal des Jahres, aber kein Ersatz für Google Ads. Ein Test lohnt sich vor allem, wenn deine Suchkampagnen schon laufen und du weißt, was dir eine Anfrage wert ist. Fünf Fragen vor dem Start findest du in <a href="/news/werbung-in-chatgpt/">Werbung in ChatGPT</a>.</div>
+<p class="src">Quelle: <a href="https://openai.com/de-DE/index/chatgpt-ads-expands-across-europe/" target="_blank" rel="noopener">OpenAI</a></p>
+
+<h2 id="n7">Microsoft Ads: AI Max mit mehr Spielraum</h2>
+<p>Auch Microsoft hat AI Max für Suchkampagnen im August weltweit eingeführt. Bestehende Kampagnen bleiben unverändert, bis du die Funktion selbst einschaltest. Bei neuen Kampagnen ist sie Berichten zufolge voreingestellt und lässt sich abschalten. Ein Unterschied zu Google: Kampagnen mit knappem Budget dürfen ihre Ziele bei Microsoft laut PPC Land weiterhin übertreffen.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Wenn du Kampagnen von Google importierst, prüf Gebotsziele und AI-Max-Einstellung danach von Hand. Gleiche Namen bedeuten hier nicht gleiches Verhalten. Für wen sich der Kanal lohnt, steht in <a href="/news/microsoft-ads-als-ergaenzung/">Microsoft Ads als Ergänzung</a>.</div>
+<p class="src">Quelle: <a href="https://www.searchenginejournal.com/microsoft-advertising-rolls-out-ai-max-globally/586459/" target="_blank" rel="noopener">Search Engine Journal</a>, <a href="https://ppc.land/microsoft-advertising-gains-ai-max-across-all-accounts-globally/" target="_blank" rel="noopener">PPC Land</a></p>
+
+<h2 id="n8">KI-Bilder und KI-Videos: neue Regeln zur Kennzeichnung</h2>
+<p>Seit dem <strong>2. August 2026</strong> gelten in der EU Transparenzpflichten für bestimmte KI-Inhalte. Für die technische Markierung durch KI-Systeme, die schon auf dem Markt waren, gab es eine Übergangsfrist bis zum 2. Dezember. Google hat dazu eine Einstellung eingeführt, mit der du Bilder und Videos als KI-erstellt oder KI-bearbeitet kennzeichnest. Google schreibt ausdrücklich, dass die Einstellung allein keine Rechtssicherheit garantiert.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Mach eine Liste, welche deiner Anzeigenbilder und Videos mit KI entstanden sind. Ohne diese Übersicht kannst du nicht sauber kennzeichnen. Ob ein einzelnes Motiv kennzeichnungspflichtig ist, sollte im Zweifel eine Anwältin oder ein Anwalt klären. Wir können das nicht rechtlich beurteilen.</div>
+<p class="src">Quelle: <a href="https://support.google.com/adspolicy/answer/17257106" target="_blank" rel="noopener">Google-Werberichtlinien</a>, <a href="https://support.google.com/google-ads/answer/17140115" target="_blank" rel="noopener">Google-Ads-Hilfe</a>, <a href="https://www.goodwinlaw.com/en/insights/publications/2026/08/alerts-technology-dpc-eu-ai-act-transparency-obligations-now-in-force" target="_blank" rel="noopener">Goodwin</a></p>
+
+<h2 id="n9">Shopping in Europa: Umbau im Januar</h2>
+<p>Seit dem 16. Dezember zeigt Google in Italien keine Shopping-Anzeigen mehr. Für Januar 2027 kündigt Google eine neue Version der Shopping-Anzeigen für den gesamten Europäischen Wirtschaftsraum an. Ein genaues Datum fehlt noch.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Für Shops ist das der größte offene Punkt zum Jahreswechsel. Plane im Januar etwas Zeit ein, um Klicks, Klickpreise und Umsatz aus Shopping täglich zu prüfen. Und verlass dich nicht auf einen einzigen Kampagnentyp.</div>
+<p class="src">Quelle: <a href="https://support.google.com/google-ads/answer/2454022" target="_blank" rel="noopener">Google-Ads-Hilfe</a>, <a href="https://seroundtable.com/google-shopping-ads-italy-removal-42672.html" target="_blank" rel="noopener">Search Engine Roundtable</a></p>
+
+<h2 id="n10">Deine Checkliste für Januar</h2>
+<ul><li>Zielwerte in allen Kampagnen mit knappem Budget mit den echten Ergebnissen vergleichen.</li><li>Prüfen, ob noch DSA laufen, und AI Max als Experiment dagegen testen.</li><li>Display-Kampagnen auflisten und die Reihenfolge für den Umzug festlegen.</li><li>Prioritäten für Display und Suchpartner in Performance Max und Search einstellen.</li><li>KI-Bilder und KI-Videos erfassen und, wo nötig, kennzeichnen.</li><li>Shopping im Januar täglich beobachten.</li></ul>
+</div>
+<p>Das war unser SEA-Jahr 2026. Danke, dass du mitliest. Wir wünschen dir ruhige Feiertage und einen guten Start ins neue Jahr. Wenn du wissen willst, was die Änderungen für dein Konto bedeuten, <a href="/kontakt/">schreib uns kurz</a>.</p>''', 'christoph', ['Seit dem 17. August steuern Kampagnen mit knappem Budget genau auf deinen Ziel-CPA oder Ziel-ROAS zu. Veraltete Zielwerte können jetzt Geld kosten.', 'Neue DSA sind nur noch bis Januar 2027 möglich, ab Februar stellt Google automatisch um.', 'Display-Kampagnen ziehen in Demand Gen um. Der Umzug lässt sich nicht rückgängig machen.', 'ChatGPT Ads sind seit Ende August in Deutschland buchbar, Anzeigen im AI Mode gibt es hier noch nicht.', 'KI-Bilder und KI-Videos in Anzeigen solltest du jetzt erfassen und, wo nötig, kennzeichnen.'], []),
+
  'sea-news-kw-51-2026': ('''<p class="lead">Kurz vor Weihnachten war noch einmal viel los. Google ändert, wie Callouts in Suchanzeigen ausgespielt werden, kündigt eine Änderung bei Shopping-Geboten für Januar an und räumt bei AI Max auf. Bei ChatGPT Ads gibt es ein neues Anzeigenformat, und Google zeigt Anzeigen im AI Mode in zwei weiteren Ländern. Deutschland ist noch nicht dabei. Hier ist alles, was du wissen musst, mit unserer Einschätzung.</p>
 <nav class="toc" aria-label="Inhalt"><strong>Diese Woche</strong><ol><li><a href="#n1">Google Ads: Callouts und Sitenamen als Headline</a></li><li><a href="#n2">Google Ads: Smart Bidding Exploration für Shopping ab 18. Januar</a></li><li><a href="#n3">Google Ads: Vier Verbesserungen für AI Max</a></li><li><a href="#n4">Google Ads: Suchkampagnen per KI übersetzen (Beta)</a></li><li><a href="#n5">Google Ads: Neuer Bericht „Search insights“</a></li><li><a href="#n6">AI Mode: Anzeigen in Brasilien und Mexiko</a></li><li><a href="#n7">ChatGPT Ads: Button „Start chat“</a></li><li><a href="#n8">Nachtrag: Demand Gen Drop im Dezember</a></li><li><a href="#n9">Im Blick behalten: Shopping-Anzeigen im EWR</a></li></ol></nav>
 <div class="issue-items">
@@ -1459,7 +1565,7 @@ def llms_txt():
 
 def build_meta_files():
     urls = ['/', '/sea/', '/setup-management/', '/google-ads-coaching/', '/openai-ads/', '/ki-ads/', '/microsoft-ads/', '/ugc-videos/',
-            '/ueber-uns/', '/referenzen/', '/news/', '/kontakt/', '/impressum/']
+            '/ueber-uns/', '/referenzen/', '/news/', '/newsletter/', '/kontakt/', '/impressum/']
     mods = {f"/news/{n['slug']}/": n.get('mod', n['date']) for n in NEWS}
     urls += list(mods)
     def entry(u, lang_path):
@@ -1477,7 +1583,7 @@ def build_meta_files():
     open(os.path.join(ROOT, 'redirects.txt'), 'w').write('# 301-Weiterleitungen für den Launch (alt -> neu)\n/kostenlose-beratung/   /kontakt/          301\n/leistungen/           /sea/              301  (nur falls die URL live existiert)\n/ki-sichtbarkeit/      /ki-ads/           301  (nur falls die URL live existiert)\n# Beibehalten: /setup-management/, /google-ads-coaching/, /danke/, /impressum/ (Inhalt ab 1.1.2027 neu: Virtuelle Helden Ltd, Zypern), /datenschutz/\n')
 
 if __name__ == '__main__':
-    for f in [build_home, build_sea, build_ki, build_openai, build_setup, build_microsoft, build_coaching, build_ugc, build_about, build_refs, build_news, build_articles, build_contact, build_thanks, build_impressum, build_meta_files]:
+    for f in [build_home, build_sea, build_ki, build_openai, build_setup, build_microsoft, build_coaching, build_ugc, build_about, build_refs, build_news, build_newsletter, build_newsletter_confirmed, build_articles, build_contact, build_thanks, build_impressum, build_meta_files]:
         f()
     # Englische Version (/en/) aus den deutschen Seiten + i18n/en.json
     if os.path.exists(os.path.join(ROOT, 'i18n', 'en.json')):
