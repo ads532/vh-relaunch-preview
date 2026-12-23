@@ -14,9 +14,6 @@ TIDYCAL_PATH = 'heldenhafte/beratung'   # TidyCal-Buchungsseite (wie auf der bis
 TIDYCAL = 'https://tidycal.com/' + TIDYCAL_PATH
 GTM_ID = 'GTM-TG554BS'      # aktiver Container der bisherigen Website (enthält GA4 G-LJTFRCE618 und Google-Ads-Conversions)
 GSC_TOKEN = 'HToq4M0EACgLB_tZSRgkCjxCgvup64X4Q3nJ9wf_85g'  # Search-Console-Verifizierung (bestehende Property)
-# Kontaktformular: Web3Forms-Access-Key (kostenlos, web3forms.com, mit der Empfänger-Adresse für Anfragen anlegen).
-# Leer = Formular öffnet als Rückfall das E-Mail-Programm.
-FORM_KEY = os.environ.get('VH_FORM_KEY', '')
 # Newsletter „Bleib am Ball“: ID des Kit-Formulars (kit.com, gleiches Konto wie „Der Spielplan“).
 KIT_FORM = os.environ.get('VH_KIT_FORM', '')
 PHONE, PHONE_TXT, MAIL = '+491794239133', '+49 179 423 91 33', 'info@virtuellehelden.de'
@@ -62,7 +59,7 @@ CHEV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="curr
 ARR = '<span class="arr" aria-hidden="true">→</span>'
 LARR = '<span aria-hidden="true">→</span>'
 
-# ------------------------------------------------------------------ Leistungen (eine Quelle für Navigation, Übersicht, Formular)
+# ------------------------------------------------------------------ Leistungen (eine Quelle für Navigation und Übersicht)
 SERVICES = [
     dict(key='google-ads-betreuung', url='/google-ads-agentur/', name='Google Ads', short='Setup oder laufende Betreuung deiner Kampagnen. Unsere Kernleistung seit über sieben Jahren.', icon='illu-google-ads-management.webp', tag='Kernleistung'),
     dict(key='openai-ads', url='/openai-ads/', name='OpenAI Ads', short='Werbung in ChatGPT: Konto, Tracking und einen ersten Kampagnentest sauber vorbereiten.', icon='illu-openai-ads.webp', tag='Neu in Deutschland', points=['Eignung für dein Angebot prüfen', 'Conversion-Messung einrichten', 'Testplan mit klaren Kriterien']),
@@ -73,9 +70,6 @@ SERVICES = [
 ]
 SVC = {s['key']: s for s in SERVICES}
 SEA_MENU = ['google-ads-betreuung', 'openai-ads', 'microsoft-ads', 'coaching']
-FORM_OPTIONS = [('', 'Bitte wählen (optional)'), ('google-ads-setup', 'Google Ads Setup (einmalig)'), ('google-ads-betreuung', 'Google Ads Betreuung (laufend)'),
-                ('openai-ads', 'OpenAI Ads / Werbung in ChatGPT'), ('microsoft-ads', 'Microsoft Ads'), ('ki-ads', 'KI-Ads (Werbung in KI-Antworten)'),
-                ('coaching', 'Google Ads Coaching'), ('ugc', 'UGC-Videos (UGC by Olla)'), ('unsicher', 'Weiß ich noch nicht')]
 GP_URL = 'https://www.google.com/partners/agency?id=4369023044'
 def gp_badge(cls=''):
     return f'<a class="gp-badge {cls}" href="{GP_URL}" target="_blank" rel="noopener" data-outbound="google_partner"><img src="{IMG}google-partner-badge.svg" alt="Google Partner" width="152" height="146" loading="lazy"><span class="sr-only"> (Profil bei Google öffnen)</span></a>'
@@ -122,11 +116,11 @@ def logos(items=LOGOS + LOGOS_MORE, title='Unternehmen, die mit uns arbeiten ode
 
 COOKIE_BANNER = '''<div class="cc" id="cc" role="dialog" aria-labelledby="cc-title" aria-describedby="cc-text" hidden>
  <h2 class="cc__title" id="cc-title">Cookies &amp; Datenschutz</h2>
- <p class="cc__text" id="cc-text">Notwendige Cookies brauchen wir, damit die Seite funktioniert. Mit deiner Zustimmung nutzen wir außerdem Statistik (Google Analytics) und Marketing (Google Ads, Microsoft Ads), um zu messen, welche Werbung ankommt. Ändern kannst du das jederzeit unter „Cookie-Einstellungen“ im Footer. Mehr dazu in der <a href="/datenschutz/">Datenschutzerklärung</a>.</p>
+ <p class="cc__text" id="cc-text">Notwendige Cookies brauchen wir, damit die Seite funktioniert. Mit deiner Zustimmung nutzen wir außerdem Statistik (Google Analytics) und Marketing (Google Ads, OpenAI Ads), um zu messen, welche Werbung ankommt, und dir passende Anzeigen zu zeigen. Ändern kannst du das jederzeit unter „Cookie-Einstellungen“ im Footer. Mehr dazu in der <a href="/datenschutz/">Datenschutzerklärung</a>.</p>
  <div class="cc__prefs" id="cc-prefs" hidden>
   <label class="cc__opt"><input type="checkbox" checked disabled><span><b>Notwendig</b><small>Grundfunktionen wie Navigation und deine Cookie-Auswahl. Immer aktiv.</small></span></label>
-  <label class="cc__opt"><input type="checkbox" name="statistics"><span><b>Statistik</b><small>Anonyme Auswertung, wie die Seite genutzt wird (Google Analytics).</small></span></label>
-  <label class="cc__opt"><input type="checkbox" name="marketing"><span><b>Marketing</b><small>Messung von Anzeigen und Anfragen aus Google Ads und Microsoft Ads.</small></span></label>
+  <label class="cc__opt"><input type="checkbox" name="statistics"><span><b>Statistik</b><small>Auswertung, wie die Seite genutzt wird (Google Analytics).</small></span></label>
+  <label class="cc__opt"><input type="checkbox" name="marketing"><span><b>Marketing</b><small>Messung von Anzeigen und passende Werbung auf anderen Seiten (Google Ads, OpenAI Ads).</small></span></label>
  </div>
  <div class="cc__btns">
   <button type="button" class="btn btn--sm btn--navy" data-cc="necessary">Nur notwendige</button>
@@ -137,10 +131,11 @@ COOKIE_BANNER = '''<div class="cc" id="cc" role="dialog" aria-labelledby="cc-tit
 </div>'''
 
 # Google Tag Manager (nur im Live-Build): wird erst geladen, wenn Statistik oder Marketing erlaubt ist
-# (site.js ruft vhLoadGTM() nach der Auswahl im Banner auf). Consent Mode v2 steuert die einzelnen Tags.
+# (site.js ruft vhLoadGTM(c) nach der Auswahl im Banner auf). Consent Mode v2 steuert die einzelnen Tags, die Sperrliste
+# hält Tags ohne passende Zustimmung ganz zurück (html = OpenAI-Pixel, awct/gclidw = Google Ads, googtag/gaawe = Analytics).
 GTM_HEAD = f"""
-<script>window.vhLoadGTM=function(){{if(window.vhGTM)return;window.vhGTM=1;(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);}})(window,document,'script','dataLayer','{GTM_ID}');}};
-try{{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c&&(c.statistics||c.marketing))vhLoadGTM();}}catch(e){{}}</script>"""
+<script>window.vhLoadGTM=function(c){{if(window.vhGTM)return;window.vhGTM=1;var b=[];if(!c.marketing)b.push('html','awct','gclidw','dest_aw','rep','ogt_1p_data_v2');if(!c.statistics)b.push('googtag','gaawe');dataLayer.push({{'gtm.blocklist':b}});(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);}})(window,document,'script','dataLayer','{GTM_ID}');}};
+try{{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c&&(c.statistics||c.marketing))vhLoadGTM(c);}}catch(e){{}}</script>"""
 
 # ------------------------------------------------------------------ Grundgerüst
 def head(m, path):
@@ -299,13 +294,19 @@ def hero(h1, lead, eyebrow, visual, crumbs=None, primary=('Erstgespräch vereinb
 def sec_head(eyebrow, h2, lead='', center=False, hid=''):
     return f'<div class="sec-head{" sec-head--center" if center else ""}"><span class="eyebrow">{eyebrow}</span><h2{f" id=\"{hid}\"" if hid else ""}>{h2}</h2>{f"<p class=\"lead\">{lead}</p>" if lead else ""}</div>'
 
-def cta_band(h2, text, leistung='', loc='cta_band', quotes=('sascha', 'stefan', 'sue'), primary='Erstgespräch vereinbaren', secondary=('Anfrage senden', None)):
-    href = '/kontakt/' + (f'?leistung={leistung}' if leistung else '')
-    sec_href = '/kontakt/' + (f'?leistung={leistung}' if leistung else '') + '#anfrage'
+PHONE_ICO_L = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>'
+CAL_ICO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4"/></svg>'
+
+def cta_band(h2, text, leistung='', loc='cta_band', quotes=('sascha', 'stefan', 'sue'), proof_link=True):
+    """Kontaktband: Text, freigestelltes Foto, Telefon und Terminbuchung (kein Kontaktformular)."""
+    href = '/kontakt/' + (f'?leistung={leistung}' if leistung else '') + '#termin'
     faces = ''.join(img(QUOTES[q][3], '') for q in quotes)
-    return f'''<div class="cta-band grain"><div><h2>{h2}</h2><p>{text}</p>
- <div class="cta-band__proof">{faces}<span>„Persönlich, unkompliziert, zielorientiert“, sagen unsere Kunden.</span></div></div>
- <div class="btn-row"><a class="btn btn--navy" href="{href}" data-cta="{loc}">{primary} {ARR}</a><a class="btn btn--ghost" href="{sec_href}" data-cta="{loc}_anfrage">{secondary[0]}</a></div></div>'''
+    proof = '<a href="/referenzen/">Das sagen unsere Kunden</a>' if proof_link else '<span>„Persönlich, unkompliziert, zielorientiert“, sagen unsere Kunden.</span>'
+    return f'''<div class="cta-band grain"><div class="cta-band__text"><h2>{h2}</h2><p>{text}</p>
+ <div class="cta-band__proof">{faces}{proof}</div></div>
+ <div class="cta-band__img">{img('christoph-freigestellt.webp', 'Christoph Pössnicker zeigt auf dich, unter dem Arm ein Basketball in Google-Farben')}</div>
+ <div class="cta-band__act"><h3>Direkt anrufen</h3><p>schnell und persönlich</p><a class="btn btn--navy" href="tel:{PHONE}" data-cta="{loc}_phone">{PHONE_ICO_L}{PHONE_TXT}</a></div>
+ <div class="cta-band__act"><h3>Erstgespräch buchen</h3><p>30 Minuten, kostenlos</p><a class="btn" href="{href}" data-cta="{loc}">{CAL_ICO}Termin wählen</a></div></div>'''
 
 def faq(items, title='Oft gestellte Fragen', eyebrow='FAQ', lead=''):
     det = ''.join(f'<details><summary>{q}</summary><div class="faq__a">{a}</div></details>' for q, a in items)
@@ -317,25 +318,6 @@ def steps(items, cls='steps--4'):
 def checks(items, two=False):
     return f'<ul class="checks{" checks--2" if two else ""}">' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
 
-def lead_form(preselect='', fid='anfrage-form'):
-    opts = ''.join(f'<option value="{v}">{t}</option>' for v, t in FORM_OPTIONS)
-    return f'''<form class="form" id="{fid}" data-lead-form data-preselect="{preselect}"{f' data-key="{FORM_KEY}"' if FORM_KEY else ''} novalidate>
- <div class="form__summary" role="alert" aria-live="assertive"></div>
- <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
- <div class="form__row">
-  <div class="field"><label for="{fid}-name">Dein Name</label><input id="{fid}-name" name="name" autocomplete="name" required aria-describedby="{fid}-name-err"><span class="field__err" id="{fid}-name-err"></span></div>
-  <div class="field"><label for="{fid}-email">E-Mail</label><input id="{fid}-email" name="email" type="email" inputmode="email" autocomplete="email" required aria-describedby="{fid}-email-err"><span class="field__err" id="{fid}-email-err"></span></div>
- </div>
- <div class="field"><label for="{fid}-nachricht">Worum geht’s?</label><textarea id="{fid}-nachricht" name="nachricht" required aria-describedby="{fid}-nachricht-hint {fid}-nachricht-err" placeholder="z. B. Wir sind ein Weiterbildungsträger und möchten über Google Ads mehr Anmeldungen bekommen. Ein Konto gibt es schon."></textarea>
-  <span class="field__hint" id="{fid}-nachricht-hint">Ein paar Sätze reichen: Was bietest du an, was ist dein Ziel, gibt es schon Kampagnen?</span><span class="field__err" id="{fid}-nachricht-err"></span></div>
- <div class="form__row">
-  <div class="field"><label for="{fid}-website">Website <span class="opt">(optional)</span></label><input id="{fid}-website" name="website" inputmode="url" autocomplete="url" placeholder="www.deine-firma.de" aria-describedby="{fid}-website-err"><span class="field__err" id="{fid}-website-err"></span></div>
-  <div class="field"><label for="{fid}-leistung">Gewünschte Leistung <span class="opt">(optional)</span></label><select id="{fid}-leistung" name="leistung">{opts}</select></div>
- </div>
- <button class="btn btn--navy" type="submit">Anfrage senden {ARR}</button>
- <p class="privacy">Wir nutzen deine Angaben nur, um deine Anfrage zu beantworten. Mehr dazu in der <a href="/datenschutz/">Datenschutzerklärung</a>.</p>
-</form>'''
-
 def booking_widget():
     # TidyCal wird erst nach Klick geladen (kein Drittanbieter-Aufruf ohne Zutun der Besucher).
     # In TidyCal einstellen: Weiterleitung nach der Buchung auf https://virtuellehelden.de/danke/?typ=termin
@@ -346,23 +328,9 @@ def booking_widget():
  <div class="booking__cal" data-booking-cal hidden></div>
 </div>'''
 
-def contact_section(preselect='', title='Lass uns über dein Vorhaben sprechen', lead='Such dir aus, was dir lieber ist: ein kurzes Videogespräch oder eine schriftliche Anfrage. Wir melden uns persönlich. Kein Callcenter, kein Vertriebsteam.', sid='kontakt'):
-    return f'''<section class="section section--white" id="{sid}"><div class="wrap">
- {sec_head('Kontakt', title, lead)}
- <div class="contact">
-  <div class="card card--elev"><h3>Erstgespräch vereinbaren</h3>
-   <p>30 Minuten per Video mit jemandem aus unserem Team. Wir schauen uns deine Situation an und sagen dir ehrlich, ob und wie wir helfen können. Du buchst direkt in Christophs Kalender, die Zeiten siehst du in deiner Zeitzone.</p>
-   {booking_widget()}
-   <div class="or">oder direkt</div>
-   <div class="contact-direct"><a href="tel:{PHONE}" data-cta="contact_phone">{PHONE_TXT}</a><a href="mailto:{MAIL}" data-cta="contact_mail">{MAIL}</a></div>
-  </div>
-  <div class="card card--elev" id="anfrage"><h3>Anfrage senden</h3>
-   <p>Drei Pflichtfelder, mehr brauchen wir nicht. Wir antworten dir persönlich, innerhalb von zwei Werktagen per E-Mail.</p>
-   {lead_form(preselect)}
-  </div>
- </div>
- <h3 style="margin:var(--s7) 0 var(--s4)">Wie es danach weitergeht</h3>
- {steps([('Rückmeldung', 'Beim Termin kommt die Bestätigung mit dem Video-Link gleich per E-Mail. Auf eine Anfrage antworten wir innerhalb von zwei Werktagen.'), ('Gespräch', 'Wo stehst du, was ist dein Ziel, was läuft schon? Ein bestehendes Google-Ads-Konto schauen wir uns kostenlos an.'), ('Empfehlung', 'Du bekommst eine ehrliche Einschätzung und, wenn es für beide passt, ein individuelles Angebot.')], 'steps--3')}
+def next_steps():
+    return f'''<h3 style="margin:var(--s7) 0 var(--s4)">Wie es danach weitergeht</h3>
+ {steps([('Bestätigung', 'Du bekommst gleich eine E-Mail mit dem Video-Link. Kommt etwas dazwischen, kannst du den Termin dort verschieben.'), ('Gespräch', 'Wo stehst du, was ist dein Ziel, was läuft schon? Ein bestehendes Google-Ads-Konto schauen wir uns kostenlos an.'), ('Empfehlung', 'Du bekommst eine ehrliche Einschätzung und, wenn es für beide passt, ein individuelles Angebot.')], 'steps--3')}
 </div></section>'''
 
 # Stand der Werbemöglichkeiten in KI-Umgebungen (Deutschland). Vor Launch erneut prüfen.
@@ -627,7 +595,9 @@ def build_home():
         ('Für wen', 'Unternehmen, Selbstständige und Agenturen in Deutschland, Österreich und der Schweiz.'),
         ('Wie', 'Komplett remote, mit Sitz auf Zypern. Start immer mit einem kostenlosen Erstgespräch, bei bestehendem Konto mit Account-Check.')])}</div></section>'''
     body += faq(FAQ_HOME)
-    body += contact_section()
+    body += f'''<section class="section section--white" id="kontakt"><div class="wrap">
+ {cta_band('Lass uns über dein Vorhaben sprechen', 'Persönlich mit unserem Team. Kein Callcenter, kein Vertriebsteam.', '', 'home_kontakt')}
+ {next_steps()}'''
     page('/', dict(title='Google Ads Agentur & Werbung in ChatGPT | Virtuelle Helden',
                    ogtitle='Virtuelle Helden: Performance Marketing für Suche und KI',
                    desc='Google-Ads-Agentur und Google Partner, gegründet von zwei Ex-Googlern: Google Ads, OpenAI Ads (ChatGPT-Werbung), Microsoft Ads und Google Ads Coaching. Persönlich betreut von unserem Expertenteam.',
@@ -927,7 +897,7 @@ def build_coaching():
  </div>
 </div></section>
 <section class="section section--white"><div class="wrap">{sec_head('Coaching-Kunden', 'Das sagen Teilnehmer')}<div class="grid grid--2">{quote('gilian')}{quote('sue')}</div></div></section>
-<section class="section"><div class="wrap">{cta_band('Welches Coaching passt zu dir?', 'Erzähl uns, wo du stehst. Wir empfehlen dir das passende Format: Einzelcoaching, Gruppe oder Club.', 'coaching', 'coaching_cta_band', quotes=('robin', 'gilian', 'sue'), primary='Coaching anfragen')}</div></section>'''
+<section class="section"><div class="wrap">{cta_band('Welches Coaching passt zu dir?', 'Erzähl uns, wo du stehst. Wir empfehlen dir das passende Format: Einzelcoaching, Gruppe oder Club.', 'coaching', 'coaching_cta_band', quotes=('robin', 'gilian', 'sue'))}</div></section>'''
     body += faq([
         ('Was kostet ein Google Ads Coaching?', '<p>Das hängt vom Format ab. Einzelcoaching buchst du nach Bedarf, der Adshelden Club ist ein festes Programm über zwölf Wochen. Im kostenlosen Erstgespräch klären wir, was du brauchst, und du bekommst ein passendes Angebot.</p>'),
         ('Für wen ist das Google Ads Coaching geeignet?', '<p>Für Selbstständige, kleine und mittlere Unternehmen, Marketing-Teams und Agenturen, die Google Ads selbst verstehen und umsetzen wollen. Vorwissen brauchst du nicht.</p>'),
@@ -997,7 +967,7 @@ def build_ugc():
 <section class="section section--white"><div class="wrap">
  {sec_head('Ablauf', 'Vom Briefing zum fertigen Video')}
  {steps([('Briefing', 'Produkt, Zielgruppe, Kampagnenziel und Plattform. Was soll das Video erreichen?'), ('Idee & Hook', 'Olla schlägt Formate und Einstiege vor, abgestimmt auf deine Anzeigen.'), ('Dreh & Schnitt', 'Gedreht im Alltag, geschnitten im Hochformat, mit Untertiteln, wenn gewünscht.'), ('Lieferung', 'Fertige Videos plus Rohmaterial, damit du Varianten testen kannst.')])}
- <div style="margin-top:48px">{cta_band('Lust auf Videos, die nicht nach Werbung aussehen?', 'Erzähl uns von deinem Produkt. Olla meldet sich persönlich mit Ideen und einem passenden Angebot.', 'ugc', 'ugc_cta_band', quotes=('sue', 'robin', 'gilian'), primary='UGC-Videos anfragen')}</div>
+ <div style="margin-top:48px">{cta_band('Lust auf Videos, die nicht nach Werbung aussehen?', 'Erzähl uns von deinem Produkt. Olla meldet sich persönlich mit Ideen und einem passenden Angebot.', 'ugc', 'ugc_cta_band', quotes=('sue', 'robin', 'gilian'))}</div>
 </div></section>'''
     body += faq([
         ('Was kosten UGC-Videos?', '<p>Das hängt von Anzahl, Länge und Nutzungsrechten ab. Du bekommst ein individuelles Angebot, vom einzelnen Testvideo bis zum Abo.</p>'),
@@ -1059,7 +1029,7 @@ def build_refs():
  <div class="grid grid--2">{quote('sascha', True)}{quote('stefan')}</div>
  <div style="margin-top:48px">{sec_head('Coaching', 'Google Ads Coaching &amp; Adshelden Club')}</div>
  <div class="grid grid--3">{quote('robin')}{quote('gilian')}{quote('sue')}</div>
- <div style="margin-top:48px">{cta_band('Willst du die nächste Erfolgsgeschichte sein?', 'Im Erstgespräch schauen wir, wo du stehst und was realistisch möglich ist.')}</div>
+ <div style="margin-top:48px">{cta_band('Willst du die nächste Erfolgsgeschichte sein?', 'Im Erstgespräch schauen wir, wo du stehst und was realistisch möglich ist.', proof_link=False)}</div>
 </div></section>'''
     page('/referenzen/', dict(title='Referenzen & Kundenstimmen | Virtuelle Helden',
                               desc='Kundenstimmen zu Google-Ads-Betreuung, Google Ads Coaching und Adshelden Club: Comcave College, Novareisen, 60 Seconds to Napoli, Olai Interactive und weitere Kunden von Virtuelle Helden.',
@@ -1188,7 +1158,7 @@ ARTICLES = {
 <h2 id="n10">Deine Checkliste für Januar</h2>
 <ul><li>Zielwerte in allen Kampagnen mit knappem Budget mit den echten Ergebnissen vergleichen.</li><li>Prüfen, ob noch DSA laufen, und AI Max als Experiment dagegen testen.</li><li>Display-Kampagnen auflisten und die Reihenfolge für den Umzug festlegen.</li><li>Prioritäten für Display und Suchpartner in Performance Max und Search einstellen.</li><li>KI-Bilder und KI-Videos erfassen und, wo nötig, kennzeichnen.</li><li>Shopping im Januar täglich beobachten.</li></ul>
 </div>
-<p>Das war unser SEA-Jahr 2026. Danke, dass du mitliest. Wir wünschen dir ruhige Feiertage und einen guten Start ins neue Jahr. Wenn du wissen willst, was die Änderungen für dein Konto bedeuten, <a href="/kontakt/">schreib uns kurz</a>.</p>''', 'christoph', ['Seit dem 17. August steuern Kampagnen mit knappem Budget genau auf deinen Ziel-CPA oder Ziel-ROAS zu. Veraltete Zielwerte können jetzt Geld kosten.', 'Neue DSA sind nur noch bis Januar 2027 möglich, ab Februar stellt Google automatisch um.', 'Display-Kampagnen ziehen in Demand Gen um. Der Umzug lässt sich nicht rückgängig machen.', 'ChatGPT Ads sind seit Ende August in Deutschland buchbar, Anzeigen im AI Mode gibt es hier noch nicht.', 'KI-Bilder und KI-Videos in Anzeigen solltest du jetzt erfassen und, wo nötig, kennzeichnen.'], []),
+<p>Das war unser SEA-Jahr 2026. Danke, dass du mitliest. Wir wünschen dir ruhige Feiertage und einen guten Start ins neue Jahr. Wenn du wissen willst, was die Änderungen für dein Konto bedeuten, <a href="/kontakt/">sprich mit uns</a>.</p>''', 'christoph', ['Seit dem 17. August steuern Kampagnen mit knappem Budget genau auf deinen Ziel-CPA oder Ziel-ROAS zu. Veraltete Zielwerte können jetzt Geld kosten.', 'Neue DSA sind nur noch bis Januar 2027 möglich, ab Februar stellt Google automatisch um.', 'Display-Kampagnen ziehen in Demand Gen um. Der Umzug lässt sich nicht rückgängig machen.', 'ChatGPT Ads sind seit Ende August in Deutschland buchbar, Anzeigen im AI Mode gibt es hier noch nicht.', 'KI-Bilder und KI-Videos in Anzeigen solltest du jetzt erfassen und, wo nötig, kennzeichnen.'], []),
 
  'sea-news-kw-51-2026': ('''<p class="lead">Kurz vor Weihnachten war noch einmal viel los. Google ändert, wie Callouts in Suchanzeigen ausgespielt werden, kündigt eine Änderung bei Shopping-Geboten für Januar an und räumt bei AI Max auf. Bei ChatGPT Ads gibt es ein neues Anzeigenformat, und Google zeigt Anzeigen im AI Mode in zwei weiteren Ländern. Deutschland ist noch nicht dabei. Hier ist alles, was du wissen musst, mit unserer Einschätzung.</p>
 <nav class="toc" aria-label="Inhalt"><strong>In dieser Ausgabe</strong><ol><li><a href="#n1">Google Ads: Callouts und Sitenamen als Headline</a></li><li><a href="#n2">Google Ads: Smart Bidding Exploration für Shopping ab 18. Januar</a></li><li><a href="#n3">Google Ads: Vier Verbesserungen für AI Max</a></li><li><a href="#n4">Google Ads: Suchkampagnen per KI übersetzen (Beta)</a></li><li><a href="#n5">Google Ads: Neuer Bericht „Search insights“</a></li><li><a href="#n6">AI Mode: Anzeigen in Brasilien und Mexiko</a></li><li><a href="#n7">ChatGPT Ads: Button „Start chat“</a></li><li><a href="#n8">Nachtrag: Demand Gen Drop im Dezember</a></li><li><a href="#n9">Im Blick behalten: Shopping-Anzeigen im EWR</a></li></ol></nav>
@@ -1243,7 +1213,7 @@ ARTICLES = {
 <div class="take"><strong>Unsere Einschätzung:</strong> Wenn du in Italien verkaufst, plane dort vorerst mit Suchanzeigen. Für Deutschland ist noch offen, wie die neue Version aussieht. Wir melden uns hier, sobald Google Details nennt.</div>
 <p class="src">Quelle: <a href="https://support.google.com/google-ads/answer/2454022" target="_blank" rel="noopener">Google-Ads-Hilfe</a>, <a href="https://seroundtable.com/google-shopping-ads-italy-removal-42672.html" target="_blank" rel="noopener">Search Engine Roundtable</a></p>
 </div>
-<p>Zum Jahresabschluss folgt noch unser SEA-Rückblick 2026. Wir wünschen dir ruhige Tage und einen guten Start ins neue Jahr. Wenn du wissen willst, was eine der Änderungen für dein Konto bedeutet, <a href="/kontakt/">schreib uns kurz</a>.</p>''', 'christoph',
+<p>Zum Jahresabschluss folgt noch unser SEA-Rückblick 2026. Wir wünschen dir ruhige Tage und einen guten Start ins neue Jahr. Wenn du wissen willst, was eine der Änderungen für dein Konto bedeutet, <a href="/kontakt/">sprich mit uns</a>.</p>''', 'christoph',
   ['Callouts, Sitename oder Domain können als RSA-Headline erscheinen. Callouts so formulieren, dass sie auch allein funktionieren.',
    'Ab 18. Januar 2027 gilt Smart Bidding Exploration auch für Shopping-Kampagnen in Portfolio-Strategien. Vorher prüfen.',
    'AI Max bekommt Filter, einen Hinweis zum URL-Suffix und echte Landingpage-Links in Berichten.',
@@ -1281,7 +1251,7 @@ ARTICLES = {
 <div class="take"><strong>Unsere Einschätzung:</strong> Wer Kampagnen im Editor anlegt, sollte diese drei Einstellungen ab sofort bei jeder neuen Kampagne prüfen. AI Max kann sinnvoll sein, aber als bewusste Entscheidung mit sauberem Conversion-Tracking, nicht als übersehene Voreinstellung.</div>
 <p class="src">Quelle: <a href="https://support.google.com/google-ads/editor/answer/18835571?hl=en" target="_blank" rel="noopener">Google-Ads-Editor-Hilfe</a></p>
 </div>
-<p>Diese Ausgabe haben wir im Dezember 2026 nachträglich für das Archiv zusammengestellt. Wenn du wissen willst, was eine der Änderungen für dein Konto bedeutet, <a href="/kontakt/">schreib uns kurz</a>.</p>''', 'christoph',
+<p>Diese Ausgabe haben wir im Dezember 2026 nachträglich für das Archiv zusammengestellt. Wenn du wissen willst, was eine der Änderungen für dein Konto bedeutet, <a href="/kontakt/">sprich mit uns</a>.</p>''', 'christoph',
   ['Microsoft erneuert seine Gebotsmodelle und meldet im Schnitt 10 % mehr Conversion-Wert pro Klick.',
    'ChatGPT Ads: Max Bid und Max CPC enden in der Woche ab dem 4. Januar 2027. Ziel-CPA und Ziel-CPC ersetzen sie.',
    'Google-Zuschläge ab Januar: Frankreich und Italien 3 %, Türkei 2,25 %.',
@@ -1322,7 +1292,7 @@ ARTICLES = {
 <div class="take"><strong>Unsere Einschätzung:</strong> In Deutschland musst du dafür noch nichts tun. Die Richtung ist aber klar: Der Einkauf rückt näher an die Suche, und gute Produktdaten werden wichtiger. Preise, Verfügbarkeit und Produkttitel im Merchant Center zu pflegen lohnt sich deshalb schon heute.</div>
 <p class="src">Quelle: <a href="https://blog.google/products-and-platforms/products/shopping/universal-cart-launch/" target="_blank" rel="noopener">Google Blog</a></p>
 </div>
-<p>Diese Ausgabe haben wir im Dezember 2026 nachträglich für das Archiv zusammengestellt. Wenn du wissen willst, was eine der Änderungen für dein Konto bedeutet, <a href="/kontakt/">schreib uns kurz</a>.</p>''', 'christoph',
+<p>Diese Ausgabe haben wir im Dezember 2026 nachträglich für das Archiv zusammengestellt. Wenn du wissen willst, was eine der Änderungen für dein Konto bedeutet, <a href="/kontakt/">sprich mit uns</a>.</p>''', 'christoph',
   ['Performance Max kann Videos und Bilder selbst aus deinen Kanälen übernehmen. Beide Schalter prüfen.',
    'ChatGPT Ads passt Texte, Bilder und Ziel-URLs seit dem 30. Oktober automatisch an. Du kannst das abschalten.',
    'Saisonale Anpassungen gibt es jetzt auch für Demand Gen, am besten für Aktionen von einem bis sieben Tagen.',
@@ -1580,14 +1550,21 @@ def build_articles():
 def build_contact():
     body = f'''<section class="hero grain page-hero" style="padding-bottom:0"><div class="wrap contact-hero" style="position:relative;z-index:1"><div>
  <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">Kontakt</span></nav>
- <span class="eyebrow">Kontakt</span><h1>Kontakt: Erstgespräch buchen oder Anfrage senden</h1>
- <p class="lead">30 Minuten per Video mit jemandem aus unserem Team, kostenlos und unverbindlich. Lieber schreiben? Dann schick uns eine kurze Anfrage.</p>
+ <span class="eyebrow">Kontakt</span><h1>Kontakt: Erstgespräch buchen oder anrufen</h1>
+ <p class="lead">30 Minuten per Video mit jemandem aus unserem Team, kostenlos und unverbindlich. Oder ruf uns direkt an.</p>
  <ul class="trust"><li>{CHECK}Persönliche Antwort, kein Vertriebsteam</li><li>{CHECK}Ehrliche Einschätzung, auch wenn wir nicht passen</li><li>{CHECK}Bei bestehendem Konto: kostenloser Account-Check</li></ul></div>
  <figure class="media media--fade contact-hero__img">{img("christoph-kontakt-google-farben.webp", "Christoph Pössnicker mit einem Basketball in Google-Farben", lazy=False)}<figcaption class="media__cap">Christoph Pössnicker<span>Ex-Googler, Google-Ads-Coach</span></figcaption></figure></div></section>'''
-    body += contact_section(title='Was passt dir besser?', lead='Im Erstgespräch klären wir, wo du stehst, was dein Ziel ist und ob wir dir helfen können. Danach bekommst du eine klare Empfehlung für den nächsten Schritt.', sid='kontakt-optionen')
+    body += f'''<section class="section section--white" id="termin"><div class="wrap">
+ <div class="contact"><div class="card card--elev"><h2 class="h3">Erstgespräch buchen</h2>
+   <p>Wir schauen uns deine Situation an und sagen dir ehrlich, ob und wie wir helfen können. Die Zeiten siehst du in deiner Zeitzone.</p>
+   {booking_widget()}</div>
+  <div class="card card--elev contact__call"><h2 class="h3">Direkt anrufen</h2>
+   <p>Du hast nur eine kurze Frage? Ruf uns an, schnell und persönlich.</p>
+   <a class="btn btn--navy" href="tel:{PHONE}" data-cta="contact_phone">{PHONE_ICO_L}{PHONE_TXT}</a></div></div>
+ {next_steps()}'''
     body += f'''<section class="section"><div class="wrap grid grid--3">{quote('sascha')}{quote('stefan')}{quote('robin')}</div></section>'''
     page('/kontakt/', dict(title='Erstgespräch vereinbaren & Kontakt | Virtuelle Helden',
-                           desc='Buch dein kostenloses Erstgespräch mit unserem Team oder schick uns eine kurze Anfrage zu Google Ads, OpenAI Ads, Microsoft Ads, KI-Ads oder UGC.',
+                           desc='Buch dein kostenloses Erstgespräch mit unserem Team oder ruf uns an: zu Google Ads, OpenAI Ads, Microsoft Ads, KI-Ads oder UGC.',
                            crumbs=[('Kontakt', '/kontakt/')]), body, 'contact', '', sticky_cta=False)
 
 DEMO_THANKS = ''' <div data-thanks class="demo-data"><span class="demo-flag">Nur in der Vorschau sichtbar · Daten zur Anfrage</span>
@@ -1598,15 +1575,12 @@ DEMO_THANKS = ''' <div data-thanks class="demo-data"><span class="demo-flag">Nur
 def build_thanks():
     body = f'''<section class="hero grain page-hero"><div class="wrap thanks" style="position:relative;z-index:1">
  <div class="thanks__icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
- <div data-typ="anfrage"><h1>Danke<span data-lead-name></span>! Deine Anfrage ist bei uns.</h1>
-  <p class="lead" style="margin-inline:auto">Wir lesen jede Anfrage selbst und melden uns innerhalb von zwei Werktagen per E-Mail bei dir. Wenn es schneller gehen soll, buch dir direkt einen Termin.</p>
-  <div class="btn-row" style="justify-content:center"><a class="btn" href="/kontakt/#kontakt-optionen" data-cta="thanks_book">Termin direkt buchen {ARR}</a><a class="btn btn--ghost" href="/news/">Zu den News</a></div></div>
- <div data-typ="termin" hidden><h1>Dein Erstgespräch ist gebucht.</h1>
+ <div><h1>Dein Erstgespräch ist gebucht.</h1>
   <p class="lead" style="margin-inline:auto">Die Bestätigung mit dem Video-Link kommt gleich per E-Mail. Falls etwas dazwischenkommt, kannst du den Termin dort verschieben.</p>
   <div class="btn-row" style="justify-content:center"><a class="btn btn--ghost" href="/ueber-uns/">Wer dich erwartet</a></div></div>
 {'<div data-thanks hidden></div>' if LAUNCH else DEMO_THANKS}
 </div></section>'''
-    page('/danke/', dict(title='Danke für deine Anfrage | Virtuelle Helden', desc='Bestätigung deiner Anfrage bei Virtuelle Helden.', robots='noindex, nofollow'),
+    page('/danke/', dict(title='Dein Termin ist gebucht | Virtuelle Helden', desc='Bestätigung deiner Terminbuchung bei Virtuelle Helden.', robots='noindex, nofollow'),
          body, 'thank_you', '', sticky_cta=False)
 
 
@@ -1646,17 +1620,17 @@ def build_privacy():
  <p>Deine Auswahl im Cookie-Banner speichern wir in deinem Browser, damit wir dich nicht jedes Mal neu fragen. Statistik und Marketing sind aus, bis du zustimmst (Art. 6 Abs. 1 lit. a DSGVO). Ändern oder widerrufen kannst du das jederzeit: <button type="button" class="linklike" data-cc-open>Cookie-Einstellungen</button>.</p>
  <h2>4. Statistik und Marketing</h2>
  <p>Nur wenn du zustimmst, laden wir den Google Tag Manager und darüber diese Dienste (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG):</p>
- <ul><li><strong>Google Analytics 4</strong>, um zu verstehen, wie die Website genutzt wird.</li><li><strong>Google Ads</strong>, um zu messen, welche Anzeigen zu Anfragen führen.</li><li><strong>Microsoft Ads</strong>, ebenfalls zur Messung von Anzeigen und Anfragen.</li></ul>
- <p>Ohne deine Zustimmung werden sie nicht geladen. Anbieter sind Google Ireland Limited und Microsoft Ireland Operations Limited.</p>
- <p>Hast du Marketing erlaubt und kommst über eine Anzeige oder einen Kampagnenlink, merken wir uns Kampagnenangaben, Klick-ID, Einstiegsseite und verweisende Seite bis zum Schließen des Browser-Tabs. Schickst du uns eine Anfrage, werden sie mit übermittelt.</p>
+ <ul><li><strong>Google Analytics 4</strong> (Statistik), um zu verstehen, wie die Website genutzt wird. Cookies: _ga und _ga_…, bis zu 2 Jahre.</li><li><strong>Google Ads</strong> (Marketing), um zu messen, welche Anzeigen zu Anfragen führen, und um dir später passende Anzeigen zu zeigen (Remarketing). Cookies: _gcl_…, bis zu 90 Tage.</li><li><strong>OpenAI Ads</strong> (Marketing), um zu messen, ob Anzeigen in ChatGPT zu Anfragen führen. Cookies: __oppref bis zu 30 Tage, __obref bis zu 365 Tage.</li></ul>
+ <p>Dabei werden zum Beispiel IP-Adresse, aufgerufene Seiten, Geräte- und Browserdaten und Klick-IDs verarbeitet. Gibst du bei erlaubtem Marketing eine E-Mail-Adresse oder Telefonnummer auf der Website ein, können Google und OpenAI sie verschlüsselt (als Hashwert) nutzen, um eine Anfrage einer Anzeige zuzuordnen. Ohne deine Zustimmung werden diese Dienste nicht geladen. Anbieter sind Google Ireland Limited und OpenAI Ireland Limited.</p>
+ <p>Hast du Marketing erlaubt und kommst über eine Anzeige oder einen Kampagnenlink, merken wir uns Kampagnenangaben, Klick-ID, Einstiegsseite und verweisende Seite bis zum Schließen des Browser-Tabs. Sie bleiben in deinem Browser.</p>
  <h2>5. Kontakt und Anfragen</h2>
- <p>Schreibst du uns oder rufst du an, verarbeiten wir deine Angaben, um deine Anfrage zu beantworten (Art. 6 Abs. 1 lit. b und f DSGVO). Das Kontaktformular versenden wir über den Dienst Web3Forms. Übermittelt werden Name, E-Mail-Adresse, Nachricht sowie, falls angegeben, Website und gewünschte Leistung. Wir löschen die Daten, sobald sie nicht mehr gebraucht werden und keine Aufbewahrungspflichten bestehen.</p>
+ <p>Schreibst du uns oder rufst du an, verarbeiten wir deine Angaben, um deine Anfrage zu beantworten (Art. 6 Abs. 1 lit. b und f DSGVO). Wir löschen die Daten, sobald sie nicht mehr gebraucht werden und keine Aufbewahrungspflichten bestehen.</p>
  <h2>6. Terminbuchung</h2>
  <p>Termine buchst du über TidyCal. Der Kalender wird erst geladen, wenn du auf den Button klickst. Dann verarbeitet TidyCal deine IP-Adresse und die Angaben, die du bei der Buchung machst (Art. 6 Abs. 1 lit. b DSGVO).</p>
  <h2>7. Newsletter</h2>
  <p>Für „Bleib am Ball“ brauchen wir deine E-Mail-Adresse, dein Vorname ist freiwillig. Du bekommst zuerst eine E-Mail, in der du die Anmeldung bestätigst. Den Versand übernimmt der Dienst Kit. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du über den Abmeldelink in jeder Ausgabe widerrufen kannst.</p>
  <h2>8. Empfänger außerhalb der EU</h2>
- <p>GitHub, Google, Microsoft, Web3Forms, TidyCal und Kit können Daten auch außerhalb der EU verarbeiten, zum Beispiel in den USA. Grundlage dafür ist ein Angemessenheitsbeschluss der EU-Kommission oder sind Standardvertragsklauseln (Art. 45 und 46 DSGVO).</p>
+ <p>GitHub, Google, OpenAI, TidyCal und Kit können Daten auch außerhalb der EU verarbeiten, zum Beispiel in den USA. Grundlage dafür ist ein Angemessenheitsbeschluss der EU-Kommission oder sind Standardvertragsklauseln (Art. 45 und 46 DSGVO).</p>
  <h2>9. Deine Rechte</h2>
  <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Einer Verarbeitung auf Grundlage berechtigter Interessen kannst du widersprechen. Erteilte Einwilligungen kannst du jederzeit für die Zukunft widerrufen. Eine E-Mail an <a href="mailto:{MAIL}">{MAIL}</a> genügt.</p>
  <p>Außerdem kannst du dich bei einer Datenschutzaufsicht beschweren, zum Beispiel an deinem Wohnort oder beim Commissioner for Personal Data Protection in Zypern.</p>
@@ -1744,5 +1718,5 @@ if __name__ == '__main__':
         import i18n; i18n.build()
     if LAUNCH:  # was im Live-Build noch fehlt
         for ok, txt in [(VAT_ID, 'USt-IdNr. (VAT_ID) fehlt im Impressum'), (HOSTER, 'Hoster (HOSTER) fehlt in der Datenschutzerklärung'),
-                        (FORM_KEY, 'VH_FORM_KEY fehlt: Kontaktformular öffnet nur das E-Mail-Programm'), (KIT_FORM, 'VH_KIT_FORM fehlt: Newsletter-Anmeldung ohne Funktion')]:
+                        (KIT_FORM, 'VH_KIT_FORM fehlt: Newsletter-Anmeldung ohne Funktion')]:
             if not ok: print('⚠ VOR DEM LIVEGANG:', txt)

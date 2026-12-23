@@ -35,7 +35,7 @@ a:hover{color:var(--navy)}
 h1,h2,h3,h4{font-family:var(--f-display);color:var(--ink);margin:0 0 var(--s4);line-height:1.12;letter-spacing:-.03em;font-weight:800}
 h1{font-size:clamp(2.3rem,1.4rem + 4vw,4.25rem)}
 h2{font-size:clamp(1.85rem,1.3rem + 2.2vw,3rem)}
-h3{font-size:clamp(1.2rem,1.1rem + .4vw,1.4rem);letter-spacing:-.02em;font-weight:700;line-height:1.3}
+h3,.h3{font-size:clamp(1.2rem,1.1rem + .4vw,1.4rem);letter-spacing:-.02em;font-weight:700;line-height:1.3}
 h4{font-size:1.05rem;letter-spacing:-.01em;font-weight:700}
 p{margin:0 0 var(--s4)}
 ul{padding-left:1.2em}
@@ -168,7 +168,7 @@ ul{padding-left:1.2em}
 @media(min-width:1024px){.grid--3{grid-template-columns:repeat(3,1fr)}.grid--4{grid-template-columns:repeat(4,1fr)}}
 .card{position:relative;background:#fff;border-radius:var(--r-lg);padding:var(--s6);box-shadow:var(--sh-1);border:1px solid rgba(19,34,74,.06)}
 .card--elev{box-shadow:var(--sh-2)}
-.card h3{margin-bottom:var(--s3)}
+.card h3,.card .h3{margin-bottom:var(--s3)}
 .card p:last-child{margin-bottom:0}
 .card--link{display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .4s var(--ease),box-shadow .4s var(--ease-out)}
 .card--link:hover{transform:translateY(-4px);box-shadow:var(--sh-3);color:inherit}
@@ -382,47 +382,36 @@ button.chip{cursor:pointer}
 .faq .faq__a{padding:0 var(--s5) var(--s5);margin-top:calc(-1 * var(--s2))}
 .faq .faq__a p:last-child{margin:0}
 
-/* ---------- CTA-Band ---------- */
-.cta-band{position:relative;overflow:hidden;border-radius:var(--r-xl);background:
-  radial-gradient(55% 90% at 100% 0%,rgba(255,255,255,.22),transparent 70%),
-  radial-gradient(45% 70% at 0% 100%,rgba(19,34,74,.12),transparent 70%),var(--teal);color:var(--navy);padding:var(--s7) var(--s6)}
-@media(min-width:960px){.cta-band{padding:var(--s8);display:grid;grid-template-columns:1.3fr auto;gap:var(--s7);align-items:center}}
-.cta-band h2{color:var(--navy);font-size:clamp(1.6rem,1.2rem + 1.6vw,2.4rem)}
-.cta-band p{margin:0}
-.cta-band .btn-row{margin-top:var(--s5)}
-@media(min-width:960px){.cta-band .btn-row{margin-top:0;flex-direction:column;align-items:stretch}}
-.cta-band .btn--ghost{--fg:var(--navy);border-color:rgba(19,34,74,.35)}.cta-band .btn--ghost:hover{border-color:var(--navy)}
-.cta-band__proof{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s5);font-size:.9rem}
-.cta-band__proof img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--teal)}
-.cta-band__proof img + img{margin-left:-18px}
+/* ---------- Kontaktband: Text, freigestelltes Foto, Telefon, Termin ---------- */
+.cta-band{position:relative;border-radius:var(--r-xl);background:
+  radial-gradient(45% 90% at 46% 100%,rgba(32,179,188,.30),transparent 70%),
+  radial-gradient(40% 80% at 100% 0%,rgba(255,255,255,.7),transparent 70%),var(--teal-100);color:var(--navy);padding:var(--s6) var(--s5) 0;display:grid;gap:var(--s5)}
+.cta-band.grain::after{border-radius:inherit}
+.cta-band > *{position:relative;z-index:1}
+.cta-band h2{color:var(--navy);font-size:clamp(1.4rem,1.15rem + 1vw,1.9rem);margin:0 0 var(--s2)}
+.cta-band h3{font-size:1.05rem;color:var(--navy);margin:0}
+.cta-band p{margin:0;color:var(--body)}
+.cta-band__act p{font-size:.92rem;margin:2px 0 var(--s4)}
+.cta-band__act .btn{width:100%;white-space:nowrap}
+.cta-band__proof{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s4);font-size:.9rem}
+.cta-band__proof a{color:var(--navy);font-weight:600}.cta-band__proof a:hover{color:var(--teal-700)}
+.cta-band__proof img{flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--teal-100)}
+.cta-band__proof img + img{margin-left:-20px}
+.cta-band__img{justify-self:center;align-self:end;line-height:0}
+.cta-band__img img{display:block;width:auto}
+@media(max-width:639px){.cta-band{gap:var(--s4)}.cta-band p{font-size:1rem;line-height:1.55}.cta-band__act p{font-size:.9rem;margin:0}.cta-band__act .btn{margin-top:var(--s2)}.cta-band__img{order:9}.cta-band__img img{height:190px}}
+@media(min-width:640px) and (max-width:1079px){.cta-band{grid-template-columns:1fr 1fr;gap:0 var(--s5);padding:0 0 var(--s5);margin-top:var(--s7)}.cta-band__text{padding:var(--s6) 0 var(--s5) var(--s6);align-self:center}.cta-band__img{margin-top:-40px}.cta-band__img img{height:290px}.cta-band__act{padding:var(--s5) 0 0 var(--s6);border-top:1px solid rgba(19,34,74,.12)}.cta-band__img + .cta-band__act{margin-right:calc(-1 * var(--s5))}.cta-band__act:last-child{padding:var(--s5) var(--s6) 0 var(--s5)}}
+@media(min-width:1080px){.cta-band{grid-template-columns:minmax(0,1fr) auto auto auto;gap:0 var(--s5);align-items:center;padding:0 var(--s6);min-height:250px;margin-top:72px}.cta-band__text{padding:var(--s5) 0}.cta-band h2{font-size:1.6rem}.cta-band__text p{font-size:1rem;line-height:1.55}.cta-band__img{margin-top:-64px}.cta-band__img img{height:314px}}
 
-/* ---------- Kontakt / Formular ---------- */
+/* ---------- Kontakt ---------- */
 .contact{display:grid;gap:var(--s5)}
-@media(min-width:960px){.contact{grid-template-columns:1fr 1.15fr;gap:var(--s6)}}
+@media(min-width:960px){.contact{grid-template-columns:1.7fr 1fr;align-items:start;gap:var(--s6)}}
 .contact .card{padding:var(--s6)}
 @media(min-width:960px){.contact .card{padding:var(--s7)}}
 .demo-flag{justify-self:start;width:fit-content;display:inline-flex;align-items:center;gap:6px;font:700 .7rem/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:#A24A00;background:#FFF1E6;border:1px dashed #F0A46A;border-radius:var(--r-btn);padding:6px 10px;margin-bottom:var(--s4)}
-.form{display:grid;gap:var(--s4)}
-.field{display:grid;gap:6px}
-.field label{font:600 .92rem/1.3 var(--f-display);color:var(--navy)}
-.field label .opt{font-weight:500;color:var(--muted);font-family:var(--f-body);font-size:.85rem}
-.field input,.field select,.field textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #CCD4E0;border-radius:var(--r);padding:13px 14px;min-height:50px;transition:border-color .2s,box-shadow .2s}
-.field textarea{min-height:120px;resize:vertical;line-height:1.5}
-.field input:hover,.field select:hover,.field textarea:hover{border-color:#9AA6BC}
-.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--teal-600);box-shadow:0 0 0 4px rgba(22,180,188,.18)}
-.field [aria-invalid="true"]{border-color:#C8372D;box-shadow:0 0 0 4px rgba(200,55,45,.1)}
-.field__err{color:#B02A20;font-size:.88rem;line-height:1.4;display:none}
-.field__err.show{display:flex;gap:6px}
-.field__hint{color:var(--muted);font-size:.85rem;line-height:1.4}
-.form__row{display:grid;gap:var(--s4)}
-@media(min-width:640px){.form__row{grid-template-columns:1fr 1fr}}
-.form__summary{display:none;border-radius:var(--r);background:#FDECEA;color:#8A1F17;padding:var(--s4);font-size:.92rem}
-.form__summary.show{display:block}
-.form__summary a{color:#8A1F17}
-.form .btn{width:100%}
-@media(min-width:640px){.form .btn{width:auto}}
 .privacy{font-size:.82rem;color:var(--muted);line-height:1.5;margin:0}
 .booking{display:grid;gap:var(--s4)}
+.booking .privacy{margin-top:var(--s3)}
 .slots{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s2)}
 @media(min-width:480px){.slots{grid-template-columns:repeat(3,1fr)}}
 .slot{min-height:48px;border-radius:var(--r);border:1.5px solid #CCD4E0;background:#fff;font:600 .92rem/1.2 var(--f-display);color:var(--navy);cursor:pointer;transition:transform .3s var(--ease)}
@@ -437,8 +426,7 @@ button.chip{cursor:pointer}
 .day[aria-pressed="true"]{background:var(--teal-50);border-color:var(--teal-600)}
 .or{display:flex;align-items:center;gap:var(--s3);color:var(--muted);font-size:.85rem;margin:var(--s5) 0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-.contact-direct{display:grid;gap:var(--s2);font-size:.95rem}
-.contact-direct a{font-weight:600}
+.contact__call .btn{width:100%}
 
 /* Danke-Seite */
 .thanks{max-width:760px;margin:0 auto;text-align:center}
@@ -634,7 +622,6 @@ body.cc-open .dt{display:none}
 .booking__facts svg{flex:none;color:var(--teal)}
 .booking__cal{min-height:560px;border-radius:var(--r-lg);overflow:hidden;background:var(--base)}
 .booking__cal iframe{width:100%!important;border:0}
-.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
 
 /* ---------- Newsletter „Bleib am Ball“ ---------- */
 .nl{border-radius:var(--r-xl);padding:var(--s6);background:radial-gradient(60% 90% at 100% 0%,rgba(32,179,188,.28),transparent 60%),radial-gradient(50% 70% at 0% 100%,rgba(249,188,95,.16),transparent 60%),linear-gradient(135deg,var(--navy),#16345F);color:#C9D2E6;position:relative;overflow:hidden;box-shadow:var(--sh-2)}

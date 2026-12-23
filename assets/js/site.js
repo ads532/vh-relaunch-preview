@@ -1,4 +1,4 @@
-/* Virtuelle Helden: Navigation, Anfrageformular (Web3Forms), Terminbuchung (TidyCal),
+/* Virtuelle Helden: Navigation, Terminbuchung (TidyCal),
    Newsletter (Kit), Tracking über window.dataLayer (GTM im Live-Build). */
 (function () {
   'use strict';
@@ -101,114 +101,13 @@
     } catch (err) {}
   }
 
-  /* ---------- Anfrageformular ---------- */
-  var MSG = EN ? {
-    name: 'Please enter your name so we know who to address.',
-    email_empty: 'Please enter your email address so we can reply.',
-    email_bad: 'This email address looks incomplete. Example: name@company.com',
-    message: 'Please describe your project in a sentence or two (at least 20 characters).',
-    website: 'This website address looks unusual. Example: www.company.com, or leave the field empty.',
-    send: 'Sorry, that did not work. Please try again in a moment or email us directly at info@virtuellehelden.de.'
-  } : {
-    name: 'Bitte gib deinen Namen an, damit wir wissen, wen wir ansprechen.',
-    email_empty: 'Bitte gib deine E-Mail-Adresse an, damit wir dir antworten können.',
-    email_bad: 'Diese E-Mail-Adresse sieht unvollständig aus. Beispiel: name@firma.de',
-    message: 'Beschreib dein Vorhaben kurz in ein, zwei Sätzen (mindestens 20 Zeichen).',
-    website: 'Die Website-Adresse sieht ungewöhnlich aus. Beispiel: www.firma.de, oder lass das Feld leer.',
-    send: 'Das hat leider nicht geklappt. Bitte versuch es gleich noch einmal oder schreib uns direkt an info@virtuellehelden.de.'
-  };
-  d.querySelectorAll('form[data-lead-form]').forEach(function (form) {
-    var started = false, sel = form.querySelector('select[name="leistung"]');
-    // Leistung vorwählen: ?leistung=… oder data-preselect der Seite
-    var pre = new URLSearchParams(location.search).get('leistung') || form.getAttribute('data-preselect');
-    if (sel && pre && sel.querySelector('option[value="' + pre + '"]')) sel.value = pre;
-
-    form.addEventListener('focusin', function () {
-      if (!started) { started = true; track('form_start', { form_id: form.id, service: sel ? sel.value : '' }); }
-    });
-    function setErr(input, msg) {
-      var err = d.getElementById(input.id + '-err');
-      input.setAttribute('aria-invalid', msg ? 'true' : 'false');
-      if (err) { err.textContent = msg || ''; err.classList.toggle('show', !!msg); }
-    }
-    function validate(input) {
-      var v = (input.value || '').trim(), n = input.name, m = '';
-      if (n === 'name' && v.length < 2) m = MSG.name;
-      if (n === 'email') m = !v ? MSG.email_empty : (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : MSG.email_bad);
-      if (n === 'nachricht' && v.length < 20) m = MSG.message;
-      if (n === 'website' && v && !/^(https?:\/\/)?[\w-]+(\.[\w-]+)+\S*$/.test(v)) m = MSG.website;
-      setErr(input, m); return !m;
-    }
-    form.querySelectorAll('input,textarea').forEach(function (i) {
-      i.addEventListener('blur', function () { if (i.value || i.getAttribute('aria-invalid') === 'true') validate(i); });
-      i.addEventListener('input', function () { if (i.getAttribute('aria-invalid') === 'true') validate(i); });
-    });
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var bad = [];
-      form.querySelectorAll('input[name],textarea[name]').forEach(function (i) { if (i.type !== 'hidden' && !validate(i)) bad.push(i); });
-      var sum = form.querySelector('.form__summary');
-      if (bad.length) {
-        sum.innerHTML = EN ? '<strong>Almost there:</strong> please check ' + (bad.length === 1 ? 'one more field' : bad.length + ' more fields') + '.' : '<strong>Fast geschafft:</strong> Bitte prüf ' + (bad.length === 1 ? 'noch ein Feld' : 'noch ' + bad.length + ' Felder') + '.';
-        sum.classList.add('show'); bad[0].focus();
-        track('form_validation_error', { form_id: form.id, fields: bad.map(function (b) { return b.name; }).join(',') });
-        return;
-      }
-      sum.classList.remove('show');
-      var btn = form.querySelector('[type="submit"]');
-      btn.disabled = true; btn.textContent = T('Wird gesendet …', 'Sending …');
-      var data = new FormData(form);
-      var lead = {
-        lead_id: 'VH-' + Date.now().toString(36).toUpperCase(),
-        type: 'anfrage', name: data.get('name'), service: data.get('leistung') || '(keine Angabe)',
-        website: data.get('website') || '', source_page: location.pathname, attribution: attribution(),
-        crm_stage: 'Anfrage eingegangen'
-      };
-      function fail() {
-        sum.innerHTML = MSG.send; sum.classList.add('show');
-        btn.disabled = false; btn.innerHTML = T('Anfrage senden', 'Send enquiry') + ' <span class="arr" aria-hidden="true">→</span>';
-        track('form_submit_failed', { form_id: form.id });
-      }
-      function done() {
-        SS.set('vh_lead', lead); // keine personenbezogenen Daten in der URL
-        location.href = BASE + (EN ? '/en' : '') + '/danke/?typ=anfrage';
-      }
-      var key = form.getAttribute('data-key');
-      if (!key) {
-        // Rückfall ohne Formulardienst: E-Mail-Programm mit vorausgefüllter Nachricht öffnen
-        var body = data.get('nachricht') + '\n\n' + data.get('name') + '\n' + data.get('email') + (data.get('website') ? '\n' + data.get('website') : '') + '\n' + T('Leistung: ', 'Service: ') + lead.service;
-        location.href = 'mailto:info@virtuellehelden.de?subject=' + encodeURIComponent(T('Anfrage über die Website', 'Website enquiry')) + '&body=' + encodeURIComponent(body);
-        btn.disabled = false; btn.innerHTML = T('Anfrage senden', 'Send enquiry') + ' <span class="arr" aria-hidden="true">→</span>';
-        track('form_mailto_fallback', { form_id: form.id });
-        return;
-      }
-      var a = lead.attribution || {}, l = a.last || {}, f = a.first || {};
-      var payload = {
-        access_key: key, botcheck: data.get('botcheck') ? true : '',
-        subject: 'Neue Anfrage über virtuellehelden.de: ' + lead.service,
-        from_name: 'Website Virtuelle Helden', replyto: data.get('email'),
-        Name: data.get('name'), 'E-Mail': data.get('email'), Nachricht: data.get('nachricht'),
-        Website: data.get('website') || '-', Leistung: lead.service, Sprache: EN ? 'EN' : 'DE',
-        Ausgangsseite: lead.source_page, 'Lead-ID': lead.lead_id,
-        'Erster Kontakt': (f.utm_source || f.referrer || '-') + ' / ' + (f.landing_page || '-'),
-        'Letzter Kontakt': [l.utm_source, l.utm_medium, l.utm_campaign].filter(Boolean).join(' / ') || '-',
-        'Klick-ID': l.gclid ? 'gclid ' + l.gclid : l.msclkid ? 'msclkid ' + l.msclkid : l.gbraid ? 'gbraid ' + l.gbraid : l.wbraid ? 'wbraid ' + l.wbraid : '-'
-      };
-      if (PREVIEW && d.getElementById('dt-fail') && d.getElementById('dt-fail').checked) return fail();
-      fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) })
-        .then(function (r) { return r.json(); })
-        .then(function (j) { if (j && j.success) done(); else fail(); })
-        .catch(fail);
-    });
-  });
-
   /* ---------- Terminbuchung: TidyCal, lädt erst nach Klick ----------
      Nach der Buchung leitet TidyCal auf /danke/?typ=termin weiter (in TidyCal eingestellt). */
   d.querySelectorAll('[data-booking]').forEach(function (booking) {
     var btn = booking.querySelector('[data-booking-open]'), cal = booking.querySelector('[data-booking-cal]');
     function pending() {
       SS.set('vh_lead', { lead_id: 'VH-T-' + Date.now().toString(36).toUpperCase(), type: 'termin',
-        service: (d.querySelector('select[name="leistung"]') || {}).value || '(keine Angabe)', source_page: location.pathname,
+        service: new URLSearchParams(location.search).get('leistung') || '(keine Angabe)', source_page: location.pathname,
         attribution: attribution(), crm_stage: 'Termin gebucht' });
     }
     var ext = booking.querySelector('[data-booking-ext]');
@@ -227,15 +126,13 @@
   /* ---------- Danke-Seite: Lead-Conversion genau einmal ---------- */
   var thanks = d.querySelector('[data-thanks]');
   if (thanks) {
-    var lead = SS.get('vh_lead'), typ = new URLSearchParams(location.search).get('typ') || 'anfrage';
+    var lead = SS.get('vh_lead'), typ = new URLSearchParams(location.search).get('typ');
     // Terminbuchung: TidyCal leitet hierher weiter, auch wenn die Buchung in einem anderen Tab lief
     if (typ === 'termin' && (!lead || lead.type !== 'termin')) lead = { lead_id: 'VH-T-' + Date.now().toString(36).toUpperCase(), type: 'termin', service: '(keine Angabe)', source_page: 'tidycal', attribution: attribution(), crm_stage: 'Termin gebucht' };
     var fired = SS.get('vh_fired') || [];
-    d.querySelectorAll('[data-typ]').forEach(function (el) { el.hidden = el.getAttribute('data-typ') !== typ; });
-    if (lead) {
-      d.querySelectorAll('[data-lead-name]').forEach(function (el) { el.textContent = lead.name ? ', ' + lead.name.split(' ')[0] : ''; });
+    if (typ === 'termin' && lead) {
       if (fired.indexOf(lead.lead_id) === -1) {
-        track('generate_lead', { lead_type: typ === 'termin' ? 'booking_completed' : 'form_submit_confirmed', lead_id: lead.lead_id, service: lead.service, transaction_id: lead.lead_id });
+        track('generate_lead', { lead_type: 'booking_completed', lead_id: lead.lead_id, service: lead.service, transaction_id: lead.lead_id });
         fired.push(lead.lead_id); SS.set('vh_fired', fired); SS.set('vh_lead', lead);
       } else {
         track('generate_lead_skipped', { reason: 'bereits gezählt (Reload)', lead_id: lead.lead_id });
@@ -244,7 +141,7 @@
       if (tb) {
         var a = lead.attribution || {}, l = a.last || {}, f = a.first || {};
         var rows = [
-          [T('Lead-ID (Deduplizierung)', 'Lead ID (deduplication)'), lead.lead_id], [T('Art', 'Type'), typ === 'termin' ? T('Erstgespräch gebucht', 'Intro call booked') : T('Schriftliche Anfrage', 'Written enquiry')],
+          [T('Lead-ID (Deduplizierung)', 'Lead ID (deduplication)'), lead.lead_id], [T('Art', 'Type'), T('Erstgespräch gebucht', 'Intro call booked')],
           [T('Leistung', 'Service'), lead.service], [T('Ausgangsseite', 'Source page'), lead.source_page],
           [T('Erster Kontakt', 'First touch'), (f.utm_source || f.referrer || '-') + ' → ' + (f.landing_page || '-')],
           [T('Letzter Kontakt', 'Last touch'), [l.utm_source, l.utm_medium, l.utm_campaign].filter(Boolean).join(' / ') || T('(keine Kampagnenparameter)', '(no campaign parameters)')],
@@ -253,8 +150,6 @@
         ];
         tb.innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + String(r[1]).replace(/</g, '&lt;') + '</td></tr>'; }).join('');
       }
-    } else {
-      d.querySelectorAll('[data-lead-name]').forEach(function (el) { el.textContent = ''; });
     }
   }
 
@@ -276,13 +171,27 @@
     var g = function (on) { return on ? 'granted' : 'denied'; };
     if (typeof w.gtag === 'function') w.gtag('consent', 'update', { analytics_storage: g(c.statistics), ad_storage: g(c.marketing), ad_user_data: g(c.marketing), ad_personalization: g(c.marketing) });
     if (w.uetq) w.uetq.push('consent', 'update', { ad_storage: g(c.marketing) });
+    if (typeof w.oaiq === 'function') w.oaiq('consent', !!c.marketing);
+  }
+  // Beim Widerruf die Cookies der abgewählten Dienste löschen
+  function clearCookies(re) {
+    d.cookie.split(';').forEach(function (x) {
+      var n = x.split('=')[0].trim(); if (!re.test(n)) return;
+      ['', ';domain=' + location.hostname, ';domain=.' + location.hostname.replace(/^www\./, '')].forEach(function (dom) { d.cookie = n + '=;path=/;max-age=0' + dom; });
+    });
   }
   function saveConsent(c) {
+    var old = readConsent() || {}, changed = !!old.statistics !== !!c.statistics || !!old.marketing !== !!c.marketing;
     c.v = 1; c.ts = new Date().toISOString();
     try { localStorage.setItem('vh_consent', JSON.stringify(c)); } catch (e) {}
     applyConsent(c); captureAttribution(); closeCC();
     if (!c.marketing) { try { sessionStorage.removeItem('vh_first_touch'); sessionStorage.removeItem('vh_last_touch'); } catch (e) {} }
-    if ((c.statistics || c.marketing) && w.vhLoadGTM) w.vhLoadGTM();
+    if (!c.statistics) clearCookies(/^_ga/);
+    if (!c.marketing) clearCookies(/^(_gcl|__oppref|__obref)/);
+    clearCookies(/^__oaiq_consent/); // alte Ablehnung im Pixel zurücksetzen, die Auswahl steht in vh_consent
+    // Läuft der Tag Manager schon, greift die neue Auswahl erst nach dem Neuladen vollständig
+    if (w.vhGTM && changed) { location.reload(); return; }
+    if ((c.statistics || c.marketing) && w.vhLoadGTM) w.vhLoadGTM(c);
     track('consent_update', { statistics: !!c.statistics, marketing: !!c.marketing });
   }
   function openCC(withPrefs) {

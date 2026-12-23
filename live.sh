@@ -1,6 +1,6 @@
 #!/bin/sh
 # Live-Seite für GitHub Pages bauen (aus dem letzten Commit) -> Ordner _live/
-# Aufruf: VH_FORM_KEY=<Web3Forms-Key> ./live.sh
+# Aufruf: ./live.sh
 set -e
 cd "$(dirname "$0")"; ROOT="$PWD"; T=$(mktemp -d)
 git archive HEAD | tar -x -C "$T"
