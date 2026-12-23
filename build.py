@@ -203,7 +203,7 @@ def header(active, contact='/kontakt/'):
     MAIL_ICO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>'
     prev = '' if LAUNCH else '<span class="topbar__preview" title="Vorschau, nicht im Suchindex">Vorschau</span>'
     return f'''<div class="topbar"><div class="wrap topbar__in">
- <p class="topbar__news">{prev}<a href="/newsletter/" data-cta="topbar_newsletter"><span class="topbar__ball" aria-hidden="true"></span><strong>Bleib am Ball:</strong> <span class="topbar__long">jede Woche die wichtigsten SEA-News per E-Mail</span><span class="topbar__short">wöchentliche SEA-News</span> <span aria-hidden="true">→</span></a></p>
+ <p class="topbar__news">{prev}<a href="/newsletter/" data-cta="topbar_newsletter"><span class="topbar__ball" aria-hidden="true"></span><strong>Bleib am Ball:</strong> <span class="topbar__long">zweimal im Monat die wichtigsten SEA-News per E-Mail</span><span class="topbar__short">SEA-News, 2x im Monat</span> <span aria-hidden="true">→</span></a></p>
  <div class="topbar__meta">
   <a class="topbar__link" href="tel:{PHONE}" data-cta="topbar_phone">{PHONE_ICO}<span>{PHONE_TXT}</span></a>
   <a class="topbar__link" href="mailto:{MAIL}" data-cta="topbar_mail">{MAIL_ICO}<span>{MAIL}</span></a>
@@ -545,10 +545,10 @@ def svc_ld(name, path, desc, extra=None):
 
 def nl_box(loc, sid='', compact=False):
     """Newsletter „Bleib am Ball“: Anmeldung direkt an Kit (Double-Opt-in)."""
-    pts = ['Die wichtigsten Neuerungen aus Google Ads, Microsoft Ads und ChatGPT-Werbung', 'Kurz eingeordnet: Was heißt das für deine Kampagnen?', 'Einmal pro Woche, kostenlos, jederzeit abbestellbar']
+    pts = ['Die wichtigsten Neuerungen aus Google Ads, Microsoft Ads und ChatGPT-Werbung', 'Kurz eingeordnet: Was heißt das für deine Kampagnen?', 'Zweimal im Monat, kostenlos, jederzeit abbestellbar']
     li = ''.join(f'<li>{CHECK}{t}</li>' for t in pts)
     return f'''<div class="nl grain{' nl--compact' if compact else ''}"{f' id="{sid}"' if sid else ''}><div><span class="eyebrow">Newsletter · Bleib am Ball</span>
- <h2>Die SEA-News der Woche, direkt in dein Postfach</h2>
+ <h2>Die wichtigsten SEA-News, direkt in dein Postfach</h2>
  <p>Was sich bei Google Ads und Co. geändert hat und was du jetzt tun solltest. Geschrieben von unserem Team, nicht von einem Newsbot.</p>
  <ul class="nl__list">{li}</ul></div>
  <form data-nl="{KIT_FORM}" data-loc="{loc}" novalidate>
@@ -1110,14 +1110,14 @@ def build_newsletter():
     arch += '</ol>'
     body = f'''<section class="hero grain page-hero"><div class="wrap" style="position:relative;z-index:1">
  <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">Newsletter</span></nav>
- <span class="eyebrow">Newsletter</span><h1>Bleib am Ball: die SEA-News der Woche</h1>
- <p class="lead">Google Ads, Microsoft Ads und Werbung in ChatGPT ändern sich ständig. Wir sagen dir einmal pro Woche, was davon für deine Kampagnen zählt.</p></div></section>
+ <span class="eyebrow">Newsletter</span><h1>Bleib am Ball: SEA-News zweimal im Monat</h1>
+ <p class="lead">Google Ads, Microsoft Ads und Werbung in ChatGPT ändern sich ständig. Wir sagen dir zweimal im Monat, was davon für deine Kampagnen zählt.</p></div></section>
 <section class="section" style="padding-top:48px"><div class="wrap">{nl_box('newsletter_page', sid='anmelden')}</div></section>
 <section class="section section--white" id="ausgaben"><div class="wrap">
  {sec_head('Archiv', 'Alle Ausgaben nach Kalenderwoche', 'Jede Ausgabe kannst du auch hier auf der Website nachlesen.')}
  {arch}</div></section>'''
     page('/newsletter/', dict(title='SEA-Newsletter „Bleib am Ball“ | Virtuelle Helden',
-                              desc='Der wöchentliche SEA-Newsletter von Virtuelle Helden: Neues zu Google Ads, Microsoft Ads und ChatGPT-Werbung, kurz eingeordnet. Mit Archiv nach Kalenderwoche.',
+                              desc='Der SEA-Newsletter von Virtuelle Helden, zweimal im Monat: Neues zu Google Ads, Microsoft Ads und ChatGPT-Werbung, kurz eingeordnet. Mit Archiv nach Kalenderwoche.',
                               crumbs=[('Newsletter', '/newsletter/')]), body, 'newsletter', '', sticky_cta=False)
 
 def build_newsletter_confirmed():
@@ -1126,7 +1126,7 @@ def build_newsletter_confirmed():
     body = f'''<section class="hero grain page-hero"><div class="wrap thanks" style="position:relative;z-index:1">
  <div class="thanks__icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
  <h1>Deine Anmeldung ist bestätigt.</h1>
- <p class="lead" style="margin-inline:auto">Schön, dass du dabei bist. Ab jetzt bekommst du „Bleib am Ball“ mit den SEA-News der Woche per E-Mail. Bis zur nächsten Ausgabe kannst du hier schon mal reinlesen.</p>
+ <p class="lead" style="margin-inline:auto">Schön, dass du dabei bist. Ab jetzt bekommst du zweimal im Monat „Bleib am Ball“ mit den wichtigsten SEA-News per E-Mail. Bis zur nächsten Ausgabe kannst du hier schon mal reinlesen.</p>
  <div class="btn-row" style="justify-content:center"><a class="btn" href="/news/{n['slug']}/" data-cta="newsletter_confirmed_latest">Neueste Ausgabe lesen {ARR}</a><a class="btn btn--ghost" href="/newsletter/#ausgaben" data-cta="newsletter_confirmed_archive">Alle Ausgaben</a></div>
 </div></section>'''
     page('/newsletter/bestaetigt/', dict(title='Anmeldung bestätigt | Virtuelle Helden', desc='Deine Anmeldung zum Newsletter „Bleib am Ball“ ist bestätigt.', robots='noindex, nofollow'),
@@ -1191,7 +1191,7 @@ ARTICLES = {
 <p>Das war unser SEA-Jahr 2026. Danke, dass du mitliest. Wir wünschen dir ruhige Feiertage und einen guten Start ins neue Jahr. Wenn du wissen willst, was die Änderungen für dein Konto bedeuten, <a href="/kontakt/">schreib uns kurz</a>.</p>''', 'christoph', ['Seit dem 17. August steuern Kampagnen mit knappem Budget genau auf deinen Ziel-CPA oder Ziel-ROAS zu. Veraltete Zielwerte können jetzt Geld kosten.', 'Neue DSA sind nur noch bis Januar 2027 möglich, ab Februar stellt Google automatisch um.', 'Display-Kampagnen ziehen in Demand Gen um. Der Umzug lässt sich nicht rückgängig machen.', 'ChatGPT Ads sind seit Ende August in Deutschland buchbar, Anzeigen im AI Mode gibt es hier noch nicht.', 'KI-Bilder und KI-Videos in Anzeigen solltest du jetzt erfassen und, wo nötig, kennzeichnen.'], []),
 
  'sea-news-kw-51-2026': ('''<p class="lead">Kurz vor Weihnachten war noch einmal viel los. Google ändert, wie Callouts in Suchanzeigen ausgespielt werden, kündigt eine Änderung bei Shopping-Geboten für Januar an und räumt bei AI Max auf. Bei ChatGPT Ads gibt es ein neues Anzeigenformat, und Google zeigt Anzeigen im AI Mode in zwei weiteren Ländern. Deutschland ist noch nicht dabei. Hier ist alles, was du wissen musst, mit unserer Einschätzung.</p>
-<nav class="toc" aria-label="Inhalt"><strong>Diese Woche</strong><ol><li><a href="#n1">Google Ads: Callouts und Sitenamen als Headline</a></li><li><a href="#n2">Google Ads: Smart Bidding Exploration für Shopping ab 18. Januar</a></li><li><a href="#n3">Google Ads: Vier Verbesserungen für AI Max</a></li><li><a href="#n4">Google Ads: Suchkampagnen per KI übersetzen (Beta)</a></li><li><a href="#n5">Google Ads: Neuer Bericht „Search insights“</a></li><li><a href="#n6">AI Mode: Anzeigen in Brasilien und Mexiko</a></li><li><a href="#n7">ChatGPT Ads: Button „Start chat“</a></li><li><a href="#n8">Nachtrag: Demand Gen Drop im Dezember</a></li><li><a href="#n9">Im Blick behalten: Shopping-Anzeigen im EWR</a></li></ol></nav>
+<nav class="toc" aria-label="Inhalt"><strong>In dieser Ausgabe</strong><ol><li><a href="#n1">Google Ads: Callouts und Sitenamen als Headline</a></li><li><a href="#n2">Google Ads: Smart Bidding Exploration für Shopping ab 18. Januar</a></li><li><a href="#n3">Google Ads: Vier Verbesserungen für AI Max</a></li><li><a href="#n4">Google Ads: Suchkampagnen per KI übersetzen (Beta)</a></li><li><a href="#n5">Google Ads: Neuer Bericht „Search insights“</a></li><li><a href="#n6">AI Mode: Anzeigen in Brasilien und Mexiko</a></li><li><a href="#n7">ChatGPT Ads: Button „Start chat“</a></li><li><a href="#n8">Nachtrag: Demand Gen Drop im Dezember</a></li><li><a href="#n9">Im Blick behalten: Shopping-Anzeigen im EWR</a></li></ol></nav>
 <div class="issue-items">
 <h2 id="n1">Google Ads: Callouts und Sitenamen können als Headline erscheinen</h2>
 <p>Google hat die Hilfeseite zu responsiven Suchanzeigen ergänzt. Dort steht jetzt: Bis zu ein <strong>Callout, der Sitename oder die Domain</strong> kann als Headline ausgespielt werden. Callouts können außerdem an den Anfang der Beschreibung rücken. Seit dem 19. Dezember gilt das laut Hilfe auch für automatisch erstellte (dynamische) Callouts.</p>
@@ -1251,7 +1251,7 @@ ARTICLES = {
    'ChatGPT Ads testen einen Button „Start chat“, der zu einem Agenten des Werbetreibenden führt.'],
   []),
  'sea-news-kw-48-2026': ('''<p class="lead">In der zweiten Novemberhälfte ging es vor allem um Gebote und Kosten. Microsoft erneuert seine automatischen Gebote, ChatGPT Ads stellt auf Kostenziele um, und Google passt zum Jahreswechsel die Länderzuschläge an. Dazu kommen mehr Transparenz bei ungültigen Klicks und eine neue Version des Google Ads Editors.</p>
-<nav class="toc" aria-label="Inhalt"><strong>Diese Woche</strong><ol><li><a href="#n1">Microsoft Advertising: Neue Modelle für automatische Gebote</a></li><li><a href="#n2">ChatGPT Ads: Kostenziele ersetzen Max Bid und Max CPC</a></li><li><a href="#n3">Google Ads: Länderzuschläge ändern sich ab 1. Januar 2027</a></li><li><a href="#n4">Google Ads: Neue Übersicht zu ungültigen Klicks</a></li><li><a href="#n5">Google Ads Editor 2.14: AI Max ist bei neuen Suchkampagnen aktiv</a></li></ol></nav>
+<nav class="toc" aria-label="Inhalt"><strong>In dieser Ausgabe</strong><ol><li><a href="#n1">Microsoft Advertising: Neue Modelle für automatische Gebote</a></li><li><a href="#n2">ChatGPT Ads: Kostenziele ersetzen Max Bid und Max CPC</a></li><li><a href="#n3">Google Ads: Länderzuschläge ändern sich ab 1. Januar 2027</a></li><li><a href="#n4">Google Ads: Neue Übersicht zu ungültigen Klicks</a></li><li><a href="#n5">Google Ads Editor 2.14: AI Max ist bei neuen Suchkampagnen aktiv</a></li></ol></nav>
 <div class="issue-items">
 <h2 id="n1">Microsoft Advertising: Neue Modelle für automatische Gebote</h2>
 <p>Microsoft hat am 18. November das nach eigenen Worten größte Update seiner Gebotsmodelle seit zehn Jahren vorgestellt. Laut Microsoft bringen die Strategien „Conversion-Wert maximieren“ und Ziel-ROAS damit im Schnitt <strong>10 % mehr Conversion-Wert pro Klick</strong> bei ähnlichem ROAS. Außerdem sollen sich die Gebote fast doppelt so schnell anpassen wie bisher.</p>
@@ -1260,9 +1260,9 @@ ARTICLES = {
 <p class="src">Quelle: <a href="https://about.ads.microsoft.com/en/blog/post/november-2026/building-the-next-generation-of-automated-bidding-at-microsoft-advertising" target="_blank" rel="noopener">Microsoft Advertising Blog</a></p>
 
 <h2 id="n2">ChatGPT Ads: Kostenziele ersetzen Max Bid und Max CPC</h2>
-<p>Seit dem 9. November kannst du im Ads Manager von OpenAI mit einem <strong>Ziel-CPA</strong> oder <strong>Ziel-CPC</strong> arbeiten. Die alten Obergrenzen Max Bid und Max CPC werden am <strong>1. Januar 2027</strong> eingestellt. Bestehende Kampagnen bekommen dann das passende Kostenziel. Die automatische Strategie „Maximize results“ heißt jetzt „Intelligent bidding“.</p>
-<div class="take"><strong>Unsere Einschätzung:</strong> Der Unterschied ist wichtig: Eine Obergrenze gilt für jedes einzelne Gebot, ein Zielwert nur im Durchschnitt. Einzelne Klicks können also teurer werden als dein Ziel. Stell deine Kampagnen am besten selbst vor dem Jahreswechsel um und leite das Ziel aus deinen bisherigen Kosten ab. Grundlagen: <a href="/news/werbung-in-chatgpt/">Werbung in ChatGPT</a>.</div>
-<p class="src">Quelle: <a href="https://www.seroundtable.com/openai-chatgpt-ads-bidding-options-42470.html" target="_blank" rel="noopener">Search Engine Roundtable</a></p>
+<p>Seit dem 9. November kannst du im Ads Manager von OpenAI mit einem <strong>Ziel-CPA</strong> oder <strong>Ziel-CPC</strong> arbeiten. Die alten Obergrenzen Max Bid und Max CPC werden laut OpenAI in der <strong>Woche ab dem 4. Januar 2027</strong> eingestellt. OpenAI rät, bestehende Kampagnen vorher im Ads Manager umzustellen. Die automatische Strategie „Maximize results“ heißt jetzt „Intelligent bidding“.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Der Unterschied ist wichtig: Eine Obergrenze gilt für jedes einzelne Gebot, ein Zielwert nur im Durchschnitt. Einzelne Klicks können also teurer werden als dein Ziel. Stell deine Kampagnen am besten selbst vor dem 4. Januar um und leite das Ziel aus deinen bisherigen Kosten ab. Grundlagen: <a href="/news/werbung-in-chatgpt/">Werbung in ChatGPT</a>.</div>
+<p class="src">Quelle: <a href="https://help.openai.com/en/articles/20001634-bidding-strategies-and-pricing-for-chatgpt-ads" target="_blank" rel="noopener">OpenAI Help Center</a>, <a href="https://www.seroundtable.com/openai-chatgpt-ads-bidding-options-42470.html" target="_blank" rel="noopener">Search Engine Roundtable</a></p>
 
 <h2 id="n3">Google Ads: Länderzuschläge ändern sich ab 1. Januar 2027</h2>
 <p>Google berechnet für Anzeigen in manchen Ländern einen Zuschlag. Zum Jahreswechsel ändern sich drei Sätze:</p>
@@ -1283,12 +1283,12 @@ ARTICLES = {
 </div>
 <p>Diese Ausgabe haben wir im Dezember 2026 nachträglich für das Archiv zusammengestellt. Wenn du wissen willst, was eine der Änderungen für dein Konto bedeutet, <a href="/kontakt/">schreib uns kurz</a>.</p>''', 'christoph',
   ['Microsoft erneuert seine Gebotsmodelle und meldet im Schnitt 10 % mehr Conversion-Wert pro Klick.',
-   'ChatGPT Ads: Max Bid und Max CPC enden am 1. Januar 2027. Ziel-CPA und Ziel-CPC ersetzen sie.',
+   'ChatGPT Ads: Max Bid und Max CPC enden in der Woche ab dem 4. Januar 2027. Ziel-CPA und Ziel-CPC ersetzen sie.',
    'Google-Zuschläge ab Januar: Frankreich und Italien 3 %, Türkei 2,25 %.',
    'Im Google Ads Editor 2.14 ist AI Max bei neuen Suchkampagnen voreingestellt.'],
   []),
  'sea-news-kw-46-2026': ('''<p class="lead">In der ersten Novemberhälfte drehte sich vieles um Voreinstellungen, die im Hintergrund aktiv werden. Performance Max sucht sich Videos und Bilder selbst, ChatGPT Ads passt Anzeigen automatisch an. Außerdem ändert Google den Umgang mit Kundendaten und verlangt im Merchant Center einen Passkey.</p>
-<nav class="toc" aria-label="Inhalt"><strong>Diese Woche</strong><ol><li><a href="#n1">Performance Max: Google sucht sich Videos und Bilder selbst</a></li><li><a href="#n2">ChatGPT Ads: Automatische Anpassungen sind voreingestellt</a></li><li><a href="#n3">Google Ads: Saisonale Anpassungen auch für Demand Gen</a></li><li><a href="#n4">Google Ads: Kundendaten ohne eigenes Hashing hochladen</a></li><li><a href="#n5">Merchant Center: Passkey für wichtige Änderungen nötig</a></li><li><a href="#n6">Google Shopping: Universal Cart startet in den USA</a></li></ol></nav>
+<nav class="toc" aria-label="Inhalt"><strong>In dieser Ausgabe</strong><ol><li><a href="#n1">Performance Max: Google sucht sich Videos und Bilder selbst</a></li><li><a href="#n2">ChatGPT Ads: Automatische Anpassungen sind voreingestellt</a></li><li><a href="#n3">Google Ads: Saisonale Anpassungen auch für Demand Gen</a></li><li><a href="#n4">Google Ads: Kundendaten ohne eigenes Hashing hochladen</a></li><li><a href="#n5">Merchant Center: Passkey für wichtige Änderungen nötig</a></li><li><a href="#n6">Google Shopping: Universal Cart startet in den USA</a></li></ol></nav>
 <div class="issue-items">
 <h2 id="n1">Performance Max: Google sucht sich Videos und Bilder selbst</h2>
 <p>In den Einstellungen zur Asset-Optimierung gibt es einen neuen Schalter für <strong>Videos aus anderen Quellen</strong>. Google sucht dann auf deinen Social-Media-Kanälen, deiner Landingpage und deinem verknüpften YouTube-Kanal nach passenden Videos, bis zu zehn pro Asset-Gruppe. Bei neuen Kampagnen ist das voreingestellt, bei bestehenden kann es automatisch aktiviert worden sein.</p>

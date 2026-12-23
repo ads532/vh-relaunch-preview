@@ -74,8 +74,8 @@ def compose(base):
     absolute = lambda t: t.replace('href="/', f'href="{base}/')
     li = lambda items: ''.join(f'<li style="margin:0 0 9px">{absolute(x)}</li>' for x in items)
     cover = os.path.splitext(n['cover'])[0] + '.jpg'   # JPG, weil Outlook kein WebP zeigt
-    intro = ('zum Jahresende gibt es statt der Wochenausgabe unseren Rückblick auf das SEA-Jahr.' if review else
-             'hier sind die SEA-News der Woche: kurz erklärt und mit unserer Einschätzung, was sie für deine Kampagnen bedeuten.')
+    intro = ('zum Jahresende gibt es statt der normalen Ausgabe unseren Rückblick auf das SEA-Jahr.' if review else
+             'hier sind die wichtigsten SEA-News der letzten zwei Wochen: kurz erklärt und mit unserer Einschätzung, was sie für deine Kampagnen bedeuten.')
     more = ''.join(f'<p style="margin:0 0 12px"><a href="{link(m["slug"])}" style="color:#0B747A;font-weight:600;text-decoration:none">{m["title"]}</a></p>'
                    for m in NEWS if m['slug'] != n['slug'])
     more = '</p>'.join(more.split('</p>')[:4]) + '</p>'
@@ -91,7 +91,7 @@ def compose(base):
                f'<ul style="margin:0 0 28px;padding-left:20px">{li(toc)}</ul>' if toc else '')
             + f'<p style="margin:0"><a class="vh-btn" href="{link(n["slug"])}" style="{BTN}">{"Ganzen Rückblick lesen" if review else "Ganze Ausgabe lesen"} &rarr;</a></p>{RULE}'
             f'<h2 style="margin:0 0 16px;font-size:19px;line-height:1.3;{HEAD}">Weitere aktuelle Beiträge</h2>{more}{RULE}'
-            f'<p style="margin:0">{"Einen guten Start ins neue Jahr" if review else "Bis nächste Woche"}<br><strong style="color:#13224A">Dein Team von Virtuelle Helden</strong></p>')
+            f'<p style="margin:0">{"Einen guten Start ins neue Jahr" if review else "Bis zur nächsten Ausgabe"}<br><strong style="color:#13224A">Dein Team von Virtuelle Helden</strong></p>')
     return dict(subject=n['title'], preview_text=re.split(r'(?<=[.!?]) ', n['teaser'])[0][:150], description=n['title'].split(':')[0], content=body)
 
 

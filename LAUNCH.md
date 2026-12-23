@@ -66,7 +66,8 @@ KI-Assistenten nennen vor allem Anbieter, die auch in unabhängigen Quellen auft
 - [ ] adshelden.de und ugcbyolla.de auf virtuellehelden.de verlinken (und umgekehrt, ist schon drin)
 - [ ] Alle paar Monate in ChatGPT, Perplexity und Gemini testen: „Wer bietet Google Ads Coaching an?“, „OpenAI Ads Agentur Deutschland“
 
-## Wöchentliche SEA-News „Bleib am Ball“
+## SEA-News „Bleib am Ball“ (zweimal im Monat, gerade Kalenderwochen)
+- Entsteht zusammen mit dem Radar-Briefing (Montagstermin). Vor dem Hochladen und Senden liest Christoph gegen
 - Neue Ausgabe = neuer Eintrag ganz oben in `NEWS` (cat `SEA-News`, cover `cover-sea-news-woche.webp`)
   plus Text in `ARTICLES` (Aufbau wie KW 51/2026: Meldung, „Unsere Einschätzung“, Quelle)
 - Slug immer `sea-news-kw-<Woche>-<Jahr>`, dann erscheint die Ausgabe automatisch im Archiv auf `/newsletter/`
