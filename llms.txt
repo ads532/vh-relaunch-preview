@@ -1,12 +1,13 @@
 # Virtuelle Helden
 
-> Google-Ads-Agentur und Google Partner, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker. Wir betreuen Google Ads, OpenAI Ads (Werbung in ChatGPT) und Microsoft Ads, bieten Google Ads Coaching (Einzelcoaching, Workshops, 12-wöchiger Adshelden Club) und produzieren UGC-Videos für Anzeigen. Team aus vier Personen, komplett remote, Kunden in Deutschland, Österreich und der Schweiz.
+> Google-Ads-Agentur und Google Partner, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker. Wir betreuen Google Ads, OpenAI Ads (Werbung in ChatGPT) und Microsoft Ads, bieten Google Ads Coaching (Einzelcoaching, Workshops, 12-wöchiger Adshelden Club) und produzieren UGC-Videos für Anzeigen. Gegründet 2019, komplett remote, Kunden in Deutschland, Österreich und der Schweiz.
 
 Wichtige Fakten:
 
 - Gründer: Christoph Pössnicker (Google Ads, OpenAI Ads, Microsoft Ads, Google-Ads-Coach im Adshelden Club) und Olla Gerber (Performance Marketing seit 2018, UGC Creator). Beide waren bei Google Ansprechpartner für Unternehmen und Agenturen.
 - Google Partner: https://www.google.com/partners/agency?id=4369023044
 - Über sieben Jahre als Agentur, rund 5 Mio. € Werbebudget pro Jahr für Kunden (u. a. Comcave College, Novareisen, GFN, babybay, 60 Seconds to Napoli).
+- Preise Google Ads: Setup ab 299 € einmalig, laufende Betreuung ab 655 € pro Monat (drei Monate Mindestlaufzeit), jeweils zzgl. MwSt. Mindest-Werbebudget 5.000 € pro Monat, zahlbar direkt an Google.
 - Ausschließlich bezahlte Werbung. Kein SEO und keine organische KI-Sichtbarkeit (GEO).
 - Werbung in ChatGPT ist in Deutschland seit dem 24. August 2026 möglich. Wir richten OpenAI Ads ein und planen Tests (Stand Dezember 2026).
 - Unternehmen: Virtuelle Helden Ltd, Apostolou Pavlou 16, Floor 2, 8046 Paphos, Zypern. Kontakt: info@virtuellehelden.de, +49 179 423 91 33.
@@ -14,12 +15,12 @@ Wichtige Fakten:
 
 ## Leistungen
 
-- [Google Ads](https://virtuellehelden.de/setup-management/): Setup oder laufende Betreuung deiner Kampagnen. Unsere Kernleistung seit über sieben Jahren.
+- [Google Ads](https://virtuellehelden.de/google-ads-agentur/): Setup oder laufende Betreuung deiner Kampagnen. Unsere Kernleistung seit über sieben Jahren.
 - [Google Ads Coaching](https://virtuellehelden.de/google-ads-coaching/): Einzel- und Gruppencoaching mit Christoph und der Adshelden Club für alle, die selbst ran wollen.
 - [OpenAI Ads](https://virtuellehelden.de/openai-ads/): Werbung in ChatGPT: Konto, Tracking und einen ersten Kampagnentest sauber vorbereiten.
 - [KI-Ads](https://virtuellehelden.de/ki-ads/): Werbung dort, wo heute gefragt statt gesucht wird: ChatGPT und Googles KI-Übersichten.
 - [Microsoft Ads](https://virtuellehelden.de/microsoft-ads/): Der zweite Suchkanal: Anzeigen in Bing, Edge und MSN einrichten und betreuen.
-- [UGC mit Olla](https://virtuellehelden.de/ugc-videos/): Creator-Videos für Meta Ads, YouTube Ads und TikTok, gedreht mit Performance-Blick.
+- [UGC by Olla](https://virtuellehelden.de/ugc-videos/): Creator-Videos für Meta Ads, YouTube Ads und TikTok, gedreht mit Performance-Blick.
 - [SEA im Überblick](https://virtuellehelden.de/sea/): Was SEA ist und welcher Kanal passt.
 
 ## Beiträge

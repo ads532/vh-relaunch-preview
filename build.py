@@ -28,8 +28,11 @@ BASE = os.environ.get('VH_BASE', '/vh-relaunch-preview')
 # -> indexierbar (robots index,follow), ohne Vorschau-Leiste, robots.txt für Suchmaschinen und KI-Crawler offen.
 LAUNCH = os.environ.get('VH_LAUNCH') == '1'
 OLLA = 'https://ugcbyolla.de/'
+VAT_ID = ''                  # USt-IdNr. der Ltd (CY…). Leer = Platzhalter in der Vorschau, im Live-Build entfällt der Abschnitt
+HOSTER = 'webhoster.de'      # Hoster für die Datenschutzerklärung
+PRICE_SETUP, PRICE_CARE, MIN_BUDGET = '299', '655', '5.000'   # Google Ads: ab-Preise in € (Setup einmalig, Betreuung pro Monat), Mindest-Werbebudget pro Monat. Preise netto
 STAND = 'Dezember 2026'      # Stand der Angaben zu KI-Werbekanälen
-UPDATED = '2026-12-20'       # dateModified für Seiten und Sitemap
+UPDATED = '2026-12-23'       # dateModified für Seiten und Sitemap
 
 _SIZES_FILE = os.path.join(ROOT, 'assets/img/web/_sizes.json')
 try: _SIZES = json.load(open(_SIZES_FILE))
@@ -51,6 +54,9 @@ def img(name, alt='', cls='', lazy=True, prio=False, extra=''):
     return f'<img src="{IMG}{name}{v}" alt="{html.escape(alt)}" width="{w}" height="{h}"{a}{load}{extra}>'
 
 E = html.escape
+def draft(h):
+    """Interne Hinweise und Platzhalter: nur in der Vorschau, nie im Live-Build."""
+    return '' if LAUNCH else h
 CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>'
 CHEV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
 ARR = '<span class="arr" aria-hidden="true">→</span>'
@@ -58,18 +64,18 @@ LARR = '<span aria-hidden="true">→</span>'
 
 # ------------------------------------------------------------------ Leistungen (eine Quelle für Navigation, Übersicht, Formular)
 SERVICES = [
-    dict(key='google-ads-betreuung', url='/setup-management/', name='Google Ads', short='Setup oder laufende Betreuung deiner Kampagnen. Unsere Kernleistung seit über sieben Jahren.', icon='illu-google-ads-management.webp', tag='Kernleistung'),
-    dict(key='openai-ads', url='/openai-ads/', name='OpenAI Ads', short='Werbung in ChatGPT: Konto, Tracking und einen ersten Kampagnentest sauber vorbereiten.', icon='illu-openai-ads.webp', tag='Neu in Deutschland'),
-    dict(key='microsoft-ads', url='/microsoft-ads/', name='Microsoft Ads', short='Der zweite Suchkanal: Anzeigen in Bing, Edge und MSN einrichten und betreuen.', icon='illu-microsoft-ads.webp', tag='Suchanzeigen'),
-    dict(key='coaching', url='/google-ads-coaching/', name='Google Ads Coaching', short='Einzel- und Gruppencoaching mit Christoph und der Adshelden Club für alle, die selbst ran wollen.', icon='illu-coaching.webp', tag='Selbst lernen'),
+    dict(key='google-ads-betreuung', url='/google-ads-agentur/', name='Google Ads', short='Setup oder laufende Betreuung deiner Kampagnen. Unsere Kernleistung seit über sieben Jahren.', icon='illu-google-ads-management.webp', tag='Kernleistung'),
+    dict(key='openai-ads', url='/openai-ads/', name='OpenAI Ads', short='Werbung in ChatGPT: Konto, Tracking und einen ersten Kampagnentest sauber vorbereiten.', icon='illu-openai-ads.webp', tag='Neu in Deutschland', points=['Eignung für dein Angebot prüfen', 'Conversion-Messung einrichten', 'Testplan mit klaren Kriterien']),
+    dict(key='microsoft-ads', url='/microsoft-ads/', name='Microsoft Ads', short='Der zweite Suchkanal: Anzeigen in Bing, Edge und MSN einrichten und betreuen.', icon='illu-microsoft-ads.webp', tag='Suchanzeigen', points=['Import aus Google Ads, dann nachschärfen', 'Ausrichtung nach Branche und Unternehmen', 'Gemeinsames Reporting mit Google Ads']),
+    dict(key='coaching', url='/google-ads-coaching/', name='Google Ads Coaching', short='Einzel- und Gruppencoaching mit Christoph und der Adshelden Club für alle, die selbst ran wollen.', icon='illu-coaching.webp', tag='Selbst lernen', points=['1:1, Gruppe oder 12-Wochen-Programm', 'Live per Video im eigenen Konto', 'Vorlagen und Hilfe zwischen den Terminen']),
     dict(key='ki-ads', url='/ki-ads/', name='KI-Ads', short='Werbung dort, wo heute gefragt statt gesucht wird: ChatGPT und Googles KI-Übersichten.', icon='illu-ki-sichtbarkeit.webp', tag='Überblick'),
-    dict(key='ugc', url='/ugc-videos/', name='UGC mit Olla', short='Creator-Videos für Meta Ads, YouTube Ads und TikTok, gedreht mit Performance-Blick.', icon='illu-sprechblase.webp', tag='Creator-Videos'),
+    dict(key='ugc', url='/ugc-videos/', name='UGC by Olla', short='Creator-Videos für Meta Ads, YouTube Ads und TikTok, gedreht mit Performance-Blick.', icon='illu-sprechblase.webp', tag='Creator-Videos', points=['Mehrere Hooks pro Video', 'Hoch- und Querformat', 'Rohmaterial inklusive']),
 ]
 SVC = {s['key']: s for s in SERVICES}
 SEA_MENU = ['google-ads-betreuung', 'openai-ads', 'microsoft-ads', 'coaching']
 FORM_OPTIONS = [('', 'Bitte wählen (optional)'), ('google-ads-setup', 'Google Ads Setup (einmalig)'), ('google-ads-betreuung', 'Google Ads Betreuung (laufend)'),
                 ('openai-ads', 'OpenAI Ads / Werbung in ChatGPT'), ('microsoft-ads', 'Microsoft Ads'), ('ki-ads', 'KI-Ads (Werbung in KI-Antworten)'),
-                ('coaching', 'Google Ads Coaching'), ('ugc', 'UGC-Videos mit Olla'), ('unsicher', 'Weiß ich noch nicht')]
+                ('coaching', 'Google Ads Coaching'), ('ugc', 'UGC-Videos (UGC by Olla)'), ('unsicher', 'Weiß ich noch nicht')]
 GP_URL = 'https://www.google.com/partners/agency?id=4369023044'
 def gp_badge(cls=''):
     return f'<a class="gp-badge {cls}" href="{GP_URL}" target="_blank" rel="noopener" data-outbound="google_partner"><img src="{IMG}google-partner-badge.svg" alt="Google Partner" width="152" height="146" loading="lazy"><span class="sr-only"> (Profil bei Google öffnen)</span></a>'
@@ -77,7 +83,7 @@ def gp_badge(cls=''):
 # ------------------------------------------------------------------ Kundenstimmen (Quelle: virtuellehelden.de / adshelden.de)
 QUOTES = {
     'sascha': ('Wir konnten die Performance unserer Paid-Search-Kampagnen durch die Zusammenarbeit mit Virtuelle Helden signifikant verbessern. Die mittlerweile mehrjährige Zusammenarbeit ist geprägt durch ein hohes Maß an gegenseitigem Vertrauen. Wir fühlen uns mit unserem Google-Ads-Account hier 100 % gut aufgehoben.', 'Sascha', 'Comcave College · Weiterbildung', 'kunde-sascha-comcave.webp'),
-    'stefan': ('Wir arbeiten mittlerweile über zwei Jahre erfolgreich mit Christoph und den Virtuellen Helden zusammen. Die Aufbereitung der Google-Kampagnen, das Consulting, die Keyword-Optimierung und das Reporting sind immer auf einem top professionellen Niveau. Wir haben auch gute Erfolge erzielt, was in der Reisebranche nicht immer ganz einfach ist.', 'Stefan', 'Novareisen · Reisebranche', 'kunde-stefan-novareisen.webp'),
+    'stefan': ('Wir arbeiten mittlerweile über zwei Jahre erfolgreich mit Christoph und Virtuelle Helden zusammen. Die Aufbereitung der Google-Kampagnen, das Consulting, die Keyword-Optimierung und das Reporting sind immer auf einem top professionellen Niveau. Wir haben auch gute Erfolge erzielt, was in der Reisebranche nicht immer ganz einfach ist.', 'Stefan', 'Novareisen · Reisebranche', 'kunde-stefan-novareisen.webp'),
     'sue': ('Sehr angenehme und persönliche Zusammenarbeit. Das Team von Virtuelle Helden begleitet uns schon seit der Gründung. Das Coaching war extrem wertvoll, somit konnten wir intern unsere Expertise erweitern und ausbauen.', 'Sue', '60 Seconds to Napoli · Gastronomie', 'kunde-sue-60-seconds.webp'),
     'robin': ('Mit dem Coaching von Virtuelle Helden gelingt der Einstieg in Google Ads um ein Vielfaches schneller und qualitativer. Das Coaching wird flexibel an individuelle Ziele, Bedürfnisse und Fortschritte angepasst. Die jahrelange Erfahrung ist Gold wert.', 'Robin', 'Olai Interactive · Webdesign-Agentur', 'kunde-robin-olai.webp'),
     'gilian': ('Die Zusammenarbeit mit Christoph war nicht nur fachlich eine große Bereicherung, sondern auch menschlich. Er war jederzeit ansprechbar, hat uns mit viel Geduld begleitet und war mehr als „nur“ ein externer Experte. Dank ihm konnten wir unsere Ergebnisse verbessern und selbst viel dazulernen.', 'Gilian Helstone Endriss', 'Bildungsdienstleister', 'kunde-gilian-endriss.webp'),
@@ -116,7 +122,7 @@ def logos(items=LOGOS + LOGOS_MORE, title='Unternehmen, die mit uns arbeiten ode
 
 COOKIE_BANNER = '''<div class="cc" id="cc" role="dialog" aria-labelledby="cc-title" aria-describedby="cc-text" hidden>
  <h2 class="cc__title" id="cc-title">Cookies &amp; Datenschutz</h2>
- <p class="cc__text" id="cc-text">Notwendige Cookies brauchen wir, damit die Seite funktioniert. Mit deiner Zustimmung nutzen wir außerdem Statistik (Google Analytics) und Marketing (Google Ads, Microsoft Ads), um zu messen, welche Werbung ankommt. Ändern kannst du das jederzeit unter „Cookie-Einstellungen“ im Footer. Mehr dazu in der <a href="https://virtuellehelden.de/datenschutz/">Datenschutzerklärung</a>.</p>
+ <p class="cc__text" id="cc-text">Notwendige Cookies brauchen wir, damit die Seite funktioniert. Mit deiner Zustimmung nutzen wir außerdem Statistik (Google Analytics) und Marketing (Google Ads, Microsoft Ads), um zu messen, welche Werbung ankommt. Ändern kannst du das jederzeit unter „Cookie-Einstellungen“ im Footer. Mehr dazu in der <a href="/datenschutz/">Datenschutzerklärung</a>.</p>
  <div class="cc__prefs" id="cc-prefs" hidden>
   <label class="cc__opt"><input type="checkbox" checked disabled><span><b>Notwendig</b><small>Grundfunktionen wie Navigation und deine Cookie-Auswahl. Immer aktiv.</small></span></label>
   <label class="cc__opt"><input type="checkbox" name="statistics"><span><b>Statistik</b><small>Anonyme Auswertung, wie die Seite genutzt wird (Google Analytics).</small></span></label>
@@ -130,11 +136,11 @@ COOKIE_BANNER = '''<div class="cc" id="cc" role="dialog" aria-labelledby="cc-tit
  </div>
 </div>'''
 
-# Google Tag Manager (nur im Live-Build). Consent Mode v2 wird vorher auf "abgelehnt" gesetzt,
-# GA4 und Google-Ads-Tags im Container respektieren das automatisch.
+# Google Tag Manager (nur im Live-Build): wird erst geladen, wenn Statistik oder Marketing erlaubt ist
+# (site.js ruft vhLoadGTM() nach der Auswahl im Banner auf). Consent Mode v2 steuert die einzelnen Tags.
 GTM_HEAD = f"""
-<script>(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);}})(window,document,'script','dataLayer','{GTM_ID}');</script>"""
-GTM_BODY = f'<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>\n'
+<script>window.vhLoadGTM=function(){{if(window.vhGTM)return;window.vhGTM=1;(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);}})(window,document,'script','dataLayer','{GTM_ID}');}};
+try{{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c&&(c.statistics||c.marketing))vhLoadGTM();}}catch(e){{}}</script>"""
 
 # ------------------------------------------------------------------ Grundgerüst
 def head(m, path):
@@ -182,15 +188,14 @@ try{{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c){{gtag('consent',
 <meta name="twitter:title" content="{E(m.get('ogtitle', title))}">
 <meta name="twitter:description" content="{E(desc)}">
 <link rel="icon" type="image/png" href="{IMG}favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Launch: Schriften lokal hosten (DSGVO), statt Google Fonts zu laden -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css">
 {ldh}
 </head>'''
 
-def header(active):
-    sea = [SVC[k] for k in SEA_MENU]
+def header(active, contact='/kontakt/'):
+    sea = [SVC[k] for k in SEA_MENU if k != 'coaching']  # Coaching steht als eigener Punkt in der Hauptnavigation
     drop = ''.join(f'<a href="{s["url"]}"><strong>{s["name"]}</strong><small>{s["short"]}</small></a>' for s in sea)
     msub = ''.join(f'<li class="sub"><a href="{s["url"]}">{s["name"]}</a></li>' for s in sea)
     def cur(k): return ' aria-current="page"' if active == k else ''
@@ -212,6 +217,7 @@ def header(active):
    <ul class="nav__list">
     <li class="has-drop"><button class="nav__link" type="button" aria-expanded="false" aria-controls="drop-sea"{' aria-current="page"' if active == 'sea' else ''}>SEA {CHEV}</button>
      <div class="drop" id="drop-sea">{drop}<a class="drop__all" href="/sea/"><strong>Was ist SEA? Alle Kanäle im Überblick →</strong></a></div></li>
+    <li><a class="nav__link" href="/google-ads-coaching/"{cur('coaching')}>Coaching</a></li>
     <li><a class="nav__link" href="/ki-ads/"{cur('ki-ads')}>KI-Ads</a></li>
     <li><a class="nav__link" href="/ugc-videos/"{cur('ugc')}>UGC</a></li>
     <li><a class="nav__link" href="/ueber-uns/"{cur('ueber-uns')}>Über uns</a></li>
@@ -219,14 +225,14 @@ def header(active):
     <li><a class="nav__link" href="/news/"{cur('news')}>News</a></li>
    </ul>
   </nav>
-  <a class="btn btn--sm nav__cta" href="/kontakt/" data-cta="header">Kontakt</a>
+  <a class="btn btn--sm nav__cta" href="{contact}" data-cta="header">Kontakt</a>
   <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menü öffnen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
  </div>
  <nav class="mnav" id="mnav" aria-label="Mobile Navigation"><div class="wrap"><ul>
   <li><a href="/sea/">SEA</a></li>{msub}
-  <li><a href="/ki-ads/">KI-Ads</a></li><li><a href="/ugc-videos/">UGC</a></li>
+  <li><a href="/google-ads-coaching/">Coaching</a></li><li><a href="/ki-ads/">KI-Ads</a></li><li><a href="/ugc-videos/">UGC</a></li>
   <li><a href="/ueber-uns/">Über uns</a></li><li><a href="/referenzen/">Referenzen</a></li><li><a href="/news/">News</a></li></ul>
-  <a class="btn" href="/kontakt/" data-cta="mobile_menu">Kontakt {ARR}</a></div></nav>
+  <a class="btn" href="{contact}" data-cta="mobile_menu">Kontakt {ARR}</a></div></nav>
 </header>'''
 
 def footer():
@@ -247,7 +253,7 @@ def footer():
     <li>Virtuelle Helden Ltd<br>Apostolou Pavlou 16, Floor 2<br>8046 Paphos, Zypern</li></ul></div>
   </div>
   <div class="foot__bottom"><span>© 2026 Virtuelle Helden Ltd</span>
-   <span><a href="/impressum/">Impressum</a> · <a href="https://virtuellehelden.de/datenschutz/">Datenschutz</a> · <button type="button" class="linklike" data-cc-open>Cookie-Einstellungen</button></span></div>
+   <span><a href="/impressum/">Impressum</a> · <a href="/datenschutz/">Datenschutz</a> · <button type="button" class="linklike" data-cc-open>Cookie-Einstellungen</button></span></div>
  </div>
 </footer>'''
 
@@ -257,7 +263,7 @@ def sticky(label='Kontakt', href='/kontakt/'):
 def page(path, m, body, page_type, active='', sticky_cta=True, sticky_label='Kontakt', sticky_href='/kontakt/'):
     fl = faq_ld(body)  # FAQPage-Daten aus den sichtbaren Fragen (gleiche Funktion baut die englische Fassung)
     if fl: m = dict(m, ld=m.get('ld', []) + [fl])
-    out = head(m, path) + f'\n<body data-page="{page_type}"{" class=\"has-sticky\"" if sticky_cta else ""}>\n' + (GTM_BODY if LAUNCH else '') + '<a class="sr-only" href="#main">Zum Inhalt springen</a>\n' + header(active) + f'\n<main id="main">{body}</main>\n' + footer()
+    out = head(m, path) + f'\n<body data-page="{page_type}"{" class=\"has-sticky\"" if sticky_cta else ""}>\n' + '<a class="sr-only" href="#main">Zum Inhalt springen</a>\n' + header(active, sticky_href) + f'\n<main id="main">{body}</main>\n' + footer()
     if sticky_cta: out += sticky(sticky_label, sticky_href)
     out += COOKIE_BANNER
     out = out.replace('__PATH__', path)
@@ -327,7 +333,7 @@ def lead_form(preselect='', fid='anfrage-form'):
   <div class="field"><label for="{fid}-leistung">Gewünschte Leistung <span class="opt">(optional)</span></label><select id="{fid}-leistung" name="leistung">{opts}</select></div>
  </div>
  <button class="btn btn--navy" type="submit">Anfrage senden {ARR}</button>
- <p class="privacy">Wir nutzen deine Angaben nur, um deine Anfrage zu beantworten. Mehr dazu in der <a href="https://virtuellehelden.de/datenschutz/">Datenschutzerklärung</a>.</p>
+ <p class="privacy">Wir nutzen deine Angaben nur, um deine Anfrage zu beantworten. Mehr dazu in der <a href="/datenschutz/">Datenschutzerklärung</a>.</p>
 </form>'''
 
 def booking_widget():
@@ -345,21 +351,24 @@ def contact_section(preselect='', title='Lass uns über dein Vorhaben sprechen',
  {sec_head('Kontakt', title, lead)}
  <div class="contact">
   <div class="card card--elev"><h3>Erstgespräch vereinbaren</h3>
-   <p>30 Minuten per Video mit jemandem aus unserem Team. Wir schauen uns deine Situation an und sagen dir ehrlich, ob und wie wir helfen können.</p>
+   <p>30 Minuten per Video mit jemandem aus unserem Team. Wir schauen uns deine Situation an und sagen dir ehrlich, ob und wie wir helfen können. Du buchst direkt in Christophs Kalender, die Zeiten siehst du in deiner Zeitzone.</p>
    {booking_widget()}
    <div class="or">oder direkt</div>
    <div class="contact-direct"><a href="tel:{PHONE}" data-cta="contact_phone">{PHONE_TXT}</a><a href="mailto:{MAIL}" data-cta="contact_mail">{MAIL}</a></div>
   </div>
   <div class="card card--elev" id="anfrage"><h3>Anfrage senden</h3>
-   <p>Drei Pflichtfelder, mehr brauchen wir nicht. Du bekommst eine Antwort von uns persönlich.</p>
+   <p>Drei Pflichtfelder, mehr brauchen wir nicht. Wir antworten dir persönlich, innerhalb von zwei Werktagen per E-Mail.</p>
    {lead_form(preselect)}
   </div>
- </div></div></section>'''
+ </div>
+ <h3 style="margin:var(--s7) 0 var(--s4)">Wie es danach weitergeht</h3>
+ {steps([('Rückmeldung', 'Beim Termin kommt die Bestätigung mit dem Video-Link gleich per E-Mail. Auf eine Anfrage antworten wir innerhalb von zwei Werktagen.'), ('Gespräch', 'Wo stehst du, was ist dein Ziel, was läuft schon? Ein bestehendes Google-Ads-Konto schauen wir uns kostenlos an.'), ('Empfehlung', 'Du bekommst eine ehrliche Einschätzung und, wenn es für beide passt, ein individuelles Angebot.')], 'steps--3')}
+</div></section>'''
 
 # Stand der Werbemöglichkeiten in KI-Umgebungen (Deutschland). Vor Launch erneut prüfen.
 KI_CHANNELS = [
     ('live', 'Live in Deutschland', 'ChatGPT', 'OpenAI Ads', 'Seit dem 24. August 2026 zeigt ChatGPT auch in Deutschland Anzeigen, gekennzeichnet unter der Antwort. Buchbar über den Ads Manager von OpenAI, auch ohne Agentur.', '/openai-ads/', 'Zu OpenAI Ads'),
-    ('live', 'Live in Deutschland', 'Google: KI-Übersichten', 'Google Ads', 'Deine Such-, Shopping- und Performance-Max-Anzeigen können über und unter den KI-Übersichten erscheinen. Anzeigen direkt in der Übersicht gibt es bisher nur auf Englisch in ausgewählten Ländern.', '/setup-management/', 'Zu Google Ads'),
+    ('live', 'Live in Deutschland', 'Google: KI-Übersichten', 'Google Ads', 'Deine Such-, Shopping- und Performance-Max-Anzeigen können über und unter den KI-Übersichten erscheinen. Anzeigen direkt in der Übersicht gibt es bisher nur auf Englisch in ausgewählten Ländern.', '/google-ads-agentur/', 'Zu Google Ads'),
     ('soon', 'Noch nicht in DE', 'Google AI Mode', 'Google Ads', 'Im KI-Modus der Google-Suche zeigt Google Anzeigen bisher in den USA und einigen weiteren Ländern, jeweils auf Englisch. Für Deutschland gibt es noch keinen Termin. Gebucht wird später voraussichtlich über Google Ads.', '', ''),
     ('soon', 'Offen', 'Gemini-App', 'noch kein Angebot', 'In der Gemini-App gibt es bisher keine Werbung. Google baut dafür aber ein eigenes Werbeteam auf. Wir beobachten das und melden uns, sobald es konkret wird.', '', ''),
 ]
@@ -392,7 +401,7 @@ def svc_card(s, extra=''):
 
 def services_block(h_tag='h2'):
     ga, ki = SVC['google-ads-betreuung'], SVC['ki-ads']
-    rest = ''.join(svc_card(SVC[k]) for k in ['openai-ads', 'microsoft-ads', 'coaching', 'ugc'])
+    rest = ''.join(svc_card(SVC[k], '<ul class="card__list">' + ''.join(f'<li>{p}</li>' for p in SVC[k]['points']) + '</ul>') for k in ['openai-ads', 'microsoft-ads', 'coaching', 'ugc'])
     return f'''<div class="svc-feature">
  <a class="card card--link card--ads" href="{ga['url']}" data-cta="service_feature_google">{img(ga['icon'], '', cls='card__icon')}<span class="tag">Kernleistung</span>
   <h3>Google Ads</h3><p>Wir bauen dein Konto sauber auf oder übernehmen die laufende Betreuung. Mit Tracking, das zeigt, welche Klicks Anfragen bringen, und Ansprechpartnern, die selbst in deinem Konto arbeiten.</p>
@@ -405,7 +414,7 @@ def services_block(h_tag='h2'):
 </div>
 <div class="grid grid--4" style="margin-top:var(--s5)">{rest}</div>
 <div class="quickfind"><span>Direkt zu:</span>
- <a class="chip" href="/setup-management/#setup">Google Ads Setup</a><a class="chip" href="/setup-management/#betreuung">Google Ads Betreuung</a>
+ <a class="chip" href="/google-ads-agentur/#setup">Google Ads Setup</a><a class="chip" href="/google-ads-agentur/#betreuung">Google Ads Betreuung</a>
  <a class="chip" href="/sea/">Was ist SEA?</a><a class="chip" href="/google-ads-coaching/#adshelden-club">Adshelden Club</a></div>'''
 
 # Beiträge: neueste zuerst. 'date' = Veröffentlichung, 'mod' = letzte inhaltliche Prüfung.
@@ -499,7 +508,7 @@ PERSON_CHR = {"@type": "Person", "@id": CHR_ID, "name": "Christoph Pössnicker",
               "description": "Ehemaliger Google-Mitarbeiter, Mitgründer von Virtuelle Helden und Coach im Adshelden Club. Betreut Google Ads, Microsoft Ads und OpenAI Ads.",
               "url": DOMAIN + "/ueber-uns/", "image": DOMAIN + IMG + "christoph-poessnicker-google-ads.webp",
               "knowsAbout": ["Google Ads", "Google Ads Coaching", "Microsoft Advertising", "OpenAI Ads", "Werbung in ChatGPT", "Performance Max", "Conversion-Tracking"],
-              "sameAs": [CLUB]}
+              "sameAs": ["https://www.linkedin.com/in/cpoessnicker/", CLUB]}
 PERSON_OLLA = {"@type": "Person", "@id": OLLA_ID, "name": "Olla Gerber", "alternateName": "Olga Gerber",
                "jobTitle": "Gründerin, Performance Marketing und UGC Creator", "worksFor": {"@id": ORG_ID},
                "description": "Ehemalige Google-Mitarbeiterin, Mitgründerin von Virtuelle Helden. Plant seit 2018 Kampagnen und produziert UGC-Videos für Anzeigen.",
@@ -511,16 +520,16 @@ ORG_LD = {"@context": "https://schema.org", "@type": ["ProfessionalService", "Or
           "address": {"@type": "PostalAddress", "streetAddress": "Apostolou Pavlou 16, Floor 2", "postalCode": "8046", "addressLocality": "Paphos", "addressCountry": "CY"},
           "logo": DOMAIN + IMG + "virtuelle-helden-logo.png", "image": DOMAIN + IMG + "og-virtuelle-helden.jpg",
           "email": "info@virtuellehelden.de", "telephone": "+491794239133",
-          "description": "Google-Ads-Agentur und Google Partner, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker. Betreut Google Ads, OpenAI Ads (Werbung in ChatGPT) und Microsoft Ads, bietet Google Ads Coaching und produziert UGC-Videos für Anzeigen. Team aus vier Personen, Kunden im DACH-Raum.",
+          "description": "Google-Ads-Agentur und Google Partner, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker. Betreut Google Ads, OpenAI Ads (Werbung in ChatGPT) und Microsoft Ads, bietet Google Ads Coaching und produziert UGC-Videos für Anzeigen. Gegründet 2019, Kunden im DACH-Raum.",
           "slogan": "Persönlich, unkompliziert, zielorientiert.",
-          "founder": [{"@id": OLLA_ID}, {"@id": CHR_ID}], "numberOfEmployees": {"@type": "QuantitativeValue", "value": 4},
+          "founder": [{"@id": OLLA_ID}, {"@id": CHR_ID}], "foundingDate": "2019",
           "areaServed": [{"@type": "Country", "name": "Deutschland"}, {"@type": "Country", "name": "Österreich"}, {"@type": "Country", "name": "Schweiz"}],
           "availableLanguage": ["de", "en"],
           "knowsAbout": ["Google Ads", "Google Ads Coaching", "OpenAI Ads", "Werbung in ChatGPT", "KI-Ads", "Microsoft Advertising", "SEA", "Performance Max", "Conversion-Tracking", "UGC-Videos"],
           "award": "Google Partner",
           "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Leistungen", "itemListElement": [
               {"@type": "Offer", "itemOffered": {"@type": "Service", "name": n, "url": DOMAIN + u}} for n, u in [
-                  ("Google Ads Setup und Betreuung", "/setup-management/"), ("OpenAI Ads (Werbung in ChatGPT)", "/openai-ads/"),
+                  ("Google Ads Setup und Betreuung", "/google-ads-agentur/"), ("OpenAI Ads (Werbung in ChatGPT)", "/openai-ads/"),
                   ("Microsoft Ads", "/microsoft-ads/"), ("Google Ads Coaching", "/google-ads-coaching/"),
                   ("KI-Ads (Werbung in KI-Antworten)", "/ki-ads/"), ("UGC-Videos für Anzeigen", "/ugc-videos/")]]},
           "sameAs": [GP_URL, "https://www.instagram.com/virtuellehelden/"]}
@@ -547,7 +556,7 @@ def nl_box(loc, sid='', compact=False):
   <label for="nl-{loc}-mail">E-Mail-Adresse</label><input type="email" id="nl-{loc}-mail" name="email_address" autocomplete="email" inputmode="email" required placeholder="name@firma.de">
   <button class="btn" type="submit">Kostenlos anmelden {ARR}</button>
   <p class="nl__msg" role="status" aria-live="polite" hidden></p>
-  <p class="privacy">Du bekommst zuerst eine E-Mail zur Bestätigung. Versand über Kit, Abmeldung jederzeit mit einem Klick. Mehr in der <a href="https://virtuellehelden.de/datenschutz/">Datenschutzerklärung</a>.</p>
+  <p class="privacy">Du bekommst zuerst eine E-Mail zur Bestätigung. Versand über Kit, Abmeldung jederzeit mit einem Klick. Mehr in der <a href="/datenschutz/">Datenschutzerklärung</a>.</p>
  </form></div>'''
 
 def glance(title, rows):
@@ -555,12 +564,11 @@ def glance(title, rows):
     dl = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in rows)
     return f'<div class="glance"><h2 class="glance__title">{title}</h2><dl>{dl}</dl></div>'
 
-# Abgrenzung "kein SEO / kein GEO": gemeinsame Antworten, auf Startseite, SEA- und KI-Ads-Seite genutzt
+# Abgrenzung "kein SEO / kein GEO": FAQ_NO_SEO nur auf der Startseite, FAQ_KI_VS_GEO nur auf der KI-Ads-Seite (nicht wiederholen)
 FAQ_NO_SEO = ('Macht ihr auch SEO oder KI-Sichtbarkeit im organischen Sinne (GEO)?', '<p>Nein. Wir machen ausschließlich <strong>bezahlte Werbung</strong>: Google Ads, OpenAI Ads, Microsoft Ads und weitere Werbeformen in KI-Umgebungen. Suchmaschinenoptimierung (SEO) und die Optimierung dafür, in KI-Antworten organisch genannt zu werden (oft GEO genannt), bieten wir nicht an.</p>')
 FAQ_KI_VS_GEO = ('Was ist der Unterschied zwischen KI-Ads und GEO?', '<p>Bei <strong>KI-Ads</strong> bezahlst du dafür, dass deine Anzeige gekennzeichnet neben oder unter einer KI-Antwort erscheint, etwa in ChatGPT oder bei Googles KI-Übersichten. Du steuerst Budget, Zielgruppe und Anzeigentext selbst und siehst genau, was es bringt.</p><p>Bei <strong>GEO</strong> (Generative Engine Optimization) geht es darum, dass die KI dich in ihrer Antwort von sich aus erwähnt. Das läuft über Inhalte, Website und Erwähnungen im Netz und lässt sich nicht kaufen. Das ist nicht unser Bereich, wir konzentrieren uns auf die bezahlte Seite.</p>')
 FAQ_HOME = [
     FAQ_NO_SEO,
-    FAQ_KI_VS_GEO,
     ('Was heißt eigentlich SEA?', '<p>SEA steht für Search Engine Advertising, also bezahlte Anzeigen in Suchmaschinen. Du kennst sie als die Einträge mit dem Hinweis „Gesponsert“ über und unter den Suchergebnissen. Inzwischen gehören für uns auch Anzeigen in KI-Assistenten wie ChatGPT dazu, weil sie nach demselben Prinzip funktionieren: Jemand hat eine Frage, und du bist mit der passenden Antwort da. <a href="/sea/">Mehr zu SEA</a></p>'),
     ('Gibt es schon Werbung in Gemini?', '<p>In der Gemini-App bisher nicht (Stand Dezember 2026). Google bereitet Anzeigen dort vor, einen Termin gibt es aber noch nicht. Schon heute erscheinen Google-Ads-Anzeigen über und unter den KI-Übersichten in der Google-Suche. Den aktuellen Stand fassen wir auf der Seite <a href="/ki-ads/">KI-Ads</a> zusammen.</p>'),
     ('Bietet ihr Google Ads Coaching an?', '<p>Ja. Christoph Pössnicker, ehemals bei Google, gibt <a href="/google-ads-coaching/">Google Ads Coaching</a> als Einzelcoaching, als Gruppen-Workshop und im 12-wöchigen Adshelden Club. Gearbeitet wird immer im eigenen Konto, remote per Video.</p>'),
@@ -573,11 +581,16 @@ FAQ_HOME = [
 # =================================================================== SEITEN
 def build_home():
     body = hero(
-        'Performance Marketing für <span class="hl">Suche und KI</span>',
-        'Wir bringen deine Anzeigen dorthin, wo deine Kunden fragen: in die Google-Suche, zu Microsoft und neuerdings auch in ChatGPT. Persönlich betreut von einem erfahrenen Expertenteam.',
-        'Google Ads Agentur · Performance Marketing', duo(gp=True), secondary=('SEA-Leistungen ansehen', '/sea/'),
+        'Deine Anzeigen in Google, Microsoft und <span class="hl">ChatGPT</span>',
+        'Für Unternehmen, Selbstständige und Agenturen in Deutschland, Österreich und der Schweiz: Wir bringen deine Anzeigen dorthin, wo deine Kunden fragen. Persönlich betreut von einem erfahrenen Expertenteam.',
+        'Google Ads Agentur · Performance Marketing', duo(gp=True), secondary=('Leistungen ansehen', '#leistungen'),
         trust=['Gegründet von Ex-Googlern', 'Über 7 Jahre Erfahrung als Agentur'])
     body += logos()
+    paths = [('Für dich gemacht', 'Wir übernehmen deine Kampagnen', 'Setup oder laufende Betreuung in Google Ads, Microsoft Ads und ChatGPT. Du kümmerst dich um dein Geschäft.', '/google-ads-agentur/', 'So betreuen wir dich', 'google-ads-betreuung', 'Betreuung anfragen'),
+             ('Selbst lernen', 'Du lernst es selbst', 'Coaching mit Christoph im eigenen Konto: einzeln, in der Gruppe oder zwölf Wochen im Adshelden Club.', '/google-ads-coaching/', 'Zum Coaching', 'coaching', 'Coaching anfragen'),
+             ('Creator-Videos', 'Du brauchst Videos', 'Olla dreht UGC-Videos für deine Anzeigen auf Meta, YouTube und TikTok, mit mehreren Einstiegen zum Testen.', '/ugc-videos/', 'Zu den UGC-Videos', 'ugc', 'Videos anfragen')]
+    pc = ''.join(f'<div class="card card--elev path"><span class="tag">{t}</span><h3>{h}</h3><p>{p}</p><div class="path__links"><a class="btn btn--sm" href="{u}" data-cta="path_{k}">{l} {ARR}</a><a class="link-arrow" href="/kontakt/?leistung={k}" data-cta="path_{k}_anfrage">{c}</a></div></div>' for t, h, p, u, l, k, c in paths)
+    body += f'<section class="section section--tight" id="wege"><div class="wrap">{sec_head("Dein Weg", "Wobei können wir dir helfen?")}<div class="grid grid--3">{pc}</div></div></section>'
     body += f'''<section class="section" id="leistungen"><div class="wrap">
  {sec_head('Leistungen', 'Unsere Superkräfte', 'Die Basis ist das, was wir seit Jahren jeden Tag machen: Suchanzeigen, die sich rechnen. Neu dazugekommen ist Werbung dort, wo Menschen heute eine KI fragen.')}
  {services_block()}
@@ -586,7 +599,7 @@ def build_home():
  <div class="team__photo">{img('olla-christoph-virtuelle-helden.webp', 'Olla und Christoph, die Gründer von Virtuelle Helden')}
   <div class="team__sticker">Persönlich, unkompliziert, zielorientiert.<span>Unser Motto seit Tag eins</span></div></div>
  <div><span class="eyebrow">Über uns</span><h2>Hi, wir sind Virtuelle Helden</h2>
-  <p class="lead">Gegründet haben uns Olla und Christoph, die beide bei Google Unternehmen und Agenturen bei ihren Kampagnen betreut haben. Seit über sieben Jahren machen wir das unter eigenem Namen, heute als Team aus vier Leuten.</p>
+  <p class="lead">Gegründet haben uns Olla und Christoph, die beide bei Google Unternehmen und Agenturen bei ihren Kampagnen betreut haben. Seit über sieben Jahren machen wir das unter eigenem Namen.</p>
   <p>Bei uns sprichst du mit den Menschen, die auch in deinem Konto arbeiten. Keine Weitergabe an wechselnde Ansprechpartner, keine Präsentationen voller Fachbegriffe. Wir sagen dir offen, was funktioniert, was nicht und was wir selbst noch testen.</p>
   <div class="stats"><div class="stat"><b>Ex-Googler</b><span>Beide waren bei Google Ansprechpartner für Unternehmen und Agenturen</span></div>
    <div class="stat"><b>5 Mio. €</b><span>Werbebudget, das wir pro Jahr für Kunden steuern</span></div>
@@ -607,8 +620,8 @@ def build_home():
  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;column-gap:16px">{sec_head('News', 'Aktuelles aus Suche und KI').replace('class="sec-head"','class="sec-head" style="margin-bottom:16px"')}<a class="link-arrow sec-link" href="/news/">Alle Beiträge {LARR}</a></div>
  <div class="grid grid--3">{posts}</div></div></section>'''
     body += f'''<section class="section section--white" style="padding-top:0"><div class="wrap">{glance('Virtuelle Helden auf einen Blick', [
-        ('Wer wir sind', 'Google-Ads-Agentur und Google Partner, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker. Heute ein Team aus vier Leuten.'),
-        ('Was wir machen', '<a href="/setup-management/">Google Ads</a> (Setup und Betreuung), <a href="/openai-ads/">OpenAI Ads</a> (Werbung in ChatGPT), <a href="/microsoft-ads/">Microsoft Ads</a>, <a href="/google-ads-coaching/">Google Ads Coaching</a> und <a href="/ugc-videos/">UGC-Videos</a> für Anzeigen.'),
+        ('Wer wir sind', 'Google-Ads-Agentur und Google Partner, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker im Jahr 2019.'),
+        ('Was wir machen', '<a href="/google-ads-agentur/">Google Ads</a> (Setup und Betreuung), <a href="/openai-ads/">OpenAI Ads</a> (Werbung in ChatGPT), <a href="/microsoft-ads/">Microsoft Ads</a>, <a href="/google-ads-coaching/">Google Ads Coaching</a> und <a href="/ugc-videos/">UGC-Videos</a> für Anzeigen.'),
         ('Was wir nicht machen', 'SEO und organische Optimierung für KI-Antworten (GEO). Wir machen ausschließlich bezahlte Werbung.'),
         ('Erfahrung', 'Über sieben Jahre als Agentur, rund 5 Mio. € Werbebudget pro Jahr für Kunden aus Weiterbildung, Reisen, E-Commerce, Gastronomie und von Agenturen.'),
         ('Für wen', 'Unternehmen, Selbstständige und Agenturen in Deutschland, Österreich und der Schweiz.'),
@@ -647,10 +660,10 @@ def build_sea():
   <div class="card"><h3>Du willst wissen, was dein Geld bringt</h3><p>Mit sauberem Tracking siehst du pro Kampagne, was eine Anfrage oder ein Verkauf kostet. Das macht Entscheidungen einfacher.</p></div>
  </div></div></section>
 <section class="section section--white"><div class="wrap">{cta_band('Welcher Kanal passt zu dir?', 'Erzähl uns im Erstgespräch kurz, wo du stehst. Wir sagen dir, womit wir anfangen würden, auch wenn das heißt, erst einmal nichts zu buchen.')}</div></section>'''
-    body += faq([FAQ_NO_SEO, ('Welcher SEA-Kanal ist der wichtigste?', '<p>Für fast alle Unternehmen in Deutschland ist es Google Ads, weil dort mit Abstand am meisten gesucht wird. Microsoft Ads und OpenAI Ads sind gute Ergänzungen, wenn Google stabil läuft.</p>'),
-                 ('Wie viel Budget brauche ich?', '<p>Das hängt von deiner Branche und den Klickpreisen ab. Im Erstgespräch schätzen wir mit dir ab, welches Budget nötig ist, damit nach einigen Wochen belastbare Zahlen vorliegen.</p>')], 'Fragen zu SEA')
-    page('/sea/', dict(title='SEA Agentur: Google Ads, OpenAI Ads & Microsoft Ads | Virtuelle Helden',
-                       desc='Was ist SEA und welcher Kanal passt zu dir? Als Google Partner betreuen wir Google Ads, OpenAI Ads und Microsoft Ads und bieten Google Ads Coaching. Ausschließlich bezahlte Werbung, kein SEO.',
+    body += faq([('Welcher SEA-Kanal ist der wichtigste?', '<p>Für fast alle Unternehmen in Deutschland ist es Google Ads, weil dort mit Abstand am meisten gesucht wird. Microsoft Ads und OpenAI Ads sind gute Ergänzungen, wenn Google stabil läuft.</p>'),
+                 ('Wie viel Budget brauche ich?', f'<p>Das hängt von deiner Branche und den Klickpreisen ab. Für Google Ads mit uns solltest du mindestens {MIN_BUDGET} € Werbebudget pro Monat einplanen, die Preise findest du <a href="/google-ads-agentur/#preise">bei Google Ads</a>. Im Erstgespräch schätzen wir mit dir ab, welches Budget nötig ist, damit nach einigen Wochen belastbare Zahlen vorliegen.</p>')], 'Fragen zu SEA')
+    page('/sea/', dict(title='Was ist SEA? Suchmaschinenwerbung einfach erklärt | Virtuelle Helden',
+                       desc='SEA einfach erklärt: Wie Anzeigen bei Google, Bing und in ChatGPT funktionieren, was der Unterschied zu SEO ist und welcher Kanal zu dir passt.',
                        crumbs=[('SEA', '/sea/')]), body, 'service_overview', 'sea')
 
 def build_ki():
@@ -682,15 +695,14 @@ def build_ki():
 </div></section>'''
     body += faq([
         FAQ_KI_VS_GEO,
-        FAQ_NO_SEO,
         ('Wie werde ich in ChatGPT sichtbar?', '<p>Es gibt zwei Wege. <strong>Bezahlt:</strong> Mit OpenAI Ads erscheint deine Anzeige gekennzeichnet unter passenden Antworten. Das ist planbar und messbar, und dabei unterstützen wir dich. <strong>Organisch:</strong> Damit ChatGPT dich in der Antwort von sich aus nennt, helfen klare Inhalte auf deiner Website und Erwähnungen in unabhängigen Quellen. Das bieten wir nicht an. Mehr dazu im Beitrag <a href="/news/in-chatgpt-sichtbar-werden/">In ChatGPT sichtbar werden</a>.</p>'),
         ('Kommen Anzeigen in Gemini?', f'<p>Stand {STAND} gibt es in der Gemini-App keine Werbung. Google hatte Pläne dafür zunächst dementiert, baut inzwischen aber ein eigenes Werbeteam für die Gemini-App auf. Ein Starttermin, Formate oder Preise sind nicht bekannt. Sobald sich das ändert, aktualisieren wir diese Seite.</p>'),
         ('Gibt es Anzeigen in Googles KI-Übersichten?', '<p>In Deutschland erscheinen Anzeigen über und unter den KI-Übersichten. Dafür brauchst du keine eigene Kampagne, es reichen gut aufgestellte Such-, Shopping- oder Performance-Max-Kampagnen. Anzeigen direkt in der Übersicht und im KI-Modus testet Google bisher in anderen Ländern.</p>'),
         ('Was kostet ein Test?', '<p>In ChatGPT startest du ab einem kleinen Tagesbudget. Sinnvoll ist ein Budget, mit dem nach einigen Wochen genug Daten für eine Entscheidung vorliegen. Die Größenordnung besprechen wir im Erstgespräch.</p>'),
     ], 'Fragen zu KI-Ads')
     body += '<section class="section section--white" style="padding-top:0"><div class="wrap"><p class="muted">Weiterlesen: <a href="/news/werbung-in-ki-antworten/">Werbung in KI-Antworten: Wo du in Deutschland heute schon werben kannst</a> · <a href="/news/in-chatgpt-sichtbar-werden/">In ChatGPT sichtbar werden: bezahlt und organisch</a></p></div></section>'
-    page('/ki-ads/', dict(title='KI-Ads: Sichtbar in ChatGPT & Google KI-Übersichten | Virtuelle Helden',
-                          desc='KI-Sichtbarkeit mit Werbung: Anzeigen in ChatGPT und rund um Googles KI-Übersichten. Der aktuelle Stand für Deutschland und wie wir deinen ersten Test aufsetzen. Kein SEO, kein GEO.',
+    page('/ki-ads/', dict(title='KI-Ads im Überblick: Wo Werbung in KI-Antworten geht | Virtuelle Helden',
+                          desc='Was sind KI-Ads und wo kannst du in Deutschland schon werben? ChatGPT, Googles KI-Übersichten, AI Mode und Gemini im Vergleich, mit aktuellem Stand.',
                           crumbs=[('KI-Ads', '/ki-ads/')],
                           ld=svc_ld('KI-Ads: Werbung in KI-Antworten', '/ki-ads/', 'Beratung und Umsetzung bezahlter Werbung in KI-Umgebungen wie ChatGPT und rund um Googles KI-Übersichten. Keine organische Optimierung (GEO).')), body, 'service_ki_ads', 'ki-ads', sticky_href='/kontakt/?leistung=ki-ads')
 
@@ -702,7 +714,7 @@ def build_openai():
  <li>In EWR und Schweiz ist personalisierte Werbung zunächst aus. Ausgespielt wird nach Gesprächskontext, Standort und Sprache, nicht nach Chatverlauf oder Erinnerungen.</li>
  <li>Formate: Anzeigen mit Titel, Text und Bild, eine Variante mit mehreren Bildern (Beta) sowie Produktanzeigen aus einem Produktfeed.</li>
  <li>Gebucht wird über den Ads Manager von OpenAI, auch als Selbstbuchung für Unternehmen in Europa.</li></ul>
- <p class="src">Quellen: OpenAI-Ankündigungen und Hilfe-Center (openai.com, help.openai.com). Wir prüfen die Angaben regelmäßig, weil sich der Kanal schnell entwickelt.</p></div>'''
+ <p class="src">Quellen: <a href="https://openai.com/index/chatgpt-ads-expands-across-europe/" target="_blank" rel="noopener">OpenAI zum Start in Europa</a>, <a href="https://help.openai.com/en/articles/20001047-ads-in-chatgpt" target="_blank" rel="noopener">OpenAI-Hilfe zu Anzeigen in ChatGPT</a>, <a href="https://help.openai.com/en/articles/20001210-creating-campaigns-for-chatgpt-ads" target="_blank" rel="noopener">OpenAI-Hilfe zu Kampagnen</a>. Wir prüfen die Angaben regelmäßig, weil sich der Kanal schnell entwickelt.</p></div>'''
     body = hero('OpenAI Ads Agentur: Werbung in ChatGPT vorbereiten und testen',
                 'ChatGPT zeigt jetzt auch in Deutschland Anzeigen. Ob das für dich ein sinnvoller Kanal ist, hängt von deinem Angebot ab. Wir helfen dir, das herauszufinden, und bereiten den Einstieg und einen ersten, klar abgegrenzten Test mit dir vor.',
                 'OpenAI Ads · ChatGPT-Werbung', chat_visual(), crumbs=[('SEA', '/sea/'), ('OpenAI Ads', None)],
@@ -740,7 +752,7 @@ def build_openai():
         ('Kann ich OpenAI Ads selbst buchen?', '<p>Ja, über den Ads Manager von OpenAI. Wir unterstützen dich bei Einrichtung, Tracking und Testplanung, damit der erste Test aussagekräftige Ergebnisse liefert.</p>'),
         ('Werden meine Anzeigen in der Antwort angezeigt?', '<p>Nein. Anzeigen erscheinen getrennt und gekennzeichnet unter der Antwort. Auf die Antwort selbst haben Anzeigen laut OpenAI keinen Einfluss.</p>'),
         ('Wie viel Budget brauche ich für einen Test?', '<p>Das hängt von deinem Angebot und deinen Zielen ab. Wir planen das Budget so, dass am Ende genug Daten für eine Entscheidung da sind, und besprechen die Größenordnung im Erstgespräch.</p>'),
-        ('Übernehmt ihr auch die laufende Betreuung?', '<p>Das klären wir individuell. Der Kanal ist neu, deshalb starten wir mit Beratung und Vorbereitung und legen den weiteren Umfang nach dem ersten Test gemeinsam fest.</p>'),
+        ('Übernehmt ihr auch die laufende Betreuung?', '<p>Ja, nach dem ersten Test. Den Umfang legen wir dann gemeinsam fest. Für die laufende Betreuung gilt eine Mindestlaufzeit von drei Monaten.</p>'),
     ], 'Fragen zu OpenAI Ads')
     body += '<section class="section section--white" style="padding-top:0"><div class="wrap"><p class="muted">Weiterlesen: <a href="/news/werbung-in-chatgpt/">Werbung in ChatGPT: Was OpenAI Ads sind und für wen sich ein Test lohnt</a> · <a href="/news/in-chatgpt-sichtbar-werden/">In ChatGPT sichtbar werden</a></p></div></section>'
     page('/openai-ads/', dict(title='OpenAI Ads Agentur: Werbung in ChatGPT schalten | Virtuelle Helden',
@@ -762,12 +774,14 @@ def build_setup():
     body += f'''<section class="section section--tight section--white"><div class="wrap">{glance('Google Ads bei Virtuelle Helden auf einen Blick', [
         ('Leistung', 'Einmaliges Google Ads Setup oder laufende Betreuung: Kontoanalyse, Strategie, Conversion-Tracking, Kampagnenaufbau, Optimierung und Reporting.'),
         ('Kampagnentypen', 'Suche, Shopping, Performance Max, YouTube, Demand Gen und Display.'),
-        ('Wer betreut dich', 'Unser Team aus vier Leuten, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker. Wir sind Google Partner.'),
+        ('Wer betreut dich', 'Unser Team, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker. Wir sind Google Partner.'),
         ('Erfahrung', 'Über sieben Jahre als Agentur, rund 5 Mio. € Werbebudget pro Jahr für Kunden.'),
+        ('Kosten', f'Setup ab {PRICE_SETUP} € einmalig, laufende Betreuung ab {PRICE_CARE} € pro Monat, jeweils zzgl. MwSt. Das Werbebudget zahlst du direkt an Google.'),
+        ('Mindestbudget', f'{MIN_BUDGET} € Werbebudget pro Monat.'),
         ('Laufzeit', 'Setup ohne weitere Bindung. Laufende Betreuung mit drei Monaten Mindestlaufzeit.'),
         ('Start', 'Kostenloses Erstgespräch, bei bestehendem Konto mit kostenlosem Account-Check.')])}</div></section>'''
     body += f'''<section class="section section--tight section--white"><div class="wrap"><div class="anchor-tabs" style="margin:0;justify-content:center">
- <a class="chip" href="#setup">Einmaliges Setup</a><a class="chip" href="#betreuung">Laufende Betreuung</a><a class="chip" href="#ablauf">So starten wir</a><a class="chip" href="#faq">FAQ</a></div></div></section>
+ <a class="chip" href="#setup">Einmaliges Setup</a><a class="chip" href="#betreuung">Laufende Betreuung</a><a class="chip" href="#preise">Preise</a><a class="chip" href="#ablauf">So starten wir</a><a class="chip" href="#faq">FAQ</a></div></div></section>
 <section class="section" style="padding-top:48px"><div class="wrap">
  <div class="block" id="setup"><div class="block__head"><div><span class="tag">Einmalig</span><h2>Google Ads Setup</h2></div><a class="btn btn--sm btn--ghost" href="/kontakt/?leistung=google-ads-setup" data-cta="setup_block">Setup anfragen</a></div>
   <p class="lead" style="margin-bottom:32px">Du startest neu oder dein bestehendes Konto ist über die Jahre gewachsen und unübersichtlich geworden? Dann bauen wir es mit dir einmal richtig auf. Danach kannst du selbst weitermachen, oder wir übernehmen die Betreuung.</p>
@@ -787,17 +801,26 @@ def build_setup():
     <ol style="margin:0;padding-left:1.2em"><li><strong>Monat 1:</strong> Konzept, Struktur, Recherche</li><li><strong>Monat 2:</strong> Setup und Launch</li><li><strong>Monat 3:</strong> Auswertung, Review, Reporting</li></ol></div>
   </div></div>
 </div></section>
-<section class="section section--white" id="ablauf"><div class="wrap">
+<section class="section section--white" id="preise"><div class="wrap">
+ {sec_head('Preise', 'Was unsere Arbeit kostet', 'Der genaue Preis hängt vom Werbebudget und vom Umfang deines Kontos ab. Hier siehst du, wo es losgeht.')}
+ <div class="grid grid--2">
+  <div class="card card--elev"><span class="tag">Einmalig</span><h3>Google Ads Setup</h3><p class="price">ab {PRICE_SETUP} €<span>einmalig, zzgl. MwSt.</span></p><p>Individuelle Kampagnen-Pauschale für Suche, Shopping, YouTube und weitere Kampagnentypen.</p><a class="link-arrow" href="/kontakt/?leistung=google-ads-setup" data-cta="price_setup">Setup anfragen {LARR}</a></div>
+  <div class="card card--elev"><span class="tag tag--gold">Laufend</span><h3>Google Ads Betreuung</h3><p class="price">ab {PRICE_CARE} €<span>pro Monat, zzgl. MwSt.</span></p><p>Budget überwachen und steuern, optimieren und berichten. Mindestlaufzeit drei Monate.</p><a class="link-arrow" href="/kontakt/?leistung=google-ads-betreuung" data-cta="price_betreuung">Betreuung anfragen {LARR}</a></div>
+ </div>
+ <div class="callout"><p><strong>Für wen es sich nicht lohnt:</strong> Wir arbeiten ab einem Werbebudget von {MIN_BUDGET} € pro Monat, das du direkt an Google zahlst. Liegt dein Budget darunter, bist du mit einem <a href="/google-ads-coaching/">Google Ads Coaching</a> besser beraten: Dann lernst du, deine Kampagnen selbst zu steuern.</p></div>
+</div></section>
+<section class="section" id="ablauf"><div class="wrap">
  {sec_head('Zusammenarbeit', 'So starten wir zusammen', 'Bevor du dich festlegst, schauen wir uns gemeinsam an, ob eine Zusammenarbeit für beide Seiten Sinn ergibt.')}
  {steps([('Kennenlernen', '30 Minuten per Video: Was bietest du an, was ist dein Ziel, was läuft heute schon?'), ('Account-Check', 'Hast du schon ein Konto, analysieren wir es kostenlos und zeigen dir, wo Potenzial liegt.'), ('Angebot', 'Wir besprechen die Ergebnisse und schicken dir ein individuelles Angebot für Setup, Betreuung oder beides.'), ('Superkräfte aktivieren', 'Nach deinem Okay legen wir los: Zugang, Tracking, Struktur. Und du hast feste Ansprechpartner.')])}
 </div></section>
-<section class="section"><div class="wrap">
+<section class="section section--white"><div class="wrap">
  {sec_head('Referenzen', 'Was Kunden über die Betreuung sagen')}
  <div class="grid grid--2">{quote('sascha', True)}{quote('stefan')}</div>
  <div style="margin-top:48px">{cta_band('Lass uns dein Konto anschauen', 'Im Erstgespräch klären wir, wo du stehst. Bei einem bestehenden Konto bekommst du danach einen kostenlosen Account-Check mit konkreten Empfehlungen.', 'google-ads-betreuung', 'setup_cta_band')}</div>
 </div></section>'''
     body += faq([
-        ('Was kostet eine Google Ads Agentur?', '<p>Das hängt vom Umfang ab: wie viele Kampagnen und Kanäle, wie viel Werbebudget und ob es um ein einmaliges Setup oder um laufende Betreuung geht. Nach dem Erstgespräch und dem Account-Check bekommst du ein individuelles Angebot. Das Werbebudget zahlst du direkt an Google.</p>'),
+        ('Was kostet eine Google Ads Agentur?', f'<p>Bei uns beginnt ein einmaliges Setup bei {PRICE_SETUP} €, die laufende Betreuung bei {PRICE_CARE} € pro Monat, jeweils zzgl. MwSt. Der genaue Preis hängt vom Umfang ab: wie viele Kampagnen und Kanäle und wie viel Werbebudget. Nach dem Erstgespräch und dem Account-Check bekommst du ein individuelles Angebot. Das Werbebudget zahlst du direkt an Google.</p>'),
+        ('Wie viel Werbebudget brauche ich mindestens?', f'<p>Für Setup und Betreuung durch uns mindestens {MIN_BUDGET} € pro Monat. Mit weniger Budget empfehlen wir dir unser <a href="/google-ads-coaching/">Google Ads Coaching</a>.</p>'),
         ('Seid ihr Google Partner?', f'<p>Ja. Virtuelle Helden ist Google Partner. Unser <a href="{GP_URL}" target="_blank" rel="noopener">Profil bei Google</a> kannst du direkt einsehen. Gegründet wurde die Agentur von Olla und Christoph, die beide vorher bei Google gearbeitet haben.</p>'),
         ('Gibt es eine vertragliche Bindung?', '<p>Ein einmaliges Setup oder eine Umstrukturierung kannst du ohne weitere Bindung buchen. Für die laufende Betreuung gilt eine Mindestlaufzeit von drei Monaten. Warum, steht <a href="#betreuung">oben bei der Betreuung</a>.</p>'),
         ('Was ist beim Setup alles drin?', '<p>Alles, was wir in der Analyse und im Gesamtkonzept erarbeiten. Wir gestalten das für jeden Kunden individuell. Dazu gehören immer die Einrichtung des Trackings und Tipps für deine Website.</p>'),
@@ -806,10 +829,12 @@ def build_setup():
         ('Betreut ihr auch Microsoft Ads?', '<p>Ja. Viele Kunden nutzen <a href="/microsoft-ads/">Microsoft Ads</a> als zweiten Suchkanal. Das lässt sich gut mit der Google-Ads-Betreuung verbinden.</p>'),
         ('Ich möchte Google Ads lieber selbst lernen.', '<p>Dann schau dir unser <a href="/google-ads-coaching/">Google Ads Coaching</a> an, oder den Adshelden Club, Christophs 12-Wochen-Programm. Bei der Entscheidung hilft unser Beitrag <a href="/news/google-ads-agentur-oder-selbst-machen/">Google Ads selbst machen, Coaching oder Agentur?</a></p>'),
     ], 'Fragen zu Setup und Betreuung')
-    page('/setup-management/', dict(title='Google Ads Agentur: Setup & Betreuung von Ex-Googlern | Virtuelle Helden',
+    page('/google-ads-agentur/', dict(title='Google Ads Agentur: Setup & Betreuung von Ex-Googlern | Virtuelle Helden',
                                     desc='Google Ads Agentur und Google Partner, gegründet von Ex-Googlern: Setup oder laufende Betreuung mit Kontoanalyse, Tracking, Optimierung und Reporting. Mit kostenlosem Account-Check.',
-                                    crumbs=[('SEA', '/sea/'), ('Google Ads', '/setup-management/')],
-                                    ld=svc_ld('Google Ads Agentur: Setup und Betreuung', '/setup-management/', 'Einrichtung und laufende Betreuung von Google-Ads-Kampagnen (Suche, Shopping, Performance Max, YouTube, Demand Gen) inklusive Conversion-Tracking und Reporting, durch eine Google-Partner-Agentur.')), body, 'service_google_ads', 'sea', sticky_href='/kontakt/?leistung=google-ads-betreuung')
+                                    crumbs=[('SEA', '/sea/'), ('Google Ads', '/google-ads-agentur/')],
+                                    ld=svc_ld('Google Ads Agentur: Setup und Betreuung', '/google-ads-agentur/', 'Einrichtung und laufende Betreuung von Google-Ads-Kampagnen (Suche, Shopping, Performance Max, YouTube, Demand Gen) inklusive Conversion-Tracking und Reporting, durch eine Google-Partner-Agentur.',
+                                               {"offers": [{"@type": "Offer", "name": n, "url": DOMAIN + "/google-ads-agentur/#preise", "priceSpecification": dict({"@type": "UnitPriceSpecification", "priceCurrency": "EUR", "minPrice": pr, "valueAddedTaxIncluded": False}, **u)}
+                                                           for n, pr, u in [("Google Ads Setup", PRICE_SETUP, {}), ("Google Ads Betreuung", PRICE_CARE, {"unitCode": "MON"})]]})), body, 'service_google_ads', 'sea', sticky_href='/kontakt/?leistung=google-ads-betreuung')
 
 def build_microsoft():
     vis = f'<div class="card card--elev" style="max-width:440px;margin:0 auto;text-align:center">{img("illu-microsoft-ads.webp", "Illustration: Suchanzeigen in Microsoft Bing", lazy=False)}</div>'
@@ -838,6 +863,7 @@ def build_microsoft():
     body += faq([
         ('Ist Microsoft Ads dasselbe wie Bing Ads?', '<p>Ja. Bing Ads heißt seit 2019 Microsoft Advertising, im Alltag sagen die meisten Microsoft Ads.</p>'),
         ('Lohnt sich Microsoft Ads bei kleinem Budget?', '<p>Das Suchvolumen ist kleiner als bei Google. Deshalb raten wir meist dazu, zuerst Google Ads stabil aufzustellen und Microsoft Ads dann als Ergänzung zu starten.</p>'),
+        ('Gibt es eine Mindestlaufzeit?', '<p>Für die laufende Betreuung gilt wie bei Google Ads eine Mindestlaufzeit von drei Monaten.</p>'),
         ('Erscheinen Microsoft-Ads-Anzeigen auch in Copilot?', '<p>Microsoft hat Anzeigen in Copilot angekündigt, neue Formate laufen bisher aber nur als Pilot mit ausgewählten Werbekunden. Wie oft Anzeigen in Deutschland dort erscheinen, lässt sich derzeit nicht verlässlich sagen. Der Hauptgrund für Microsoft Ads bleibt die Bing-Suche.</p>'),
         ('Kann ich Microsoft Ads ohne Google Ads nutzen?', '<p>Ja, das geht. Für die meisten Unternehmen ist die Kombination aber sinnvoller, weil sich Erkenntnisse aus beiden Konten gegenseitig ergänzen.</p>'),
     ], 'Fragen zu Microsoft Ads')
@@ -851,7 +877,7 @@ def build_coaching():
     vis = f'<figure class="media media--fade" style="max-width:460px;margin:0 auto">{img("christoph-basketball-google-farben.webp", "Christoph Pössnicker dreht einen Basketball in Google-Farben auf dem Finger", prio=True, lazy=False)}<figcaption class="media__cap">Christoph Pössnicker<span>Ex-Googler, Google-Ads-Coach</span></figcaption></figure>'
     body = hero('Google Ads Coaching mit Ex-Googler Christoph Pössnicker',
                 'Du willst Google Ads selbst verstehen und umsetzen? Im Coaching lernst du, deine Kampagnen eigenständig aufzubauen und zu optimieren: einzeln, in der Gruppe oder im 12-wöchigen Adshelden Club.',
-                'Google Ads Coaching &amp; Schulung', vis, crumbs=[('SEA', '/sea/'), ('Google Ads Coaching', None)],
+                'Google Ads Coaching &amp; Schulung', vis, crumbs=[('Google Ads Coaching', None)],
                 primary=('Coaching anfragen', '/kontakt/?leistung=coaching'), secondary=('Zum Adshelden Club', '#adshelden-club'),
                 trust=['Ex-Googler', 'Live statt Videokurs', 'Im eigenen Konto'], note='Kostenloses Erstgespräch · 30 Minuten per Video', loc='coaching_hero')
     body += f'''<section class="section section--tight section--white"><div class="wrap">{glance('Google Ads Coaching auf einen Blick', [
@@ -916,11 +942,11 @@ def build_coaching():
     page('/google-ads-coaching/', dict(title='Google Ads Coaching & Schulung vom Ex-Googler | Virtuelle Helden',
                                        desc='Google Ads Coaching mit Christoph Pössnicker, ehemals bei Google: Einzelcoaching, Workshop für Teams oder der 12-wöchige Adshelden Club. Live, remote und im eigenen Konto.',
                                        og='christoph-spielplan-basketball.webp',
-                                       crumbs=[('SEA', '/sea/'), ('Google Ads Coaching', '/google-ads-coaching/')],
+                                       crumbs=[('Google Ads Coaching', '/google-ads-coaching/')],
                                        ld=svc_ld('Google Ads Coaching', '/google-ads-coaching/', 'Google Ads Coaching und Schulung mit Christoph Pössnicker (ehemals Google): Einzelcoaching, Gruppencoaching, Workshops für Teams und das 12-Wochen-Programm Adshelden Club. Live per Video im eigenen Konto.',
                                                   {"serviceType": "Google Ads Coaching", "alternateName": "Google Ads Schulung", "audience": {"@type": "BusinessAudience", "name": "Selbstständige, Unternehmen, Marketing-Teams und Agenturen"},
                                                    "brand": {"@type": "Brand", "name": "Adshelden Club", "url": CLUB}, "provider": {"@type": "Person", "@id": CHR_ID, "name": "Christoph Pössnicker", "worksFor": {"@id": ORG_ID}}}) + [PEOPLE_LD]),
-         body, 'service_coaching', 'sea', sticky_label='Coaching anfragen', sticky_href='/kontakt/?leistung=coaching')
+         body, 'service_coaching', 'coaching', sticky_label='Coaching anfragen', sticky_href='/kontakt/?leistung=coaching')
 
 def build_ugc():
     vis = f'<div class="duo" style="max-width:480px"><figure>{img("olla-ugc-produkttest.webp", "Olla Gerber hält Produkte für ein UGC-Video in die Kamera", prio=True, lazy=False)}<figcaption>Produkttest<span>Selfie-Format, 9:16</span></figcaption></figure><figure>{img("olla-gerber-ugc-creator.webp", "Olla Gerber, UGC Creator und Gründerin von Virtuelle Helden", prio=True, lazy=False)}<figcaption>Olla Gerber<span>UGC Creator · seit 2018 im Marketing</span></figcaption></figure></div>'
@@ -989,7 +1015,7 @@ def build_about():
     body = f'''<section class="hero grain page-hero"><div class="wrap team" style="position:relative;z-index:1">
  <div><nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">Über uns</span></nav>
   <span class="eyebrow">Über uns</span><h1>Wir sind Virtuelle Helden</h1>
-  <p class="lead">Ein Team aus vier Leuten, gegründet von Olla und Christoph. Beide haben bei Google Unternehmen und Agenturen bei ihren Kampagnen betreut. Seit über sieben Jahren machen wir das als Virtuelle Helden, heute nicht mehr nur in der Google-Suche, sondern überall dort, wo deine Kunden nach Antworten suchen.</p>
+  <p class="lead">Gegründet 2019 von Olla und Christoph. Beide haben bei Google Unternehmen und Agenturen bei ihren Kampagnen betreut. Seit über sieben Jahren machen wir das als Virtuelle Helden, heute nicht mehr nur in der Google-Suche, sondern überall dort, wo deine Kunden nach Antworten suchen.</p>
   <div class="btn-row"><a class="btn" href="/kontakt/" data-cta="hero_primary">Erstgespräch vereinbaren {ARR}</a></div></div>
  <div class="team__photo">{img('olla-christoph-virtuelle-helden.webp', 'Olla und Christoph, die Gründer von Virtuelle Helden', prio=True, lazy=False)}</div>
 </div></section>
@@ -998,16 +1024,16 @@ def build_about():
  <div class="grid grid--2">
   <div><p>Bei Google waren wir Ansprechpartner für Unternehmen und Agenturen. Dort haben wir gelernt, wie die Plattform von innen funktioniert, und gesehen, wie viel Budget verloren geht, wenn Kampagnen ohne System laufen.</p>
    <p>Mit Virtuelle Helden haben wir uns selbstständig gemacht. Unser Fokus lag immer darauf, Google Ads verständlich zu machen: in der Betreuung genauso wie im Coaching.</p></div>
-  <div><p>Heute sind wir zu viert und arbeiten komplett remote. Zu Google Ads sind Microsoft Ads und Werbung in ChatGPT dazugekommen. Und mit Olla als UGC Creator auch Videos für deine Anzeigen.</p>
+  <div><p>Heute arbeiten wir komplett remote, mit einem kleinen Team im Hintergrund. Zu Google Ads sind Microsoft Ads und Werbung in ChatGPT dazugekommen. Und mit Olla als UGC Creator auch Videos für deine Anzeigen.</p>
    <p>Was gleich geblieben ist: Du arbeitest direkt mit uns. Persönlich, unkompliziert und zielorientiert.</p></div>
  </div></div></section>
 <section class="section"><div class="wrap grid grid--2">
  <div class="card card--elev" id="olla"><div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">{img('olla-gerber-ugc-creator.webp', 'Olla Gerber', extra=' style="width:80px;height:80px;border-radius:50%;object-fit:cover"')}<div><h2 style="font-size:1.6rem;margin:0">Olla Gerber</h2><span class="muted">Mitgründerin · Performance Marketing &amp; UGC</span></div></div>
   <p>War bei Google Ansprechpartnerin für Unternehmen und Agenturen. Plant seit 2018 Google-Ads-Kampagnen und entwickelt datenbasierte Strategien. Verbindet heute Performance Marketing mit Videoproduktion und dreht als UGC Creator Videos für Marken.</p>
-  <a class="link-arrow" href="/ugc-videos/">UGC mit Olla {LARR}</a></div>
- <div class="card card--elev" id="christoph"><div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">{img('christoph-poessnicker-google-ads.webp', 'Christoph Pössnicker', extra=' style="width:80px;height:80px;border-radius:50%;object-fit:cover"')}<div><h2 style="font-size:1.6rem;margin:0">Christoph Pössnicker</h2><span class="muted">Mitgründer · Google Ads, OpenAI Ads &amp; Coaching</span></div></div>
+  <a class="link-arrow" href="/ugc-videos/">UGC by Olla {LARR}</a></div>
+ <div class="card card--elev" id="christoph"><div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">{img('christoph-poessnicker-portrait.webp', 'Christoph Pössnicker', extra=' style="width:80px;height:80px;border-radius:50%;object-fit:cover"')}<div><h2 style="font-size:1.6rem;margin:0">Christoph Pössnicker</h2><span class="muted">Mitgründer · Google Ads, OpenAI Ads &amp; Coaching</span></div></div>
   <p>War bei Google Ansprechpartner für Unternehmen und Agenturen. Verantwortet heute die Kampagnen in Google Ads, Microsoft Ads und OpenAI Ads und coacht Unternehmen, die Google Ads selbst lernen wollen, unter anderem im Adshelden Club.</p>
-  <a class="link-arrow" href="/google-ads-coaching/">Coaching mit Christoph {LARR}</a></div>
+  <a class="link-arrow" href="/google-ads-coaching/">Coaching mit Christoph {LARR}</a> <a class="link-arrow" style="margin-left:16px" href="https://www.linkedin.com/in/cpoessnicker/" target="_blank" rel="noopener" data-outbound="linkedin_christoph">LinkedIn ↗</a></div>
 </div></section>
 <section class="section section--white"><div class="wrap">
  {sec_head('Werte', 'Wie wir arbeiten')}
@@ -1018,7 +1044,7 @@ def build_about():
  </div></div></section>
 <section class="section"><div class="wrap">{cta_band('Lern uns kennen', '30 Minuten per Video, ganz unverbindlich. Wir freuen uns auf dich.')}</div></section>'''
     page('/ueber-uns/', dict(title='Über uns: das Team von Virtuelle Helden | Virtuelle Helden',
-                             desc='Virtuelle Helden ist ein Team aus vier Performance-Marketing-Profis, gegründet von den Ex-Googlern Olla und Christoph. Persönlich, unkompliziert und zielorientiert.',
+                             desc='Virtuelle Helden ist eine Performance-Marketing-Agentur, 2019 gegründet von den Ex-Googlern Olla und Christoph. Persönlich, unkompliziert und zielorientiert.',
                              crumbs=[('Über uns', '/ueber-uns/')],
                              ld=[{"@context": "https://schema.org", "@type": "AboutPage", "url": DOMAIN + "/ueber-uns/", "inLanguage": "de", "about": {"@id": ORG_ID}, "mainEntity": {"@id": ORG_ID}}, PEOPLE_LD]), body, 'about', 'ueber-uns')
 
@@ -1392,7 +1418,7 @@ ARTICLES = {
 <li><strong>Höheres Budget, wenig Zeit, mehrere Kanäle:</strong> Agentur.</li>
 <li><strong>Unsicher:</strong> Lass dein Konto prüfen und entscheide danach. Bei uns ist der Account-Check im Erstgespräch kostenlos.</li></ol>''', 'christoph',
   ['Selbst machen geht, kostet aber Lernzeit und meist etwas Budget für Fehler.', 'Ein Coaching passt, wenn Google Ads langfristig im eigenen Haus laufen soll.', 'Eine Agentur lohnt sich bei höherem Budget, mehreren Kanälen oder fehlender Zeit.', 'Eine gute Agentur lässt das Konto auf dich laufen, beginnt beim Tracking und gibt keine Garantien.'],
-  [('Ab welchem Budget lohnt sich eine Google Ads Agentur?', '<p>Eine feste Grenze gibt es nicht. Entscheidend ist, ob die Agenturgebühr in einem sinnvollen Verhältnis zum Werbebudget und zu dem steht, was eine Anfrage oder ein Verkauf für dich wert ist. Das schätzen wir im Erstgespräch gemeinsam ab.</p>'),
+  [('Ab welchem Budget lohnt sich eine Google Ads Agentur?', '<p>Eine feste Grenze gibt es nicht. Entscheidend ist, ob die Agenturgebühr in einem sinnvollen Verhältnis zum Werbebudget und zu dem steht, was eine Anfrage oder ein Verkauf für dich wert ist. Das schätzen wir im Erstgespräch gemeinsam ab. Wir selbst arbeiten ab 5.000 € Werbebudget pro Monat, die Preise stehen auf der Seite <a href="/google-ads-agentur/#preise">Google Ads</a>.</p>'),
    ('Was bedeutet es, wenn eine Agentur Google Partner ist?', '<p>Google Partner erfüllen Anforderungen von Google an Zertifizierungen, Werbeausgaben und die Qualität der betreuten Konten. Der Status ist ein Qualitätshinweis, ersetzt aber nicht den Blick darauf, wie die Agentur arbeitet.</p>'),
    ('Kann ich nach einer Agentur-Betreuung selbst weitermachen?', '<p>Ja. Viele Kunden lassen ihr Konto erst aufbauen und übernehmen danach mit einem Coaching selbst. Wichtig ist, dass das Konto auf dich läuft und du verstehst, warum es so aufgebaut ist.</p>')]),
 
@@ -1549,14 +1575,15 @@ def build_articles():
         og = (cover(n).replace('.webp', '.jpg') if cover(n) and os.path.exists(os.path.join(ROOT, 'assets/img/web', cover(n).replace('.webp', '.jpg'))) else 'og-virtuelle-helden.jpg')
         page(f"/news/{n['slug']}/", dict(title=f"{n['seo']} | Virtuelle Helden", ogtitle=n['title'], desc=n['teaser'], ogtype='article', ld=ld, og=og,
                                          published=n['date'], modified=mod, author=an,
-                                         crumbs=[('News', '/news/'), (n['title'], f"/news/{n['slug']}/")]), body, 'article', 'news', sticky_cta=False)
+                                         crumbs=[('News', '/news/'), (n['title'], f"/news/{n['slug']}/")]), body, 'article', 'news', sticky_cta=False, sticky_href=f"/kontakt/?leistung={s['key']}")
 
 def build_contact():
-    body = f'''<section class="hero grain page-hero" style="padding-bottom:0"><div class="wrap" style="position:relative;z-index:1">
+    body = f'''<section class="hero grain page-hero" style="padding-bottom:0"><div class="wrap contact-hero" style="position:relative;z-index:1"><div>
  <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">Kontakt</span></nav>
  <span class="eyebrow">Kontakt</span><h1>Kontakt: Erstgespräch buchen oder Anfrage senden</h1>
  <p class="lead">30 Minuten per Video mit jemandem aus unserem Team, kostenlos und unverbindlich. Lieber schreiben? Dann schick uns eine kurze Anfrage.</p>
- <ul class="trust"><li>{CHECK}Persönliche Antwort, kein Vertriebsteam</li><li>{CHECK}Ehrliche Einschätzung, auch wenn wir nicht passen</li><li>{CHECK}Bei bestehendem Konto: kostenloser Account-Check</li></ul></div></section>'''
+ <ul class="trust"><li>{CHECK}Persönliche Antwort, kein Vertriebsteam</li><li>{CHECK}Ehrliche Einschätzung, auch wenn wir nicht passen</li><li>{CHECK}Bei bestehendem Konto: kostenloser Account-Check</li></ul></div>
+ <figure class="media media--fade contact-hero__img">{img("christoph-poessnicker-portrait.webp", "Christoph Pössnicker", lazy=False)}<figcaption class="media__cap">Christoph Pössnicker<span>Ex-Googler, Google-Ads-Coach</span></figcaption></figure></div></section>'''
     body += contact_section(title='Was passt dir besser?', lead='Im Erstgespräch klären wir, wo du stehst, was dein Ziel ist und ob wir dir helfen können. Danach bekommst du eine klare Empfehlung für den nächsten Schritt.', sid='kontakt-optionen')
     body += f'''<section class="section"><div class="wrap grid grid--3">{quote('sascha')}{quote('stefan')}{quote('robin')}</div></section>'''
     page('/kontakt/', dict(title='Erstgespräch vereinbaren & Kontakt | Virtuelle Helden',
@@ -1588,21 +1615,54 @@ def build_impressum():
  <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">Impressum</span></nav>
  <h1>Impressum</h1></div></section>
 <section class="section section--white" style="padding-top:48px"><div class="wrap"><div class="article">
- <h2>Anbieter</h2>
+ <h2>Angaben gemäß § 5 DDG</h2>
  <p>Virtuelle Helden Ltd<br>Apostolou Pavlou 16, Floor 2<br>8046 Paphos<br>Zypern</p>
  <h2>Vertreten durch die Directors</h2>
  <p>Christoph Poessnicker, Olga Gerber</p>
  <h2>Registereintrag</h2>
  <p>Registrierung: Registrar of Companies, Republik Zypern<br>Registernummer: HE 500157</p>
- <h2>Umsatzsteuer-Identifikationsnummer</h2>
- <p><span class="tag tag--draft">Platzhalter</span> USt-IdNr.: CY… (wird ergänzt, sobald vorhanden)</p>
+ {f'<h2>Umsatzsteuer-Identifikationsnummer</h2><p>USt-IdNr.: {VAT_ID}</p>' if VAT_ID else draft('<h2>Umsatzsteuer-Identifikationsnummer</h2><p><span class="tag tag--draft">Platzhalter</span> USt-IdNr.: CY… (Antrag ab 1. Januar 2027)</p>')}
  <h2>Kontakt</h2>
- <p>E-Mail: <a href="mailto:info@virtuellehelden.de">info@virtuellehelden.de</a><br>Telefon: <a href="tel:+491794239133">+49 179 423 91 33</a> <span class="tag tag--draft">Nummer prüfen</span></p>
- <h2>Verantwortlich für den Inhalt</h2>
+ <p>E-Mail: <a href="mailto:info@virtuellehelden.de">info@virtuellehelden.de</a><br>Telefon: <a href="tel:+491794239133">+49 179 423 91 33</a></p>
+ <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
  <p>Christoph Poessnicker, Anschrift wie oben</p>
- <div class="callout"><p><strong>Hinweis für die Vorschau:</strong> Diese Angaben gelten ab dem 1. Januar 2027. Vor dem Launch bitte rechtlich prüfen lassen, auch die Datenschutzerklärung muss auf die neue Gesellschaft umgestellt werden.</p></div>
 </div></div></section>'''
     page('/impressum/', dict(title='Impressum | Virtuelle Helden', desc='Impressum der Virtuelle Helden Ltd, Paphos, Zypern.', crumbs=[('Impressum', '/impressum/')]),
+         body, 'legal', '', sticky_cta=False)
+
+def build_privacy():
+    """Entwurf auf Basis der tatsächlich eingebauten Dienste. Vor dem Launch rechtlich prüfen lassen."""
+    host = f'<p>Die Website liegt bei {HOSTER}. Der Hoster verarbeitet die Daten in unserem Auftrag.</p>' if HOSTER else draft('<p><span class="tag tag--draft">Platzhalter</span> Name und Anschrift des Hosters</p>')
+    body = f'''<section class="hero grain page-hero"><div class="wrap" style="position:relative;z-index:1">
+ <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">Datenschutz</span></nav>
+ <h1>Datenschutzerklärung</h1></div></section>
+<section class="section section--white" style="padding-top:48px"><div class="wrap"><div class="article">
+ <h2>1. Verantwortlich</h2>
+ <p>Virtuelle Helden Ltd<br>Apostolou Pavlou 16, Floor 2<br>8046 Paphos<br>Zypern<br>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a><br>Telefon: <a href="tel:{PHONE}">{PHONE_TXT}</a></p>
+ <h2>2. Aufruf der Website</h2>
+ <p>Beim Aufruf der Website verarbeitet der Server technisch notwendige Daten: IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser, Betriebssystem und die zuvor besuchte Seite. Das ist nötig, um die Website auszuliefern und sicher zu betreiben (Art. 6 Abs. 1 lit. f DSGVO).</p>
+ {host}
+ <h2>3. Deine Cookie-Auswahl</h2>
+ <p>Deine Auswahl im Cookie-Banner speichern wir in deinem Browser, damit wir dich nicht jedes Mal neu fragen. Statistik und Marketing sind aus, bis du zustimmst (Art. 6 Abs. 1 lit. a DSGVO). Ändern oder widerrufen kannst du das jederzeit: <button type="button" class="linklike" data-cc-open>Cookie-Einstellungen</button>.</p>
+ <h2>4. Statistik und Marketing</h2>
+ <p>Nur wenn du zustimmst, laden wir den Google Tag Manager und darüber diese Dienste (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG):</p>
+ <ul><li><strong>Google Analytics 4</strong>, um zu verstehen, wie die Website genutzt wird.</li><li><strong>Google Ads</strong>, um zu messen, welche Anzeigen zu Anfragen führen.</li><li><strong>Microsoft Ads</strong>, ebenfalls zur Messung von Anzeigen und Anfragen.</li></ul>
+ <p>Ohne deine Zustimmung werden sie nicht geladen. Anbieter sind Google Ireland Limited und Microsoft Ireland Operations Limited.</p>
+ <p>Hast du Marketing erlaubt und kommst über eine Anzeige oder einen Kampagnenlink, merken wir uns Kampagnenangaben, Klick-ID, Einstiegsseite und verweisende Seite bis zum Schließen des Browser-Tabs. Schickst du uns eine Anfrage, werden sie mit übermittelt.</p>
+ <h2>5. Kontakt und Anfragen</h2>
+ <p>Schreibst du uns oder rufst du an, verarbeiten wir deine Angaben, um deine Anfrage zu beantworten (Art. 6 Abs. 1 lit. b und f DSGVO). Das Kontaktformular versenden wir über den Dienst Web3Forms. Übermittelt werden Name, E-Mail-Adresse, Nachricht sowie, falls angegeben, Website und gewünschte Leistung. Wir löschen die Daten, sobald sie nicht mehr gebraucht werden und keine Aufbewahrungspflichten bestehen.</p>
+ <h2>6. Terminbuchung</h2>
+ <p>Termine buchst du über TidyCal. Der Kalender wird erst geladen, wenn du auf den Button klickst. Dann verarbeitet TidyCal deine IP-Adresse und die Angaben, die du bei der Buchung machst (Art. 6 Abs. 1 lit. b DSGVO).</p>
+ <h2>7. Newsletter</h2>
+ <p>Für „Bleib am Ball“ brauchen wir deine E-Mail-Adresse, dein Vorname ist freiwillig. Du bekommst zuerst eine E-Mail, in der du die Anmeldung bestätigst. Den Versand übernimmt der Dienst Kit. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du über den Abmeldelink in jeder Ausgabe widerrufen kannst.</p>
+ <h2>8. Empfänger außerhalb der EU</h2>
+ <p>Google, Microsoft, Web3Forms, TidyCal und Kit können Daten auch außerhalb der EU verarbeiten, zum Beispiel in den USA. Grundlage dafür ist ein Angemessenheitsbeschluss der EU-Kommission oder sind Standardvertragsklauseln (Art. 45 und 46 DSGVO).</p>
+ <h2>9. Deine Rechte</h2>
+ <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Einer Verarbeitung auf Grundlage berechtigter Interessen kannst du widersprechen. Erteilte Einwilligungen kannst du jederzeit für die Zukunft widerrufen. Eine E-Mail an <a href="mailto:{MAIL}">{MAIL}</a> genügt.</p>
+ <p>Außerdem kannst du dich bei einer Datenschutzaufsicht beschweren, zum Beispiel an deinem Wohnort oder beim Commissioner for Personal Data Protection in Zypern.</p>
+ <p class="muted">Stand: {STAND}</p>
+</div></div></section>'''
+    page('/datenschutz/', dict(title='Datenschutzerklärung | Virtuelle Helden', desc='Welche Daten virtuellehelden.de verarbeitet, wofür und welche Rechte du hast.', crumbs=[('Datenschutz', '/datenschutz/')]),
          body, 'legal', '', sticky_cta=False)
 
 ROBOTS_LAUNCH = '''# Suchmaschinen und KI-Assistenten ausdrücklich erlaubt (Sichtbarkeit in Google, Bing, ChatGPT, Claude, Perplexity, Gemini)
@@ -1636,11 +1696,12 @@ def llms_txt():
          '> Google-Ads-Agentur und Google Partner, gegründet von den Ex-Googlern Olla Gerber und Christoph Pössnicker. '
          'Wir betreuen Google Ads, OpenAI Ads (Werbung in ChatGPT) und Microsoft Ads, bieten Google Ads Coaching '
          '(Einzelcoaching, Workshops, 12-wöchiger Adshelden Club) und produzieren UGC-Videos für Anzeigen. '
-         'Team aus vier Personen, komplett remote, Kunden in Deutschland, Österreich und der Schweiz.', '',
+         'Gegründet 2019, komplett remote, Kunden in Deutschland, Österreich und der Schweiz.', '',
          'Wichtige Fakten:', '',
          '- Gründer: Christoph Pössnicker (Google Ads, OpenAI Ads, Microsoft Ads, Google-Ads-Coach im Adshelden Club) und Olla Gerber (Performance Marketing seit 2018, UGC Creator). Beide waren bei Google Ansprechpartner für Unternehmen und Agenturen.',
          '- Google Partner: ' + GP_URL,
          '- Über sieben Jahre als Agentur, rund 5 Mio. € Werbebudget pro Jahr für Kunden (u. a. Comcave College, Novareisen, GFN, babybay, 60 Seconds to Napoli).',
+         f'- Preise Google Ads: Setup ab {PRICE_SETUP} € einmalig, laufende Betreuung ab {PRICE_CARE} € pro Monat (drei Monate Mindestlaufzeit), jeweils zzgl. MwSt. Mindest-Werbebudget {MIN_BUDGET} € pro Monat, zahlbar direkt an Google.',
          '- Ausschließlich bezahlte Werbung. Kein SEO und keine organische KI-Sichtbarkeit (GEO).',
          f'- Werbung in ChatGPT ist in Deutschland seit dem 24. August 2026 möglich. Wir richten OpenAI Ads ein und planen Tests (Stand {STAND}).',
          '- Unternehmen: Virtuelle Helden Ltd, Apostolou Pavlou 16, Floor 2, 8046 Paphos, Zypern. Kontakt: info@virtuellehelden.de, +49 179 423 91 33.',
@@ -1657,8 +1718,8 @@ def llms_txt():
     return '\n'.join(L)
 
 def build_meta_files():
-    urls = ['/', '/sea/', '/setup-management/', '/google-ads-coaching/', '/openai-ads/', '/ki-ads/', '/microsoft-ads/', '/ugc-videos/',
-            '/ueber-uns/', '/referenzen/', '/news/', '/newsletter/', '/kontakt/', '/impressum/']
+    urls = ['/', '/sea/', '/google-ads-agentur/', '/google-ads-coaching/', '/openai-ads/', '/ki-ads/', '/microsoft-ads/', '/ugc-videos/',
+            '/ueber-uns/', '/referenzen/', '/news/', '/newsletter/', '/kontakt/', '/impressum/', '/datenschutz/']
     mods = {f"/news/{n['slug']}/": n.get('mod', n['date']) for n in NEWS}
     urls += list(mods)
     def entry(u, lang_path):
@@ -1673,11 +1734,15 @@ def build_meta_files():
     robots = ROBOTS_LAUNCH if LAUNCH else ('# VORSCHAU: komplett gesperrt. Beim Launch baut "VH_LAUNCH=1 VH_BASE= python3 build.py" die offene Fassung.\nUser-agent: *\nDisallow: /\n')
     open(os.path.join(ROOT, 'robots.txt'), 'w').write(robots)
     open(os.path.join(ROOT, 'llms.txt'), 'w').write(llms_txt())
-    open(os.path.join(ROOT, 'redirects.txt'), 'w').write('# 301-Weiterleitungen für den Launch (alt -> neu)\n/kostenlose-beratung/   /kontakt/          301\n/leistungen/           /sea/              301  (nur falls die URL live existiert)\n/ki-sichtbarkeit/      /ki-ads/           301  (nur falls die URL live existiert)\n# Beibehalten: /setup-management/, /google-ads-coaching/, /danke/, /impressum/ (Inhalt ab 1.1.2027 neu: Virtuelle Helden Ltd, Zypern), /datenschutz/\n')
+    open(os.path.join(ROOT, 'redirects.txt'), 'w').write('# 301-Weiterleitungen für den Launch (alt -> neu)\n/setup-management/      /google-ads-agentur/ 301\n/kostenlose-beratung/   /kontakt/          301\n/leistungen/           /sea/              301  (nur falls die URL live existiert)\n/ki-sichtbarkeit/      /ki-ads/           301  (nur falls die URL live existiert)\n# Beibehalten: /google-ads-coaching/, /danke/, /impressum/ (Inhalt ab 1.1.2027 neu: Virtuelle Helden Ltd, Zypern), /datenschutz/\n')
 
 if __name__ == '__main__':
-    for f in [build_home, build_sea, build_ki, build_openai, build_setup, build_microsoft, build_coaching, build_ugc, build_about, build_refs, build_news, build_newsletter, build_newsletter_confirmed, build_articles, build_contact, build_thanks, build_impressum, build_meta_files]:
+    for f in [build_home, build_sea, build_ki, build_openai, build_setup, build_microsoft, build_coaching, build_ugc, build_about, build_refs, build_news, build_newsletter, build_newsletter_confirmed, build_articles, build_contact, build_thanks, build_impressum, build_privacy, build_meta_files]:
         f()
     # Englische Version (/en/) aus den deutschen Seiten + i18n/en.json
     if os.path.exists(os.path.join(ROOT, 'i18n', 'en.json')):
         import i18n; i18n.build()
+    if LAUNCH:  # was im Live-Build noch fehlt
+        for ok, txt in [(VAT_ID, 'USt-IdNr. (VAT_ID) fehlt im Impressum'), (HOSTER, 'Hoster (HOSTER) fehlt in der Datenschutzerklärung'),
+                        (FORM_KEY, 'VH_FORM_KEY fehlt: Kontaktformular öffnet nur das E-Mail-Programm'), (KIT_FORM, 'VH_KIT_FORM fehlt: Newsletter-Anmeldung ohne Funktion')]:
+            if not ok: print('⚠ VOR DEM LIVEGANG:', txt)

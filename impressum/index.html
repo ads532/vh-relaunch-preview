@@ -28,9 +28,8 @@ try{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c){gtag('consent','u
 <meta name="twitter:title" content="Impressum | Virtuelle Helden">
 <meta name="twitter:description" content="Impressum der Virtuelle Helden Ltd, Paphos, Zypern.">
 <link rel="icon" type="image/png" href="/vh-relaunch-preview/assets/img/web/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Launch: Schriften lokal hosten (DSGVO), statt Google Fonts zu laden -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/vh-relaunch-preview/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/vh-relaunch-preview/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/vh-relaunch-preview/assets/css/site.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://virtuellehelden.de/"}, {"@type": "ListItem", "position": 2, "name": "Impressum", "item": "https://virtuellehelden.de/impressum/"}]}</script>
 </head>
@@ -50,7 +49,8 @@ try{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c){gtag('consent','u
   <nav class="nav__menu" aria-label="Hauptnavigation">
    <ul class="nav__list">
     <li class="has-drop"><button class="nav__link" type="button" aria-expanded="false" aria-controls="drop-sea">SEA <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-     <div class="drop" id="drop-sea"><a href="/vh-relaunch-preview/setup-management/"><strong>Google Ads</strong><small>Setup oder laufende Betreuung deiner Kampagnen. Unsere Kernleistung seit über sieben Jahren.</small></a><a href="/vh-relaunch-preview/openai-ads/"><strong>OpenAI Ads</strong><small>Werbung in ChatGPT: Konto, Tracking und einen ersten Kampagnentest sauber vorbereiten.</small></a><a href="/vh-relaunch-preview/microsoft-ads/"><strong>Microsoft Ads</strong><small>Der zweite Suchkanal: Anzeigen in Bing, Edge und MSN einrichten und betreuen.</small></a><a href="/vh-relaunch-preview/google-ads-coaching/"><strong>Google Ads Coaching</strong><small>Einzel- und Gruppencoaching mit Christoph und der Adshelden Club für alle, die selbst ran wollen.</small></a><a class="drop__all" href="/vh-relaunch-preview/sea/"><strong>Was ist SEA? Alle Kanäle im Überblick →</strong></a></div></li>
+     <div class="drop" id="drop-sea"><a href="/vh-relaunch-preview/google-ads-agentur/"><strong>Google Ads</strong><small>Setup oder laufende Betreuung deiner Kampagnen. Unsere Kernleistung seit über sieben Jahren.</small></a><a href="/vh-relaunch-preview/openai-ads/"><strong>OpenAI Ads</strong><small>Werbung in ChatGPT: Konto, Tracking und einen ersten Kampagnentest sauber vorbereiten.</small></a><a href="/vh-relaunch-preview/microsoft-ads/"><strong>Microsoft Ads</strong><small>Der zweite Suchkanal: Anzeigen in Bing, Edge und MSN einrichten und betreuen.</small></a><a class="drop__all" href="/vh-relaunch-preview/sea/"><strong>Was ist SEA? Alle Kanäle im Überblick →</strong></a></div></li>
+    <li><a class="nav__link" href="/vh-relaunch-preview/google-ads-coaching/">Coaching</a></li>
     <li><a class="nav__link" href="/vh-relaunch-preview/ki-ads/">KI-Ads</a></li>
     <li><a class="nav__link" href="/vh-relaunch-preview/ugc-videos/">UGC</a></li>
     <li><a class="nav__link" href="/vh-relaunch-preview/ueber-uns/">Über uns</a></li>
@@ -62,8 +62,8 @@ try{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c){gtag('consent','u
   <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Menü öffnen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
  </div>
  <nav class="mnav" id="mnav" aria-label="Mobile Navigation"><div class="wrap"><ul>
-  <li><a href="/vh-relaunch-preview/sea/">SEA</a></li><li class="sub"><a href="/vh-relaunch-preview/setup-management/">Google Ads</a></li><li class="sub"><a href="/vh-relaunch-preview/openai-ads/">OpenAI Ads</a></li><li class="sub"><a href="/vh-relaunch-preview/microsoft-ads/">Microsoft Ads</a></li><li class="sub"><a href="/vh-relaunch-preview/google-ads-coaching/">Google Ads Coaching</a></li>
-  <li><a href="/vh-relaunch-preview/ki-ads/">KI-Ads</a></li><li><a href="/vh-relaunch-preview/ugc-videos/">UGC</a></li>
+  <li><a href="/vh-relaunch-preview/sea/">SEA</a></li><li class="sub"><a href="/vh-relaunch-preview/google-ads-agentur/">Google Ads</a></li><li class="sub"><a href="/vh-relaunch-preview/openai-ads/">OpenAI Ads</a></li><li class="sub"><a href="/vh-relaunch-preview/microsoft-ads/">Microsoft Ads</a></li>
+  <li><a href="/vh-relaunch-preview/google-ads-coaching/">Coaching</a></li><li><a href="/vh-relaunch-preview/ki-ads/">KI-Ads</a></li><li><a href="/vh-relaunch-preview/ugc-videos/">UGC</a></li>
   <li><a href="/vh-relaunch-preview/ueber-uns/">Über uns</a></li><li><a href="/vh-relaunch-preview/referenzen/">Referenzen</a></li><li><a href="/vh-relaunch-preview/news/">News</a></li></ul>
   <a class="btn" href="/vh-relaunch-preview/kontakt/" data-cta="mobile_menu">Kontakt <span class="arr" aria-hidden="true">→</span></a></div></nav>
 </header>
@@ -71,19 +71,17 @@ try{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c){gtag('consent','u
  <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/vh-relaunch-preview/">Startseite</a> / <span aria-current="page">Impressum</span></nav>
  <h1>Impressum</h1></div></section>
 <section class="section section--white" style="padding-top:48px"><div class="wrap"><div class="article">
- <h2>Anbieter</h2>
+ <h2>Angaben gemäß § 5 DDG</h2>
  <p>Virtuelle Helden Ltd<br>Apostolou Pavlou 16, Floor 2<br>8046 Paphos<br>Zypern</p>
  <h2>Vertreten durch die Directors</h2>
  <p>Christoph Poessnicker, Olga Gerber</p>
  <h2>Registereintrag</h2>
  <p>Registrierung: Registrar of Companies, Republik Zypern<br>Registernummer: HE 500157</p>
- <h2>Umsatzsteuer-Identifikationsnummer</h2>
- <p><span class="tag tag--draft">Platzhalter</span> USt-IdNr.: CY… (wird ergänzt, sobald vorhanden)</p>
+ <h2>Umsatzsteuer-Identifikationsnummer</h2><p><span class="tag tag--draft">Platzhalter</span> USt-IdNr.: CY… (Antrag ab 1. Januar 2027)</p>
  <h2>Kontakt</h2>
- <p>E-Mail: <a href="mailto:info@virtuellehelden.de">info@virtuellehelden.de</a><br>Telefon: <a href="tel:+491794239133">+49 179 423 91 33</a> <span class="tag tag--draft">Nummer prüfen</span></p>
- <h2>Verantwortlich für den Inhalt</h2>
+ <p>E-Mail: <a href="mailto:info@virtuellehelden.de">info@virtuellehelden.de</a><br>Telefon: <a href="tel:+491794239133">+49 179 423 91 33</a></p>
+ <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
  <p>Christoph Poessnicker, Anschrift wie oben</p>
- <div class="callout"><p><strong>Hinweis für die Vorschau:</strong> Diese Angaben gelten ab dem 1. Januar 2027. Vor dem Launch bitte rechtlich prüfen lassen, auch die Datenschutzerklärung muss auf die neue Gesellschaft umgestellt werden.</p></div>
 </div></div></section></main>
 <footer class="site-footer">
  <div class="wrap">
@@ -92,7 +90,7 @@ try{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c){gtag('consent','u
     <p>Performance Marketing für Suche und KI. Persönlich betreut von unserem erfahrenen Expertenteam.</p>
     <a class="gp-badge gp-badge--foot" href="https://www.google.com/partners/agency?id=4369023044" target="_blank" rel="noopener" data-outbound="google_partner"><img src="/vh-relaunch-preview/assets/img/web/google-partner-badge.svg" alt="Google Partner" width="152" height="146" loading="lazy"><span class="sr-only"> (Profil bei Google öffnen)</span></a>
    </div>
-   <div><h3>SEA</h3><ul><li><a href="/vh-relaunch-preview/setup-management/">Google Ads</a></li><li><a href="/vh-relaunch-preview/openai-ads/">OpenAI Ads</a></li><li><a href="/vh-relaunch-preview/microsoft-ads/">Microsoft Ads</a></li><li><a href="/vh-relaunch-preview/google-ads-coaching/">Google Ads Coaching</a></li><li><a href="/vh-relaunch-preview/sea/">Was ist SEA?</a></li></ul><h3 style="margin-top:24px">Mehr</h3><ul><li><a href="/vh-relaunch-preview/ki-ads/">KI-Ads</a></li><li><a href="/vh-relaunch-preview/ugc-videos/">UGC-Videos</a></li></ul></div>
+   <div><h3>SEA</h3><ul><li><a href="/vh-relaunch-preview/google-ads-agentur/">Google Ads</a></li><li><a href="/vh-relaunch-preview/openai-ads/">OpenAI Ads</a></li><li><a href="/vh-relaunch-preview/microsoft-ads/">Microsoft Ads</a></li><li><a href="/vh-relaunch-preview/google-ads-coaching/">Google Ads Coaching</a></li><li><a href="/vh-relaunch-preview/sea/">Was ist SEA?</a></li></ul><h3 style="margin-top:24px">Mehr</h3><ul><li><a href="/vh-relaunch-preview/ki-ads/">KI-Ads</a></li><li><a href="/vh-relaunch-preview/ugc-videos/">UGC-Videos</a></li></ul></div>
    <div><h3>Agentur</h3><ul><li><a href="/vh-relaunch-preview/ueber-uns/">Über uns</a></li><li><a href="/vh-relaunch-preview/referenzen/">Referenzen</a></li><li><a href="/vh-relaunch-preview/news/">News</a></li><li><a href="/vh-relaunch-preview/newsletter/">Newsletter</a></li><li><a href="/vh-relaunch-preview/kontakt/">Kontakt</a></li>
     <li><a href="https://adshelden.de/" target="_blank" rel="noopener" data-outbound="adshelden_club">Adshelden Club ↗</a></li><li><a href="https://ugcbyolla.de/" target="_blank" rel="noopener" data-outbound="ugc_portfolio">UGC by Olla ↗</a></li></ul></div>
    <div><h3>Kontakt</h3><ul>
@@ -101,11 +99,11 @@ try{var c=JSON.parse(localStorage.getItem('vh_consent'));if(c){gtag('consent','u
     <li>Virtuelle Helden Ltd<br>Apostolou Pavlou 16, Floor 2<br>8046 Paphos, Zypern</li></ul></div>
   </div>
   <div class="foot__bottom"><span>© 2026 Virtuelle Helden Ltd</span>
-   <span><a href="/vh-relaunch-preview/impressum/">Impressum</a> · <a href="https://virtuellehelden.de/datenschutz/">Datenschutz</a> · <button type="button" class="linklike" data-cc-open>Cookie-Einstellungen</button></span></div>
+   <span><a href="/vh-relaunch-preview/impressum/">Impressum</a> · <a href="/vh-relaunch-preview/datenschutz/">Datenschutz</a> · <button type="button" class="linklike" data-cc-open>Cookie-Einstellungen</button></span></div>
  </div>
 </footer><div class="cc" id="cc" role="dialog" aria-labelledby="cc-title" aria-describedby="cc-text" hidden>
  <h2 class="cc__title" id="cc-title">Cookies &amp; Datenschutz</h2>
- <p class="cc__text" id="cc-text">Notwendige Cookies brauchen wir, damit die Seite funktioniert. Mit deiner Zustimmung nutzen wir außerdem Statistik (Google Analytics) und Marketing (Google Ads, Microsoft Ads), um zu messen, welche Werbung ankommt. Ändern kannst du das jederzeit unter „Cookie-Einstellungen“ im Footer. Mehr dazu in der <a href="https://virtuellehelden.de/datenschutz/">Datenschutzerklärung</a>.</p>
+ <p class="cc__text" id="cc-text">Notwendige Cookies brauchen wir, damit die Seite funktioniert. Mit deiner Zustimmung nutzen wir außerdem Statistik (Google Analytics) und Marketing (Google Ads, Microsoft Ads), um zu messen, welche Werbung ankommt. Ändern kannst du das jederzeit unter „Cookie-Einstellungen“ im Footer. Mehr dazu in der <a href="/vh-relaunch-preview/datenschutz/">Datenschutzerklärung</a>.</p>
  <div class="cc__prefs" id="cc-prefs" hidden>
   <label class="cc__opt"><input type="checkbox" checked disabled><span><b>Notwendig</b><small>Grundfunktionen wie Navigation und deine Cookie-Auswahl. Immer aktiv.</small></span></label>
   <label class="cc__opt"><input type="checkbox" name="statistics"><span><b>Statistik</b><small>Anonyme Auswertung, wie die Seite genutzt wird (Google Analytics).</small></span></label>

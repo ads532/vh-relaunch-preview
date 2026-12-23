@@ -16,10 +16,11 @@
   var BASE = d.documentElement.dataset.base || '';
 
   /* ---------- Demo-Tracking ---------- */
-  var log = SS.get('vh_demo_events') || [];
+  var log = (PREVIEW && SS.get('vh_demo_events')) || [];
   function track(event, params) {
     var e = Object.assign({ event: event, page_type: pageType, page_path: location.pathname }, params || {});
     w.dataLayer.push(e);
+    if (!PREVIEW) return; // Protokoll nur für das Vorschau-Panel
     log.push({ t: new Date().toLocaleTimeString(LOC), e: e });
     if (log.length > 40) log = log.slice(-40);
     SS.set('vh_demo_events', log);
@@ -27,9 +28,12 @@
   }
   w.vhTrack = track;
 
-  /* ---------- Kampagnenparameter & Klick-IDs (Erstkontakt + letzter Kontakt) ---------- */
+  /* ---------- Kampagnenparameter & Klick-IDs (Erstkontakt + letzter Kontakt) ----------
+     Wird erst gespeichert, wenn Marketing erlaubt ist (§ 25 TDDDG). */
   var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'msclkid'];
-  (function captureAttribution() {
+  function captureAttribution() {
+    var c = readConsent();
+    if (!c || !c.marketing) return;
     var q = new URLSearchParams(location.search), found = {};
     KEYS.forEach(function (k) { if (q.get(k)) found[k] = q.get(k); });
     var now = { landing_page: location.pathname, referrer: d.referrer || '(direkt)', ts: new Date().toISOString() };
@@ -40,7 +44,8 @@
     } else if (!SS.get('vh_first_touch')) {
       SS.set('vh_first_touch', now);
     }
-  })();
+  }
+  captureAttribution();
   function attribution() { return { first: SS.get('vh_first_touch') || {}, last: SS.get('vh_last_touch') || SS.get('vh_first_touch') || {} }; }
 
   /* ---------- Navigation ---------- */
@@ -81,7 +86,7 @@
   });
 
   /* ---------- Einstiegs-Varianten (Message-Match für Landingpages) ----------
-     z. B. /setup-management/?einstieg=betreuung  -> passende H1/Einleitung zur Anzeige */
+     z. B. /google-ads-agentur/?einstieg=betreuung  -> passende H1/Einleitung zur Anzeige */
   var variants = d.getElementById('hero-variants');
   if (variants) {
     var key = new URLSearchParams(location.search).get('einstieg');
@@ -212,7 +217,7 @@
     btn.addEventListener('click', function () {
       pending();
       cal.hidden = false; btn.hidden = true;
-      cal.innerHTML = '<div class="tidycal-embed" data-path="' + booking.getAttribute('data-tidycal') + '"></div>';
+      cal.innerHTML = '<p class="booking__load" role="status">' + T('Kalender wird geladen …', 'Loading calendar …') + '</p><div class="tidycal-embed" data-path="' + booking.getAttribute('data-tidycal') + '"></div>';
       var sc = d.createElement('script'); sc.src = 'https://asset-tidycal.b-cdn.net/js/embed.js'; sc.async = true;
       d.body.appendChild(sc);
       track('booking_start', { tool: 'tidycal', mode: 'embed' });
@@ -275,7 +280,9 @@
   function saveConsent(c) {
     c.v = 1; c.ts = new Date().toISOString();
     try { localStorage.setItem('vh_consent', JSON.stringify(c)); } catch (e) {}
-    applyConsent(c); closeCC();
+    applyConsent(c); captureAttribution(); closeCC();
+    if (!c.marketing) { try { sessionStorage.removeItem('vh_first_touch'); sessionStorage.removeItem('vh_last_touch'); } catch (e) {} }
+    if ((c.statistics || c.marketing) && w.vhLoadGTM) w.vhLoadGTM();
     track('consent_update', { statistics: !!c.statistics, marketing: !!c.marketing });
   }
   function openCC(withPrefs) {
@@ -346,7 +353,7 @@
     '<div class="dt__panel" id="dt-panel" role="region" aria-label="' + T('Demo-Tracking-Protokoll', 'Demo tracking log') + '"><h4>' + T('Demo: Events im dataLayer', 'Demo: events in the dataLayer') + '</h4>' +
     '<p class="muted" style="margin:0 0 8px">' + T('Vorschau: GTM ist erst im Live-Build aktiv. Leads zählen erst auf /danke/.', 'Preview: GTM only runs in the live build. Leads only count on the thank-you page.') + '</p><ol></ol>' +
     '<label><input type="checkbox" id="dt-fail"> ' + T('Versandfehler simulieren', 'Simulate send error') + '</label>' +
-    '<p style="margin:8px 0 0"><a href="' + (d.documentElement.dataset.base || '') + '/setup-management/?utm_source=google&utm_medium=cpc&utm_campaign=demo_betreuung&gclid=DEMO123&einstieg=betreuung">' + T('Test: Einstieg über Google-Anzeige', 'Test: arrival via Google ad') + '</a></p></div>';
+    '<p style="margin:8px 0 0"><a href="' + (d.documentElement.dataset.base || '') + '/google-ads-agentur/?utm_source=google&utm_medium=cpc&utm_campaign=demo_betreuung&gclid=DEMO123&einstieg=betreuung">' + T('Test: Einstieg über Google-Anzeige', 'Test: arrival via Google ad') + '</a></p></div>';
   d.body.appendChild(panel);
   panel.querySelector('.dt__btn').addEventListener('click', function () {
     var o = panel.classList.toggle('open'); this.setAttribute('aria-expanded', o);

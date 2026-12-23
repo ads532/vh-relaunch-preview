@@ -11,12 +11,25 @@ Damit werden die Seiten indexierbar (`index, follow`), die Vorschau-Leiste fäll
 `robots.txt` erlaubt Suchmaschinen und KI-Crawler (Googlebot, Bingbot, GPTBot, OAI-SearchBot,
 ClaudeBot, PerplexityBot …). `sitemap.xml` (mit lastmod + hreflang) und `llms.txt` liegen im Root.
 
+## Live-Paket
+`VH_FORM_KEY=<Web3Forms-Key> ./live.sh` baut aus dem letzten Commit die Datei `virtuellehelden-live.zip` für den Webspace
+(inklusive `.htaccess` mit den 301-Weiterleitungen). Vorher die alte WordPress-Seite samt Datenbank sichern.
+
 ## Vor dem Launch erledigen
-- [ ] Impressum: USt-IdNr. und Telefonnummer ergänzen, rechtlich prüfen lassen
-- [ ] Datenschutzerklärung auf die Virtuelle Helden Ltd umstellen
+- [ ] USt-IdNr. ab 1. Januar 2027 beantragen, dann in `VAT_ID` (build.py) eintragen. Bis dahin lässt der Live-Build den Abschnitt weg
+- [x] Impressum und Datenschutzerklärung für die Ltd, Hoster webhoster.de, Telefonnummer bestätigt
+- [ ] TidyCal: 24. und 31.12. sperren, Titel „30 Minute Meeting“ und den Sie-Text auf Deutsch und Du umstellen (macht Christoph)
+      Kalender sind getrennt: virtuellehelden.de = `heldenhafte/beratung`, adshelden.de = `1vk9ywd/30-minute-meeting`
+
+## Später
+- [ ] Case Studies ohne Kundennamen (z. B. „Weiterbildungsträger“), mit Ausgangslage, Maßnahme und Kennzahl
+- Entschieden: keine Preise für Coaching, Adshelden Club, UGC, Microsoft und OpenAI Ads (individuell), Team im Hintergrund nicht zeigen, keine
+  UGC-Videos auf der Seite (Verweis auf ugcbyolla.de), Zypern-Sitz und Umsatzsteuer nicht extra thematisieren
+
+## Weitere Punkte vor dem Launch
 - [ ] Beitragsdaten in `NEWS` (build.py, Feld `date`) auf den echten Veröffentlichungstag setzen
 - [ ] KI-Kanäle prüfen (`STAND`, `KI_CHANNELS`, OpenAI-Fakten) und `UPDATED` setzen
-- [ ] LinkedIn-Profile von Christoph und Olla in `PERSON_CHR` / `PERSON_OLLA` → `sameAs` eintragen
+- [x] LinkedIn von Christoph in `PERSON_CHR` → `sameAs` (Olla und Firma: nicht gewünscht)
 - [ ] Kontaktformular: bei web3forms.com mit der Empfänger-Adresse einen Access Key anlegen → `VH_FORM_KEY`
       (ohne Key öffnet das Formular als Rückfall das E-Mail-Programm)
 - [ ] Newsletter „Bleib am Ball“ in Kit (gleiches Konto wie „Der Spielplan“ von Ads-Helden):
@@ -37,9 +50,10 @@ ClaudeBot, PerplexityBot …). `sitemap.xml` (mit lastmod + hreflang) und `llms.
 - [ ] TidyCal (heldenhafte/beratung): nach der Buchung weiterleiten auf `https://virtuellehelden.de/danke/?typ=termin`
 - [ ] GTM: Trigger für die neue Seite prüfen. Lead-Conversion = Event `generate_lead` (feuert nur auf /danke/),
       Newsletter = `newsletter_signup` (kein Lead). Alte Trigger der WordPress-Seite (Formular-Plugin, Borlabs) entfernen
-- [ ] GTM: Consent Mode v2 ist im Seitenkopf vorbereitet (Standard „abgelehnt“, Banner setzt „granted“)
+- [ ] GTM und Google Ads: Google-Ads-Seite heißt jetzt `/google-ads-agentur/` (vorher `/setup-management/`), Trigger und finale URLs anpassen
+- [x] GTM lädt erst nach Zustimmung im Banner, Consent Mode v2 steuert danach die einzelnen Tags. Klick-IDs nur mit Marketing-Zustimmung
 - [ ] Search Console: nach dem Launch neue Sitemap einreichen, alte URLs per 301 umleiten
-- [ ] Schriften lokal hosten (statt Google Fonts)
+- [x] Schriften lokal in `assets/fonts/` (kein Aufruf von Google Fonts mehr)
 - [ ] 301-Weiterleitungen aus `redirects.txt` einrichten
 - [ ] Google Search Console + Bing Webmaster Tools: Sitemap einreichen (Bing speist auch ChatGPT-Suche)
 

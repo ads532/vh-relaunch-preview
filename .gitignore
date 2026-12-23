@@ -6,8 +6,10 @@ CLAUDE.md
 __pycache__/
 # Bild-Originale (die Seite nutzt nur assets/img/web/)
 assets/img/club/
+assets/img/Christoph/
 assets/img/logos/
 assets/img/olla/
 assets/img/people/
 assets/img/vh/
 newsletter-vorschau.html
+virtuellehelden-live.zip
