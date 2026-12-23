@@ -436,32 +436,32 @@ NEWS = [
          seo='Google Ads Agentur, Coaching oder selbst machen?',
          teaser='Drei Wege zu Kampagnen, die sich rechnen. Wann sich welcher lohnt, was jeder an Zeit und Geld kostet und woran du eine gute Google Ads Agentur erkennst.',
          svc='google-ads-betreuung', author='christoph'),
+    dict(slug='sea-news-kw-48-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='4 Min.', date='2026-12-23',
+         week='23. bis 29. November 2026',   # nachträglich fürs Archiv zusammengestellt
+         title='SEA-News KW 48/2026: Microsoft-Gebote, Kostenziele in ChatGPT und neue Länderzuschläge',
+         seo='SEA-News KW 48/2026: Microsoft Ads, ChatGPT, Google',
+         teaser='Microsoft erneuert seine Gebote, ChatGPT Ads stellt auf Kostenziele um, Google ändert Länderzuschläge ab Januar. Dazu: AI Max als Voreinstellung im Editor.',
+         svc='google-ads-betreuung', author='christoph'),
     dict(slug='werbung-in-ki-antworten', cat='KI-Ads', color='teal', icon='illu-ki-sichtbarkeit.webp', read='8 Min.', date='2026-11-27', mod=UPDATED,
          title='Werbung in KI-Antworten: Wo du in Deutschland heute schon werben kannst',
          seo='Werbung in KI-Antworten: Was in Deutschland buchbar ist',
          teaser='ChatGPT, Googles KI-Übersichten, AI Mode, Gemini und Microsoft: ein nüchterner Überblick, was buchbar ist, was getestet wird und was bisher nur Gerücht ist.',
          svc='ki-ads', author='christoph'),
-    dict(slug='sea-news-kw-47-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='4 Min.', date='2026-12-23',
-         week='16. bis 22. November 2026',   # nachträglich fürs Archiv zusammengestellt
-         title='SEA-News KW 47/2026: Microsoft-Gebote, Kostenziele in ChatGPT und neue Länderzuschläge',
-         seo='SEA-News KW 47/2026: Microsoft Ads, ChatGPT, Google',
-         teaser='Microsoft erneuert seine Gebote, ChatGPT Ads stellt auf Kostenziele um, Google ändert Länderzuschläge ab Januar. Dazu: AI Max als Voreinstellung im Editor.',
-         svc='google-ads-betreuung', author='christoph'),
     dict(slug='werbung-in-chatgpt', cat='OpenAI Ads', color='gold', icon='illu-openai-ads.webp', read='9 Min.', date='2026-11-20', mod=UPDATED,
          title='Werbung in ChatGPT: Was OpenAI Ads sind und für wen sich ein Test lohnt',
          seo='Werbung in ChatGPT: OpenAI Ads in Deutschland erklärt',
          teaser='Wo die Anzeigen erscheinen, wer sie sieht, wie du sie buchst und welche fünf Fragen du vor dem ersten Euro klären solltest.',
          svc='openai-ads', author='christoph'),
+    dict(slug='sea-news-kw-46-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='5 Min.', date='2026-12-23',
+         week='9. bis 15. November 2026',   # nachträglich fürs Archiv zusammengestellt
+         title='SEA-News KW 46/2026: Automatische Videos in Performance Max und KI-Anpassungen in ChatGPT Ads',
+         seo='SEA-News KW 46/2026: PMax, ChatGPT Ads, Shopping',
+         teaser='Performance Max sucht sich Videos selbst, ChatGPT Ads ändert Anzeigen automatisch. Dazu: Kundendaten ohne Hashing und Passkey-Pflicht im Merchant Center.',
+         svc='google-ads-betreuung', author='christoph'),
     dict(slug='performance-marketing-und-ki', cat='Google Ads', color='navy', icon='illu-google-ads-management.webp', read='7 Min.', date='2026-11-13',
          title='Performance Marketing und KI: Was sich ändert und was gleich bleibt',
          seo='Performance Marketing und KI: Was sich wirklich ändert',
          teaser='Automatische Gebote, KI-Übersichten, Werbung im Chat. Warum die Grundregeln trotzdem dieselben sind und wo du jetzt genauer hinschauen solltest.',
-         svc='google-ads-betreuung', author='christoph'),
-    dict(slug='sea-news-kw-45-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='5 Min.', date='2026-12-23',
-         week='2. bis 8. November 2026',   # nachträglich fürs Archiv zusammengestellt
-         title='SEA-News KW 45/2026: Automatische Videos in Performance Max und KI-Anpassungen in ChatGPT Ads',
-         seo='SEA-News KW 45/2026: PMax, ChatGPT Ads, Shopping',
-         teaser='Performance Max sucht sich Videos selbst, ChatGPT Ads ändert Anzeigen automatisch. Dazu: Kundendaten ohne Hashing und Passkey-Pflicht im Merchant Center.',
          svc='google-ads-betreuung', author='christoph'),
     dict(slug='ugc-fuer-meta-ads', cat='UGC', color='teal', icon='illu-sprechblase.webp', read='7 Min.', date='2026-11-06',
          title='UGC für Meta Ads und YouTube: So testest du Creator-Videos richtig',
@@ -1224,7 +1224,7 @@ ARTICLES = {
    'Anzeigen im AI Mode gibt es jetzt auch in Brasilien und Mexiko, in Deutschland weiterhin nicht.',
    'ChatGPT Ads testen einen Button „Start chat“, der zu einem Agenten des Werbetreibenden führt.'],
   []),
- 'sea-news-kw-47-2026': ('''<p class="lead">Mitte November ging es vor allem um Gebote und Kosten. Microsoft erneuert seine automatischen Gebote, ChatGPT Ads stellt auf Kostenziele um, und Google passt zum Jahreswechsel die Länderzuschläge an. Dazu kommen mehr Transparenz bei ungültigen Klicks und eine neue Version des Google Ads Editors.</p>
+ 'sea-news-kw-48-2026': ('''<p class="lead">In der zweiten Novemberhälfte ging es vor allem um Gebote und Kosten. Microsoft erneuert seine automatischen Gebote, ChatGPT Ads stellt auf Kostenziele um, und Google passt zum Jahreswechsel die Länderzuschläge an. Dazu kommen mehr Transparenz bei ungültigen Klicks und eine neue Version des Google Ads Editors.</p>
 <nav class="toc" aria-label="Inhalt"><strong>Diese Woche</strong><ol><li><a href="#n1">Microsoft Advertising: Neue Modelle für automatische Gebote</a></li><li><a href="#n2">ChatGPT Ads: Kostenziele ersetzen Max Bid und Max CPC</a></li><li><a href="#n3">Google Ads: Länderzuschläge ändern sich ab 1. Januar 2027</a></li><li><a href="#n4">Google Ads: Neue Übersicht zu ungültigen Klicks</a></li><li><a href="#n5">Google Ads Editor 2.14: AI Max ist bei neuen Suchkampagnen aktiv</a></li></ol></nav>
 <div class="issue-items">
 <h2 id="n1">Microsoft Advertising: Neue Modelle für automatische Gebote</h2>
@@ -1261,7 +1261,7 @@ ARTICLES = {
    'Google-Zuschläge ab Januar: Frankreich und Italien 3 %, Türkei 2,25 %.',
    'Im Google Ads Editor 2.14 ist AI Max bei neuen Suchkampagnen voreingestellt.'],
   []),
- 'sea-news-kw-45-2026': ('''<p class="lead">Anfang November drehte sich vieles um Voreinstellungen, die im Hintergrund aktiv werden. Performance Max sucht sich Videos und Bilder selbst, ChatGPT Ads passt Anzeigen automatisch an. Außerdem ändert Google den Umgang mit Kundendaten und verlangt im Merchant Center einen Passkey.</p>
+ 'sea-news-kw-46-2026': ('''<p class="lead">In der ersten Novemberhälfte drehte sich vieles um Voreinstellungen, die im Hintergrund aktiv werden. Performance Max sucht sich Videos und Bilder selbst, ChatGPT Ads passt Anzeigen automatisch an. Außerdem ändert Google den Umgang mit Kundendaten und verlangt im Merchant Center einen Passkey.</p>
 <nav class="toc" aria-label="Inhalt"><strong>Diese Woche</strong><ol><li><a href="#n1">Performance Max: Google sucht sich Videos und Bilder selbst</a></li><li><a href="#n2">ChatGPT Ads: Automatische Anpassungen sind voreingestellt</a></li><li><a href="#n3">Google Ads: Saisonale Anpassungen auch für Demand Gen</a></li><li><a href="#n4">Google Ads: Kundendaten ohne eigenes Hashing hochladen</a></li><li><a href="#n5">Merchant Center: Passkey für wichtige Änderungen nötig</a></li><li><a href="#n6">Google Shopping: Universal Cart startet in den USA</a></li></ol></nav>
 <div class="issue-items">
 <h2 id="n1">Performance Max: Google sucht sich Videos und Bilder selbst</h2>
