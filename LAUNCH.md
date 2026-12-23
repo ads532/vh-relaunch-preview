@@ -2,7 +2,7 @@
 
 ## Bauen
 ```
-VH_LAUNCH=1 VH_BASE= VH_FORM_KEY=<Web3Forms-Key> VH_KIT_FORM=<Kit-Formular-ID> python3 build.py
+VH_LAUNCH=1 VH_BASE= VH_KIT_FORM=<Kit-Formular-ID> python3 build.py
 ```
 Im Live-Build zusätzlich aktiv: Google Tag Manager `GTM-TG554BS` (enthält GA4 `G-LJTFRCE618`
 und die Google-Ads-Conversions), Search-Console-Verifizierung per Meta-Tag (bestehende Property).
@@ -12,7 +12,7 @@ Damit werden die Seiten indexierbar (`index, follow`), die Vorschau-Leiste fäll
 ClaudeBot, PerplexityBot …). `sitemap.xml` (mit lastmod + hreflang) und `llms.txt` liegen im Root.
 
 ## Livegang (GitHub Pages, wie adshelden.de)
-1. `VH_FORM_KEY=<Web3Forms-Key> ./live.sh` baut aus dem letzten Commit den Ordner `_live/` (mit CNAME und Weiterleitungsseiten)
+1. `./live.sh` baut aus dem letzten Commit den Ordner `_live/` (mit CNAME und Weiterleitungsseiten)
 2. `_live/` in ein eigenes öffentliches Repository pushen, Pages aktivieren (main, /)
 3. DNS von virtuellehelden.de ändern: A-Einträge für `@` von 136.244.92.192 auf 185.199.108.153, 185.199.109.153, 185.199.110.153,
    185.199.111.153; `www` als CNAME auf `ads532.github.io`. MX, SPF und die übrigen TXT-Einträge NICHT anfassen (E-Mail)
@@ -33,8 +33,7 @@ ClaudeBot, PerplexityBot …). `sitemap.xml` (mit lastmod + hreflang) und `llms.
 - [ ] Beitragsdaten in `NEWS` (build.py, Feld `date`) auf den echten Veröffentlichungstag setzen
 - [ ] KI-Kanäle prüfen (`STAND`, `KI_CHANNELS`, OpenAI-Fakten) und `UPDATED` setzen
 - [x] LinkedIn von Christoph in `PERSON_CHR` → `sameAs` (Olla und Firma: nicht gewünscht)
-- [ ] Kontaktformular: bei web3forms.com mit der Empfänger-Adresse einen Access Key anlegen → `VH_FORM_KEY`
-      (ohne Key öffnet das Formular als Rückfall das E-Mail-Programm)
+- Entschieden: kein Kontaktformular, Kontakt nur über TidyCal und Telefon (Kontaktband `cta_band` in build.py)
 - [ ] Newsletter „Bleib am Ball“ in Kit (gleiches Konto wie „Der Spielplan“ von Ads-Helden):
       - [x] Formular „VH SEA-News“ mit Double-Opt-in, ID 10370102 → beim Live-Build `VH_KIT_FORM=10370102`
       - [x] Trennung über Segmente: „VH SEA-News“ (ID 619763) und „Ads-Helden“ (Landingpage „Adshelden LM LP“).
@@ -54,6 +53,9 @@ ClaudeBot, PerplexityBot …). `sitemap.xml` (mit lastmod + hreflang) und `llms.
 - [ ] GTM: Trigger für die neue Seite prüfen. Lead-Conversion = Event `generate_lead` (feuert nur auf /danke/),
       Newsletter = `newsletter_signup` (kein Lead). Alte Trigger der WordPress-Seite (Formular-Plugin, Borlabs) entfernen
 - [ ] GTM und Google Ads: Google-Ads-Seite heißt jetzt `/google-ads-agentur/` (vorher `/setup-management/`), Trigger und finale URLs anpassen
+- [ ] GTM: Telefon-Trigger sucht noch „+49 (0) 179 / 423 91 33“. Auf der neuen Seite steht „+49 179 423 91 33“ → Trigger auf Klick-URL enthält `tel:` umstellen
+- [ ] GTM: OpenAI-Pixel läuft mit `debug:true` → auf `false` stellen. Beide OpenAI-Tags zusätzlich an Marketing-Zustimmung binden
+- Neues Tag im GTM = Banner (`COOKIE_BANNER`), Datenschutz (Punkt 4 und 8) und Sperrliste in `GTM_HEAD` (build.py) mit anpassen
 - [x] GTM lädt erst nach Zustimmung im Banner, Consent Mode v2 steuert danach die einzelnen Tags. Klick-IDs nur mit Marketing-Zustimmung
 - [ ] Search Console: nach dem Launch neue Sitemap einreichen, alte URLs per 301 umleiten
 - [x] Schriften lokal in `assets/fonts/` (kein Aufruf von Google Fonts mehr)
