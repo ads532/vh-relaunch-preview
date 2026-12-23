@@ -441,6 +441,12 @@ NEWS = [
          seo='Werbung in KI-Antworten: Was in Deutschland buchbar ist',
          teaser='ChatGPT, Googles KI-Übersichten, AI Mode, Gemini und Microsoft: ein nüchterner Überblick, was buchbar ist, was getestet wird und was bisher nur Gerücht ist.',
          svc='ki-ads', author='christoph'),
+    dict(slug='sea-news-kw-47-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='4 Min.', date='2026-12-23',
+         week='16. bis 22. November 2026',   # nachträglich fürs Archiv zusammengestellt
+         title='SEA-News KW 47/2026: Microsoft-Gebote, Kostenziele in ChatGPT und neue Länderzuschläge',
+         seo='SEA-News KW 47/2026: Microsoft Ads, ChatGPT, Google',
+         teaser='Microsoft erneuert seine Gebote, ChatGPT Ads stellt auf Kostenziele um, Google ändert Länderzuschläge ab Januar. Dazu: AI Max als Voreinstellung im Editor.',
+         svc='google-ads-betreuung', author='christoph'),
     dict(slug='werbung-in-chatgpt', cat='OpenAI Ads', color='gold', icon='illu-openai-ads.webp', read='9 Min.', date='2026-11-20', mod=UPDATED,
          title='Werbung in ChatGPT: Was OpenAI Ads sind und für wen sich ein Test lohnt',
          seo='Werbung in ChatGPT: OpenAI Ads in Deutschland erklärt',
@@ -450,6 +456,12 @@ NEWS = [
          title='Performance Marketing und KI: Was sich ändert und was gleich bleibt',
          seo='Performance Marketing und KI: Was sich wirklich ändert',
          teaser='Automatische Gebote, KI-Übersichten, Werbung im Chat. Warum die Grundregeln trotzdem dieselben sind und wo du jetzt genauer hinschauen solltest.',
+         svc='google-ads-betreuung', author='christoph'),
+    dict(slug='sea-news-kw-45-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='5 Min.', date='2026-12-23',
+         week='2. bis 8. November 2026',   # nachträglich fürs Archiv zusammengestellt
+         title='SEA-News KW 45/2026: Automatische Videos in Performance Max und KI-Anpassungen in ChatGPT Ads',
+         seo='SEA-News KW 45/2026: PMax, ChatGPT Ads, Shopping',
+         teaser='Performance Max sucht sich Videos selbst, ChatGPT Ads ändert Anzeigen automatisch. Dazu: Kundendaten ohne Hashing und Passkey-Pflicht im Merchant Center.',
          svc='google-ads-betreuung', author='christoph'),
     dict(slug='ugc-fuer-meta-ads', cat='UGC', color='teal', icon='illu-sprechblase.webp', read='7 Min.', date='2026-11-06',
          title='UGC für Meta Ads und YouTube: So testest du Creator-Videos richtig',
@@ -465,6 +477,9 @@ NEWS = [
 MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
 def de_date(iso):
     y, mo, d = iso.split('-'); return f'{int(d)}. {MONATE[int(mo) - 1]} {y}'
+def shown_date(n):
+    """Sichtbares Datum in Karten und Archiv. Nachgetragene Ausgaben zeigen ihre Woche statt des Veröffentlichungstags."""
+    return f'Woche vom {n["week"]}' if n.get('week') else f'<time datetime="{n["date"]}">{de_date(n["date"])}</time>'
 def cover(n):
     c = n.get('cover') or f"cover-{n['slug']}.webp"
     return c if os.path.exists(os.path.join(ROOT, 'assets/img/web', c)) else ''
@@ -473,7 +488,7 @@ def post_card(n, feature=False):
     media = f'<div class="post__img post__img--cover">{img(cv, "")}</div>' if cv else f'<div class="post__img post__img--{n["color"]}">{img(n["icon"], "")}</div>'
     return f'''<a class="post{' post--feature' if feature else ''}" href="/news/{n['slug']}/" data-cta="news_card" data-cat="{n['cat']}">
  {media}
- <div class="post__body"><div class="post__meta"><span class="tag">{n['cat']}</span><time class="post__date" datetime="{n['date']}">{de_date(n['date'])}</time></div>
+ <div class="post__body"><div class="post__meta"><span class="tag">{n['cat']}</span>{shown_date(n).replace('<time', '<time class="post__date"') if not n.get('week') else f'<span class="post__date">{shown_date(n)}</span>'}</div>
  <h3>{n['title']}</h3><p>{n['teaser']}</p><span class="link-arrow">Beitrag lesen {LARR}</span></div></a>'''
 
 # Strukturierte Daten: eine Organisation, zwei Personen, feste @ids, damit Suchmaschinen und KI-Systeme
@@ -1065,7 +1080,7 @@ def build_newsletter():
             arch += ('</ol>' if year else '') + f'<h3 class="issues__year">{y}</h3><ol class="issues">'
             year = y
         arch += (f'<li><a href="/news/{n["slug"]}/" data-cta="newsletter_issue"><span class="issues__kw">KW {kw}</span>'
-                 f'<span class="issues__txt"><strong>{re.sub(r"^SEA-News KW [^:]*: ", "", n["title"])}</strong><time datetime="{n["date"]}">{de_date(n["date"])}</time></span>{LARR}</a></li>')
+                 f'<span class="issues__txt"><strong>{re.sub(r"^SEA-News KW [^:]*: ", "", n["title"])}</strong>{shown_date(n) if not n.get("week") else f'<span class="issues__date">{shown_date(n)}</span>'}</span>{LARR}</a></li>')
     arch += '</ol>'
     body = f'''<section class="hero grain page-hero"><div class="wrap" style="position:relative;z-index:1">
  <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <span aria-current="page">Newsletter</span></nav>
@@ -1174,7 +1189,7 @@ ARTICLES = {
 <p>Ein neues Werkzeug in der öffentlichen Beta erstellt aus einer bestehenden englischen Suchkampagne eine neue Kampagne in einer anderen Sprache, darunter <strong>Deutsch</strong>, Französisch, Italienisch, Niederländisch, Polnisch und Portugiesisch. Übersetzt werden Headlines, Beschreibungen, Sitelinks, Callouts und Keywords. Vor dem Anlegen kannst du alles in einer Tabelle prüfen und ändern.</p>
 <p>Budgets und Gebote werden ohne Währungsumrechnung übernommen. Performance Max wird noch nicht unterstützt.</p>
 <div class="take"><strong>Unsere Einschätzung:</strong> Praktisch für internationale Shops und SaaS-Anbieter, die mit einer englischen Kampagne gestartet sind. Aber: Eine Übersetzung ist noch keine deutsche Kampagne. Keywords funktionieren im Deutschen oft anders, etwa durch zusammengesetzte Wörter. Und die fehlende Währungsumrechnung kann bei Geboten schnell teuer werden. Bitte jede Zeile prüfen.</div>
-<p class="src">Quelle: <a href="https://support.google.com/google-ads/answer/10324164" target="_blank" rel="noopener">Google-Ads-Hilfe</a>, <a href="https://ppcnewsfeed.com/ppc-news/2026-12/google-ads-rolls-out-ai-campaign-translation-tool/" target="_blank" rel="noopener">PPC News Feed</a></p>
+<p class="src">Quelle: <a href="https://support.google.com/google-ads/answer/17218209" target="_blank" rel="noopener">Google-Ads-Hilfe</a>, <a href="https://ppcnewsfeed.com/ppc-news/2026-12/google-ads-rolls-out-ai-campaign-translation-tool/" target="_blank" rel="noopener">PPC News Feed</a></p>
 
 <h2 id="n5">Google Ads: Neuer Bericht „Search insights“</h2>
 <p>Ein neuer Bericht bündelt Suchbegriffe, Anzeigentexte und Landingpages in einer Ansicht, für Suchkampagnen, AI Max und Performance Max. Er zeigt, wie Suchanfragen zugeordnet wurden, wonach Menschen gesucht haben, welche Assets ausgespielt wurden und auf welcher Seite sie gelandet sind. Traffic, den Googles KI beeinflusst hat, wird gesondert ausgewiesen. Der Bericht wurde bisher in einzelnen Konten gesichtet. Eine offizielle Ankündigung gibt es noch nicht.</p>
@@ -1208,6 +1223,84 @@ ARTICLES = {
    'AI Max bekommt Filter, einen Hinweis zum URL-Suffix und echte Landingpage-Links in Berichten.',
    'Anzeigen im AI Mode gibt es jetzt auch in Brasilien und Mexiko, in Deutschland weiterhin nicht.',
    'ChatGPT Ads testen einen Button „Start chat“, der zu einem Agenten des Werbetreibenden führt.'],
+  []),
+ 'sea-news-kw-47-2026': ('''<p class="lead">Mitte November ging es vor allem um Gebote und Kosten. Microsoft erneuert seine automatischen Gebote, ChatGPT Ads stellt auf Kostenziele um, und Google passt zum Jahreswechsel die Länderzuschläge an. Dazu kommen mehr Transparenz bei ungültigen Klicks und eine neue Version des Google Ads Editors.</p>
+<nav class="toc" aria-label="Inhalt"><strong>Diese Woche</strong><ol><li><a href="#n1">Microsoft Advertising: Neue Modelle für automatische Gebote</a></li><li><a href="#n2">ChatGPT Ads: Kostenziele ersetzen Max Bid und Max CPC</a></li><li><a href="#n3">Google Ads: Länderzuschläge ändern sich ab 1. Januar 2027</a></li><li><a href="#n4">Google Ads: Neue Übersicht zu ungültigen Klicks</a></li><li><a href="#n5">Google Ads Editor 2.14: AI Max ist bei neuen Suchkampagnen aktiv</a></li></ol></nav>
+<div class="issue-items">
+<h2 id="n1">Microsoft Advertising: Neue Modelle für automatische Gebote</h2>
+<p>Microsoft hat am 18. November das nach eigenen Worten größte Update seiner Gebotsmodelle seit zehn Jahren vorgestellt. Laut Microsoft bringen die Strategien „Conversion-Wert maximieren“ und Ziel-ROAS damit im Schnitt <strong>10 % mehr Conversion-Wert pro Klick</strong> bei ähnlichem ROAS. Außerdem sollen sich die Gebote fast doppelt so schnell anpassen wie bisher.</p>
+<p>Microsoft empfiehlt, kein maximales CPC-Limit zu setzen und Ziele in Schritten von 15 % zu ändern.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Die Zahlen sind weltweite Durchschnittswerte aus Microsofts eigenen Daten. Ob dein Konto profitiert, zeigt nur der Vergleich über mehrere Wochen. Wer noch mit auto-optimiertem CPC arbeitet, hat jetzt einen guten Anlass, eine Strategie mit Conversion-Ziel zu testen. Mehr zum Kanal: <a href="/news/microsoft-ads-als-ergaenzung/">Microsoft Ads als Ergänzung zu Google Ads</a>.</div>
+<p class="src">Quelle: <a href="https://about.ads.microsoft.com/en/blog/post/november-2026/building-the-next-generation-of-automated-bidding-at-microsoft-advertising" target="_blank" rel="noopener">Microsoft Advertising Blog</a></p>
+
+<h2 id="n2">ChatGPT Ads: Kostenziele ersetzen Max Bid und Max CPC</h2>
+<p>Seit dem 9. November kannst du im Ads Manager von OpenAI mit einem <strong>Ziel-CPA</strong> oder <strong>Ziel-CPC</strong> arbeiten. Die alten Obergrenzen Max Bid und Max CPC werden am <strong>1. Januar 2027</strong> eingestellt. Bestehende Kampagnen bekommen dann das passende Kostenziel. Die automatische Strategie „Maximize results“ heißt jetzt „Intelligent bidding“.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Der Unterschied ist wichtig: Eine Obergrenze gilt für jedes einzelne Gebot, ein Zielwert nur im Durchschnitt. Einzelne Klicks können also teurer werden als dein Ziel. Stell deine Kampagnen am besten selbst vor dem Jahreswechsel um und leite das Ziel aus deinen bisherigen Kosten ab. Grundlagen: <a href="/news/werbung-in-chatgpt/">Werbung in ChatGPT</a>.</div>
+<p class="src">Quelle: <a href="https://www.seroundtable.com/openai-chatgpt-ads-bidding-options-42470.html" target="_blank" rel="noopener">Search Engine Roundtable</a></p>
+
+<h2 id="n3">Google Ads: Länderzuschläge ändern sich ab 1. Januar 2027</h2>
+<p>Google berechnet für Anzeigen in manchen Ländern einen Zuschlag. Zum Jahreswechsel ändern sich drei Sätze:</p>
+<ul><li><strong>Frankreich:</strong> von 2 % auf 3 %</li><li><strong>Italien:</strong> von 2,5 % auf 3 %</li><li><strong>Türkei:</strong> von 4,5 % auf 2,25 %</li></ul>
+<p>In Österreich bleibt es bei 5 %. Entscheidend ist, wo die Anzeige ausgespielt wird, nicht wo dein Unternehmen sitzt. Der Zuschlag kommt auf der Rechnung zusätzlich zu deinem Budget dazu.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Für Deutschland führt Google keinen Zuschlag auf. Wer aber auch in Frankreich, Italien oder Österreich wirbt, sollte ihn in die Budgetplanung 2027 aufnehmen. In den Kampagnenkosten taucht er nicht auf, deshalb wird er bei der Berechnung des ROAS leicht vergessen.</div>
+<p class="src">Quelle: <a href="https://support.google.com/google-ads/answer/9750227" target="_blank" rel="noopener">Google-Ads-Hilfe</a></p>
+
+<h2 id="n4">Google Ads: Neue Übersicht zu ungültigen Klicks</h2>
+<p>Google führt schrittweise eine neue Karte in der Kontoübersicht ein. Sie zeigt, wie viel Geld durch das Herausfiltern <strong>ungültiger Zugriffe</strong> gespart wurde und welche Gutschriften du automatisch bekommen hast. Laut Google kamen Werbetreibende 2026 bisher im Schnitt 30 % weniger mit ungültigen Leads in Berührung.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Gut, dass Google das sichtbarer macht. Die Karte zeigt aber nur, was Google selbst erkannt hat. Wenn du viele unbrauchbare Anfragen bekommst, helfen dir ein besser geschütztes Formular und Rückmeldungen aus deinem CRM zur Qualität der Leads mehr als diese Übersicht.</div>
+<p class="src">Quelle: <a href="https://blog.google/products/ads-commerce/invalid-traffic-overview-google-ads/" target="_blank" rel="noopener">Google Blog</a></p>
+
+<h2 id="n5">Google Ads Editor 2.14: AI Max ist bei neuen Suchkampagnen aktiv</h2>
+<p>Im Google Ads Editor 2.14 sind bei <strong>neuen Suchkampagnen</strong> AI Max, die automatische Textanpassung und die Erweiterung der finalen URL voreingestellt. Bei Shopping lassen sich Anzeigen für lokales Inventar nicht mehr abschalten. Neu unterstützt werden unter anderem Kanalpriorisierung und Budgetobergrenzen.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Wer Kampagnen im Editor anlegt, sollte diese drei Einstellungen ab sofort bei jeder neuen Kampagne prüfen. AI Max kann sinnvoll sein, aber als bewusste Entscheidung mit sauberem Conversion-Tracking, nicht als übersehene Voreinstellung.</div>
+<p class="src">Quelle: <a href="https://support.google.com/google-ads/editor/answer/18835571?hl=en" target="_blank" rel="noopener">Google-Ads-Editor-Hilfe</a></p>
+</div>
+<p>Diese Ausgabe haben wir im Dezember 2026 nachträglich für das Archiv zusammengestellt. Wenn du wissen willst, was eine der Änderungen für dein Konto bedeutet, <a href="/kontakt/">schreib uns kurz</a>.</p>''', 'christoph',
+  ['Microsoft erneuert seine Gebotsmodelle und meldet im Schnitt 10 % mehr Conversion-Wert pro Klick.',
+   'ChatGPT Ads: Max Bid und Max CPC enden am 1. Januar 2027. Ziel-CPA und Ziel-CPC ersetzen sie.',
+   'Google-Zuschläge ab Januar: Frankreich und Italien 3 %, Türkei 2,25 %.',
+   'Im Google Ads Editor 2.14 ist AI Max bei neuen Suchkampagnen voreingestellt.'],
+  []),
+ 'sea-news-kw-45-2026': ('''<p class="lead">Anfang November drehte sich vieles um Voreinstellungen, die im Hintergrund aktiv werden. Performance Max sucht sich Videos und Bilder selbst, ChatGPT Ads passt Anzeigen automatisch an. Außerdem ändert Google den Umgang mit Kundendaten und verlangt im Merchant Center einen Passkey.</p>
+<nav class="toc" aria-label="Inhalt"><strong>Diese Woche</strong><ol><li><a href="#n1">Performance Max: Google sucht sich Videos und Bilder selbst</a></li><li><a href="#n2">ChatGPT Ads: Automatische Anpassungen sind voreingestellt</a></li><li><a href="#n3">Google Ads: Saisonale Anpassungen auch für Demand Gen</a></li><li><a href="#n4">Google Ads: Kundendaten ohne eigenes Hashing hochladen</a></li><li><a href="#n5">Merchant Center: Passkey für wichtige Änderungen nötig</a></li><li><a href="#n6">Google Shopping: Universal Cart startet in den USA</a></li></ol></nav>
+<div class="issue-items">
+<h2 id="n1">Performance Max: Google sucht sich Videos und Bilder selbst</h2>
+<p>In den Einstellungen zur Asset-Optimierung gibt es einen neuen Schalter für <strong>Videos aus anderen Quellen</strong>. Google sucht dann auf deinen Social-Media-Kanälen, deiner Landingpage und deinem verknüpften YouTube-Kanal nach passenden Videos, bis zu zehn pro Asset-Gruppe. Bei neuen Kampagnen ist das voreingestellt, bei bestehenden kann es automatisch aktiviert worden sein.</p>
+<p>Ähnlich bei Bildern: Seit dem <strong>4. Dezember</strong> ist bei neuen Performance-Max-Kampagnen auch die Übernahme von Bildern der Landingpage voreingestellt, selbst wenn dynamische Bilder im Konto abgeschaltet sind.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Prüf beide Schalter in jeder Kampagne. Ein Video, das auf Instagram funktioniert, ist nicht automatisch eine gute Anzeige. Und bei Musik, Creator-Videos und Stockfotos musst du klären, ob du sie überhaupt für Werbung nutzen darfst. Wir würden die Funktionen abschalten, bis das geklärt ist, und Videos lieber selbst auswählen.</div>
+<p class="src">Quelle: <a href="https://seroundtable.com/google-ads-sourced-videos-42365.html" target="_blank" rel="noopener">Search Engine Roundtable</a>, <a href="https://developers.google.com/ads/blog/posts/2026/10/upcoming-changes-to-image-extraction-in" target="_blank" rel="noopener">Google Ads Developer Blog</a></p>
+
+<h2 id="n2">ChatGPT Ads: Automatische Anpassungen sind voreingestellt</h2>
+<p>Seit dem 30. Oktober sind in ChatGPT Ads die <strong>„Creative enhancements“</strong> für neue und bestehende Kampagnen aktiv, wenn du sie selbst im Ads Manager verwaltest. OpenAI darf damit Headlines und Beschreibungen ändern, Texte übersetzen, Bilder zuschneiden und die Ziel-URL anpassen. Du gibst die Varianten nicht einzeln frei und siehst auch nicht alle vorab.</p>
+<p>Abschalten kannst du das jederzeit im Ads Manager unter „Manage settings“. Die Einstellung in der Kampagne hat Vorrang vor der im Konto.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Für Branchen mit strengen Werberegeln, etwa Gesundheit, Finanzen oder Recht, würden wir die Funktion abschalten. Eine automatisch umformulierte Aussage kann dort schnell zum Problem werden. Alle anderen sollten vor allem die Ziel-URLs prüfen und kontrollieren, ob ihre Tracking-Parameter noch ankommen.</div>
+<p class="src">Quelle: <a href="https://help.openai.com/en/articles/20001614-creative-enhancements-for-chatgpt-ads" target="_blank" rel="noopener">OpenAI Help Center</a></p>
+
+<h2 id="n3">Google Ads: Saisonale Anpassungen auch für Demand Gen</h2>
+<p>Die Google-Hilfe führt <strong>Demand Gen</strong> jetzt bei den saisonalen Anpassungen auf. Damit sagst du Smart Bidding vorab, dass sich die Conversion-Rate für kurze Zeit stark ändern wird, zum Beispiel während eines Sales. Google empfiehlt das für Aktionen von einem bis sieben Tagen. Ab etwa 14 Tagen funktioniert es schlechter.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Nutze die Funktion nur für Aktionen, die deutlich vom Üblichen abweichen. Normale Saisonschwankungen erkennt Smart Bidding selbst. Als Grundlage taugen nur eigene Zahlen, etwa die Conversion-Rate aus dem letzten Sale.</div>
+<p class="src">Quelle: <a href="https://support.google.com/google-ads/answer/10369906" target="_blank" rel="noopener">Google-Ads-Hilfe</a></p>
+
+<h2 id="n4">Google Ads: Kundendaten ohne eigenes Hashing hochladen</h2>
+<p>Seit dem 16. November müssen Kundendaten im <strong>Data Manager</strong> laut einem Bericht nicht mehr vorab gehasht werden. Google verarbeitet sie stattdessen in einer abgeschirmten Umgebung. Das betrifft den Kundenabgleich und die erweiterten Conversions.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Technisch wird es einfacher, rechtlich nicht. Du brauchst weiterhin eine Rechtsgrundlage, um Kundendaten an Google zu geben. Wenn dein Upload mit gehashten Daten läuft, würden wir ihn nicht ohne Grund umbauen. Sprich vorher mit deinem Datenschutzbeauftragten.</div>
+<p class="src">Quelle: <a href="https://ppcnewsfeed.com/ppc-news/2026-10/google-ads-updates-data-manager-policy-hashed-customer-data/" target="_blank" rel="noopener">PPC News Feed</a></p>
+
+<h2 id="n5">Merchant Center: Passkey für wichtige Änderungen nötig</h2>
+<p>Seit dem 29. Oktober verlangt das Google Merchant Center laut einem Bericht für bestimmte Aktionen einen <strong>Passkey</strong>, zum Beispiel wenn du Nutzer hinzufügst oder Berechtigungen vergibst. An der normalen Anmeldung ändert sich nichts.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> Richte den Passkey ein, bevor du ihn brauchst. Achte darauf, dass mindestens zwei Personen in deinem Unternehmen Admin-Zugriff haben. Sonst steht ihr still, wenn jemand im Urlaub ist oder das Unternehmen verlässt.</div>
+<p class="src">Quelle: <a href="https://ppcnewsfeed.com/ppc-news/2026-10/passkey-requirement-enforced-google-merchant-center/" target="_blank" rel="noopener">PPC News Feed</a></p>
+
+<h2 id="n6">Google Shopping: Universal Cart startet in den USA</h2>
+<p>Mit dem <strong>Universal Cart</strong> sammeln Nutzer in der Google-Suche und in der Gemini-App Produkte aus mehreren Shops in einem Warenkorb. Sie bekommen Hinweise zu Preisen und Verfügbarkeit und bezahlen mit Google Pay oder direkt beim Händler. Verkäufer bleibt der jeweilige Händler. Der Start gilt für die USA, andere Länder nennt Google nicht.</p>
+<div class="take"><strong>Unsere Einschätzung:</strong> In Deutschland musst du dafür noch nichts tun. Die Richtung ist aber klar: Der Einkauf rückt näher an die Suche, und gute Produktdaten werden wichtiger. Preise, Verfügbarkeit und Produkttitel im Merchant Center zu pflegen lohnt sich deshalb schon heute.</div>
+<p class="src">Quelle: <a href="https://blog.google/products-and-platforms/products/shopping/universal-cart-launch/" target="_blank" rel="noopener">Google Blog</a></p>
+</div>
+<p>Diese Ausgabe haben wir im Dezember 2026 nachträglich für das Archiv zusammengestellt. Wenn du wissen willst, was eine der Änderungen für dein Konto bedeutet, <a href="/kontakt/">schreib uns kurz</a>.</p>''', 'christoph',
+  ['Performance Max kann Videos und Bilder selbst aus deinen Kanälen übernehmen. Beide Schalter prüfen.',
+   'ChatGPT Ads passt Texte, Bilder und Ziel-URLs seit dem 30. Oktober automatisch an. Du kannst das abschalten.',
+   'Saisonale Anpassungen gibt es jetzt auch für Demand Gen, am besten für Aktionen von einem bis sieben Tagen.',
+   'Im Merchant Center brauchst du für Nutzer und Berechtigungen einen Passkey.'],
   []),
  'google-ads-coaching-finden': ('''<p class="lead">Ich gebe seit Jahren Google Ads Coachings. Am Anfang fragen fast alle dasselbe: Lohnt sich ein Coaching überhaupt, oder reicht ein Onlinekurs? Und woran erkenne ich, ob ein Coach etwas taugt? Hier ist meine ehrliche Sicht. Dass ich selbst Coach bin, solltest du beim Lesen im Hinterkopf behalten.</p>
 <nav class="toc" aria-label="Inhalt"><strong>Inhalt</strong><ol><li><a href="#s1">Coaching, Kurs oder Agentur?</a></li><li><a href="#s2">Fünf Merkmale eines guten Coachings</a></li><li><a href="#s3">Warnsignale</a></li><li><a href="#s4">Welche Formate es gibt</a></li><li><a href="#s5">Was ein Coaching kostet</a></li><li><a href="#s6">Fragen fürs Erstgespräch</a></li><li><a href="#s7">So läuft das Coaching bei uns</a></li></ol></nav>
@@ -1436,7 +1529,7 @@ def build_articles():
  <nav class="breadcrumb" aria-label="Brotkrumen"><a href="/">Startseite</a> / <a href="/news/">News</a> / <span aria-current="page">{n['cat']}</span></nav>
  <div class="post__meta"><span class="tag">{n['cat']}</span></div>
  <h1 style="font-size:clamp(2rem,1.4rem + 2.6vw,3.2rem)">{n['title']}</h1>
- <div class="article-meta">{img(ap, '', extra=' style="width:36px;height:36px;border-radius:50%;object-fit:cover"')}<a href="/ueber-uns/#{anchor}">{an}</a><span>·</span><span><time datetime="{n['date']}">{de_date(n['date'])}</time></span>{upd}<span>·</span><span>Lesezeit {n['read']}</span></div></div></div></section>
+ <div class="article-meta">{img(ap, '', extra=' style="width:36px;height:36px;border-radius:50%;object-fit:cover"')}<a href="/ueber-uns/#{anchor}">{an}</a><span>·</span>{f"<span>Woche vom {n['week']}</span><span>·</span>" if n.get('week') else ''}<span>{'Nachgetragen am ' if n.get('week') else ''}<time datetime="{n['date']}">{de_date(n['date'])}</time></span>{upd}<span>·</span><span>Lesezeit {n['read']}</span></div></div></div></section>
 <section class="section section--white" style="padding-top:48px"><div class="wrap"><div class="article">
  {f'<figure class="article-cover">{img(cover(n), "", lazy=False, prio=True)}</figure>' if cover(n) else ''}
  {content.replace('</p>', '</p>' + tl, 1)}

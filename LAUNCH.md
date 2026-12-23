@@ -29,8 +29,9 @@ ClaudeBot, PerplexityBot …). `sitemap.xml` (mit lastmod + hreflang) und `llms.
             (Seite ist gebaut, noindex, nicht in der Sitemap)
       - [ ] Klären, ob eine Abmeldung für das ganze Konto gilt
       - [x] E-Mail-Design: Kit-Vorlage „Bleib am Ball“ (HTML in newsletter-vorlage.html)
-      - [ ] Direkt nach dem Launch: in der Kit-Vorlage „Bleib am Ball“ die Logo-Adresse von ads532.github.io/vh-relaunch-preview
-            auf virtuellehelden.de umstellen, dann `python3 newsletter.py --entwurf` (stellt das Titelbild automatisch um)
+      - [ ] Direkt nach dem Launch: in der Kit-Vorlage „Bleib am Ball“ alle Adressen von ads532.github.io/vh-relaunch-preview
+            auf virtuellehelden.de umstellen (Logo, Startseite, „Alle Ausgaben“), dann `python3 newsletter.py --entwurf`
+            (stellt Bild und Links der Ausgabe automatisch um)
       - [ ] adshelden.de in Kit als Absender-Domain verifizieren (bisher keine Domain verifiziert, DNS nötig)
       - [ ] Kit-AV-Vertrag abschließen, Kit in der Datenschutzerklärung nennen
 - [ ] TidyCal (heldenhafte/beratung): nach der Buchung weiterleiten auf `https://virtuellehelden.de/danke/?typ=termin`
@@ -57,3 +58,6 @@ KI-Assistenten nennen vor allem Anbieter, die auch in unabhängigen Quellen auft
 - Slug immer `sea-news-kw-<Woche>-<Jahr>`, dann erscheint die Ausgabe automatisch im Archiv auf `/newsletter/`
 - `python3 newsletter.py` erzeugt die Mail-Vorschau, `--entwurf` legt sie als Entwurf in Kit an
   (braucht `VH_KIT_KEY`, geht immer an das Segment „VH SEA-News“). Erst Beitrag veröffentlichen, dann in Kit prüfen und senden
+- Vor jedem Hochladen `python3 linkcheck.py` (alle Links der Website). `newsletter.py` prüft die Links der Mail selbst
+  und legt bei einem kaputten Link keinen Entwurf an
+- Nachgetragene Ausgaben: Feld `week` setzen, `date` bleibt der echte Veröffentlichungstag

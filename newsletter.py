@@ -3,6 +3,7 @@
 
   python3 newsletter.py            ->  nur Vorschau: newsletter-vorschau.html (nichts wird übertragen)
   python3 newsletter.py --entwurf  ->  Entwurf in Kit anlegen. Es wird nichts verschickt.
+Vorher werden immer alle Links der Mail aufgerufen. Ist einer kaputt, bricht das Skript ab.
 
 Für --entwurf nötig: API-Key (v4) aus Kit, Berechtigung emails:write reicht für Entwürfe. Nie ins Repo schreiben.
 Einmalig im Mac-Schlüsselbund ablegen (öffnet ein Eingabefenster, der Key wird nirgends angezeigt):
@@ -13,6 +14,7 @@ Empfänger ist immer das Kit-Segment „VH SEA-News“ (alle aus dem gleichnamig
 Ohne diesen Filter ginge die Mail an ALLE Kontakte im Kit-Konto, also auch an die von Ads-Helden.
 """
 import html, json, os, re, subprocess, sys, urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from build import ARTICLES, DOMAIN, NEWS, ROOT, de_date, issues
 
 API = 'https://api.kit.com/v4'
@@ -22,15 +24,35 @@ PREVIEW = 'https://ads532.github.io/vh-relaunch-preview'
 AUTHORS = {'christoph': 'Christoph Pössnicker', 'olla': 'Olla Gerber'}
 
 
-def img_base():
-    """Bilder von der Live-Seite, bis zum Launch von der öffentlichen Vorschau."""
+def site_base():
+    """Links und Bilder zeigen auf die Live-Seite, bis zum Launch auf die öffentliche Vorschau."""
+    return DOMAIN if status(f'{DOMAIN}/newsletter/')[0] == 200 else PREVIEW
+
+
+def status(url):
+    """(HTTP-Status, Seiteninhalt). Status 0 = nicht erreichbar."""
     try:
-        req = urllib.request.Request(f'{DOMAIN}/assets/img/web/virtuelle-helden-logo.png', method='HEAD', headers={'User-Agent': 'Mozilla/5.0'})
-        if urllib.request.urlopen(req, timeout=10).status == 200:
-            return DOMAIN
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/140 Safari/537.36'})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status, r.read().decode('utf-8', 'replace')
+    except urllib.error.HTTPError as e:
+        return e.code, ''
     except OSError:
-        pass
-    return PREVIEW
+        return 0, ''
+
+
+def check_links(page):
+    """Alle Links und Bilder der fertigen Mail aufrufen, auch Sprungmarken. Gibt die kaputten zurück."""
+    urls = sorted({html.unescape(u) for u in re.findall(r'(?:href|src)="(https?://[^"]+)"', page)})
+    def one(u):
+        code, text = status(u.split('#')[0])
+        anchor = u.partition('#')[2]
+        return u, code if code != 200 or not anchor or f'id="{anchor}"' in text else 'Sprungmarke fehlt'
+    with ThreadPoolExecutor(6) as pool:
+        res = list(pool.map(one, urls))
+    for u, r in res:
+        print(f'  {"ok    " if r == 200 else "KAPUTT"} {r}  {u}')
+    return [u for u, r in res if r != 200]
 
 
 # Inline-Stile, weil viele Mailprogramme nur die zuverlässig übernehmen. Farben wie in assets/css/site.css.
@@ -46,10 +68,10 @@ def compose(base):
     content, _, tldr, _ = ARTICLES[n['slug']]
     review = n['slug'].startswith('sea-jahresrueckblick-')
     utm = f'?utm_source=kit&utm_medium=email&utm_campaign={n["slug"]}'
-    link = lambda slug: html.escape(f'{DOMAIN}/news/{slug}/{utm}')
+    link = lambda slug: html.escape(f'{base}/news/{slug}/{utm}')
     lead = re.search(r'<p class="lead">(.*?)</p>', content, re.S).group(1)
     toc = re.findall(r'<li><a href="#\w+">(.*?)</a></li>', content)
-    absolute = lambda t: t.replace('href="/', f'href="{DOMAIN}/')
+    absolute = lambda t: t.replace('href="/', f'href="{base}/')
     li = lambda items: ''.join(f'<li style="margin:0 0 9px">{absolute(x)}</li>' for x in items)
     cover = os.path.splitext(n['cover'])[0] + '.jpg'   # JPG, weil Outlook kein WebP zeigt
     intro = ('zum Jahresende gibt es statt der Wochenausgabe unseren Rückblick auf das SEA-Jahr.' if review else
@@ -75,7 +97,7 @@ def compose(base):
 
 def template(base):
     """HTML der Kit-Vorlage „Bleib am Ball“ (Kopf, Rahmen, Fußbereich)."""
-    return open(os.path.join(ROOT, 'newsletter-vorlage.html'), encoding='utf-8').read().replace('{{LOGO}}', f'{base}/assets/img/web/virtuelle-helden-logo.png')
+    return open(os.path.join(ROOT, 'newsletter-vorlage.html'), encoding='utf-8').read().replace('{{LOGO}}', f'{base}/assets/img/web/virtuelle-helden-logo.png').replace('{{BASIS}}', base)
 
 
 def kit_key():
@@ -139,11 +161,14 @@ if __name__ == '__main__':
     if '--schluessel' in sys.argv[1:]:
         save_key()
         sys.exit()
-    base = img_base()
+    base = site_base()
     mail = compose(base)
     fp = os.path.join(ROOT, 'newsletter-vorschau.html')
     page = template(base).replace('{{ message_content }}', mail['content']).replace('{{ address }}', 'Virtuelle Helden Ltd, Apostolou Pavlou 16, Floor 2, Paphos, 8046').replace('{{ unsubscribe_url }}', '#')
     open(fp, 'w', encoding='utf-8').write(page)
-    print(f'Betreff: {mail["subject"]}\nVorschau: {fp}\nBilder von: {base}')
+    print(f'Betreff: {mail["subject"]}\nVorschau: {fp}\nLinks und Bilder: {base}')
+    broken = check_links(page)
+    if broken:
+        sys.exit(f'Abbruch: {len(broken)} kaputte Links. Es wurde nichts übertragen.')
     if '--entwurf' in sys.argv[1:]:
         draft(mail)
