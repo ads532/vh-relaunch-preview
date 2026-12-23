@@ -86,7 +86,7 @@ QUOTES = {
     'stefan': ('Wir arbeiten mittlerweile über zwei Jahre erfolgreich mit Christoph und Virtuelle Helden zusammen. Die Aufbereitung der Google-Kampagnen, das Consulting, die Keyword-Optimierung und das Reporting sind immer auf einem top professionellen Niveau. Wir haben auch gute Erfolge erzielt, was in der Reisebranche nicht immer ganz einfach ist.', 'Stefan', 'Novareisen · Reisebranche', 'kunde-stefan-novareisen.webp'),
     'sue': ('Sehr angenehme und persönliche Zusammenarbeit. Das Team von Virtuelle Helden begleitet uns schon seit der Gründung. Das Coaching war extrem wertvoll, somit konnten wir intern unsere Expertise erweitern und ausbauen.', 'Sue', '60 Seconds to Napoli · Gastronomie', 'kunde-sue-60-seconds.webp'),
     'robin': ('Mit dem Coaching von Virtuelle Helden gelingt der Einstieg in Google Ads um ein Vielfaches schneller und qualitativer. Das Coaching wird flexibel an individuelle Ziele, Bedürfnisse und Fortschritte angepasst. Die jahrelange Erfahrung ist Gold wert.', 'Robin', 'Olai Interactive · Webdesign-Agentur', 'kunde-robin-olai.webp'),
-    'gilian': ('Die Zusammenarbeit mit Christoph war nicht nur fachlich eine große Bereicherung, sondern auch menschlich. Er war jederzeit ansprechbar, hat uns mit viel Geduld begleitet und war mehr als „nur“ ein externer Experte. Dank ihm konnten wir unsere Ergebnisse verbessern und selbst viel dazulernen.', 'Gilian Helstone Endriss', 'Bildungsdienstleister', 'kunde-gilian-endriss.webp'),
+    'gilian': ('Die Zusammenarbeit mit Christoph war nicht nur fachlich eine große Bereicherung, sondern auch menschlich. Er war jederzeit ansprechbar, hat uns mit viel Geduld begleitet und war mehr als „nur“ ein externer Experte. Dank ihm konnten wir unsere Ergebnisse verbessern und selbst viel dazulernen.', 'Gillian', 'Endriss · Steuer-Fachschule', 'kunde-gilian-endriss.webp'),
 }
 def quote(k, feature=False):
     t, n, c, p = QUOTES[k]
@@ -420,12 +420,12 @@ def services_block(h_tag='h2'):
 # Beiträge: neueste zuerst. 'date' = Veröffentlichung, 'mod' = letzte inhaltliche Prüfung.
 # Vor dem Launch: Datum auf den tatsächlichen Veröffentlichungstag setzen.
 NEWS = [
-    dict(slug='sea-jahresrueckblick-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='7 Min.', date='2026-12-23',
+    dict(slug='sea-jahresrueckblick-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', read='7 Min.', date='2026-12-23',
          title='SEA-Jahresrückblick 2026: Neun Änderungen, die 2027 zählen',
          seo='SEA-Jahresrückblick 2026: Google Ads, ChatGPT, Microsoft',
          teaser='Neue Gebotslogik, das Ende von DSA und Display-Kampagnen, Werbung in ChatGPT: Das war 2026 im SEA wichtig. Mit unserer Einschätzung und einer Checkliste für Januar.',
          svc='google-ads-betreuung', author='christoph'),
-    dict(slug='sea-news-kw-51-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='6 Min.', date='2026-12-21',
+    dict(slug='sea-news-kw-51-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', read='6 Min.', date='2026-12-21',
          title='SEA-News KW 51/2026: Callouts als Headline, AI-Max-Updates und Shopping-Gebote ab Januar',
          seo='SEA-News KW 51/2026: Google Ads, AI Max, ChatGPT Ads',
          teaser='Callouts können jetzt als RSA-Headline erscheinen, Smart Bidding Exploration kommt im Januar zu Shopping, AI Max wird übersichtlicher. Dazu: Neues bei ChatGPT Ads und AI-Mode-Anzeigen.',
@@ -445,7 +445,7 @@ NEWS = [
          seo='Google Ads Agentur, Coaching oder selbst machen?',
          teaser='Drei Wege zu Kampagnen, die sich rechnen. Wann sich welcher lohnt, was jeder an Zeit und Geld kostet und woran du eine gute Google Ads Agentur erkennst.',
          svc='google-ads-betreuung', author='christoph'),
-    dict(slug='sea-news-kw-48-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='4 Min.', date='2026-12-23',
+    dict(slug='sea-news-kw-48-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', read='4 Min.', date='2026-12-23',
          week='23. bis 29. November 2026',   # nachträglich fürs Archiv zusammengestellt
          title='SEA-News KW 48/2026: Microsoft-Gebote, Kostenziele in ChatGPT und neue Länderzuschläge',
          seo='SEA-News KW 48/2026: Microsoft Ads, ChatGPT, Google',
@@ -461,7 +461,7 @@ NEWS = [
          seo='Werbung in ChatGPT: OpenAI Ads in Deutschland erklärt',
          teaser='Wo die Anzeigen erscheinen, wer sie sieht, wie du sie buchst und welche fünf Fragen du vor dem ersten Euro klären solltest.',
          svc='openai-ads', author='christoph'),
-    dict(slug='sea-news-kw-46-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', cover='cover-sea-news-woche.webp', read='5 Min.', date='2026-12-23',
+    dict(slug='sea-news-kw-46-2026', cat='SEA-News', color='teal', icon='illu-google-ads-management.webp', read='5 Min.', date='2026-12-23',
          week='9. bis 15. November 2026',   # nachträglich fürs Archiv zusammengestellt
          title='SEA-News KW 46/2026: Automatische Videos in Performance Max und KI-Anpassungen in ChatGPT Ads',
          seo='SEA-News KW 46/2026: PMax, ChatGPT Ads, Shopping',
@@ -489,12 +489,15 @@ def de_date(iso):
 def shown_date(n):
     """Sichtbares Datum in Karten und Archiv. Nachgetragene Ausgaben zeigen ihre Woche statt des Veröffentlichungstags."""
     return f'Woche vom {n["week"]}' if n.get('week') else f'<time datetime="{n["date"]}">{de_date(n["date"])}</time>'
+# Titelbilder: assets/img/web/cover-<slug>.webp + .jpg, jedes mit eigenem Motiv und eigener Grundfarbe.
+# Alle sind mit KI erstellt (Canva) und werden sichtbar gekennzeichnet. Bei einem echten Foto im Eintrag cover_ai=False setzen.
+AI_NOTE = 'Titelbild mit KI erstellt'
 def cover(n):
     c = n.get('cover') or f"cover-{n['slug']}.webp"
     return c if os.path.exists(os.path.join(ROOT, 'assets/img/web', c)) else ''
 def post_card(n, feature=False):
     cv = cover(n)
-    media = f'<div class="post__img post__img--cover">{img(cv, "")}</div>' if cv else f'<div class="post__img post__img--{n["color"]}">{img(n["icon"], "")}</div>'
+    media = f'<div class="post__img post__img--cover">{img(cv, "")}{'<span class="ai-badge">KI-Bild</span>' if n.get("cover_ai", True) else ""}</div>' if cv else f'<div class="post__img post__img--{n["color"]}">{img(n["icon"], "")}</div>'
     return f'''<a class="post{' post--feature' if feature else ''}" href="/news/{n['slug']}/" data-cta="news_card" data-cat="{n['cat']}">
  {media}
  <div class="post__body"><div class="post__meta"><span class="tag">{n['cat']}</span>{shown_date(n).replace('<time', '<time class="post__date"') if not n.get('week') else f'<span class="post__date">{shown_date(n)}</span>'}</div>
@@ -742,7 +745,7 @@ def build_openai():
 </div></section>
 <section class="section"><div class="wrap split">
  <div class="card card--elev"><h3>Im Erstgespräch klären wir</h3>{checks(['Was du anbietest und wer deine Kunden sind', 'Welche Kanäle heute schon laufen und wie du Erfolg misst', 'Ob ein Test in ChatGPT für dich jetzt sinnvoll ist oder erst später', 'Was ein erster Test ungefähr kosten würde, inklusive Werbebudget'])}</div>
- <div>{quote('stefan', True)}</div>
+ <div>{quote('gilian', True)}</div>
 </div></section>
 <section class="section section--white"><div class="wrap">{cta_band('Lohnt sich Werbung in ChatGPT für dich?', 'Lass es uns in 30 Minuten gemeinsam einschätzen. Ohne Verkaufsdruck, mit einer ehrlichen Empfehlung.', 'openai-ads', 'openai_cta_band')}</div></section>'''
     body += faq([
@@ -1557,7 +1560,7 @@ def build_articles():
  <h1 style="font-size:clamp(2rem,1.4rem + 2.6vw,3.2rem)">{n['title']}</h1>
  <div class="article-meta">{img(ap, '', extra=' style="width:36px;height:36px;border-radius:50%;object-fit:cover"')}<a href="/ueber-uns/#{anchor}">{an}</a><span>·</span>{f"<span>Woche vom {n['week']}</span><span>·</span>" if n.get('week') else ''}<span>{'Nachgetragen am ' if n.get('week') else ''}<time datetime="{n['date']}">{de_date(n['date'])}</time></span>{upd}<span>·</span><span>Lesezeit {n['read']}</span></div></div></div></section>
 <section class="section section--white" style="padding-top:48px"><div class="wrap"><div class="article">
- {f'<figure class="article-cover">{img(cover(n), "", lazy=False, prio=True)}</figure>' if cover(n) else ''}
+ {f'<figure class="article-cover">{img(cover(n), "", lazy=False, prio=True)}{f"<figcaption>{AI_NOTE}</figcaption>" if n.get("cover_ai", True) else ""}</figure>' if cover(n) else ''}
  {content.replace('</p>', '</p>' + tl, 1)}
  {fq}
  <aside class="card card--elev" style="margin-top:48px;border-top:4px solid var(--teal)"><span class="tag">Passende Leistung</span><h3>{s['name']}</h3><p>{s['short']}</p>
@@ -1626,6 +1629,8 @@ def build_impressum():
  <p>E-Mail: <a href="mailto:info@virtuellehelden.de">info@virtuellehelden.de</a><br>Telefon: <a href="tel:+491794239133">+49 179 423 91 33</a></p>
  <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
  <p>Christoph Poessnicker, Anschrift wie oben</p>
+ <h2>Hinweis zu KI-Bildern</h2>
+ <p>Die Titelbilder unserer Beiträge sind mit KI erstellt. Wir kennzeichnen sie direkt am Bild.</p>
 </div></div></section>'''
     page('/impressum/', dict(title='Impressum | Virtuelle Helden', desc='Impressum der Virtuelle Helden Ltd, Paphos, Zypern.', crumbs=[('Impressum', '/impressum/')]),
          body, 'legal', '', sticky_cta=False)

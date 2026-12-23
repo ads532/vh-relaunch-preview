@@ -331,6 +331,11 @@
             form.querySelectorAll('label,.privacy').forEach(function (x) { x.hidden = true; });
             say(T('Fast geschafft: Bitte bestätige deine Anmeldung über den Link in der E-Mail, die wir dir gerade geschickt haben.', 'Almost done: please confirm via the link in the email we just sent you.'));
             track('newsletter_signup', { location: form.dataset.loc, newsletter: 'bleib_am_ball' });
+          } else if (j && j.status === 'quarantined' && /^https:\/\/app\.kit\.com\//.test(j.url || '')) {
+            // Kit verlangt eine kurze Sicherheitsprüfung (Captcha), danach läuft die Anmeldung dort weiter
+            say(T('Noch ein kurzer Schritt: Wir leiten dich zur Sicherheitsprüfung weiter.', 'One more quick step: we are taking you to a security check.'));
+            track('newsletter_security_check', { location: form.dataset.loc });
+            location.href = j.url;
           } else throw 0;
         })
         .catch(function () { btn.disabled = false; say(T('Das hat leider nicht geklappt. Bitte versuch es gleich noch einmal.', 'Sorry, that did not work. Please try again.'), true); });

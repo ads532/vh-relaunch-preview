@@ -15,7 +15,7 @@ Ohne diesen Filter ginge die Mail an ALLE Kontakte im Kit-Konto, also auch an di
 """
 import html, json, os, re, subprocess, sys, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from build import ARTICLES, DOMAIN, NEWS, ROOT, de_date, issues
+from build import ARTICLES, DOMAIN, NEWS, ROOT, AI_NOTE, cover as cover_file, de_date, issues
 
 API = 'https://api.kit.com/v4'
 TEMPLATE = 'Bleib am Ball'   # Name der Vorlage in Kit
@@ -73,7 +73,8 @@ def compose(base):
     toc = re.findall(r'<li><a href="#\w+">(.*?)</a></li>', content)
     absolute = lambda t: t.replace('href="/', f'href="{base}/')
     li = lambda items: ''.join(f'<li style="margin:0 0 9px">{absolute(x)}</li>' for x in items)
-    cover = os.path.splitext(n['cover'])[0] + '.jpg'   # JPG, weil Outlook kein WebP zeigt
+    cover = os.path.splitext(cover_file(n))[0] + '.jpg'   # JPG, weil Outlook kein WebP zeigt
+    ai = n.get('cover_ai', True)
     intro = ('zum Jahresende gibt es statt der normalen Ausgabe unseren Rückblick auf das SEA-Jahr.' if review else
              'hier sind die wichtigsten SEA-News der letzten zwei Wochen: kurz erklärt und mit unserer Einschätzung, was sie für deine Kampagnen bedeuten.')
     more = ''.join(f'<p style="margin:0 0 12px"><a href="{link(m["slug"])}" style="color:#0B747A;font-weight:600;text-decoration:none">{m["title"]}</a></p>'
@@ -83,7 +84,9 @@ def compose(base):
             f'<p style="margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0B747A">{"Jahresrückblick" if review else f"SEA-News KW {kw}"}</p>'
             f'<h1 style="margin:0 0 8px;font-size:30px;line-height:1.2;{HEAD}">{re.sub(r"^SEA-News KW [^:]*: ", "", n["title"])}</h1>'
             f'<p style="margin:0 0 20px;font-size:14px;color:#6B7590">{AUTHORS[n["author"]]} · {de_date(n["date"])}</p>'
-            f'<p style="margin:0 0 24px"><a href="{link(n["slug"])}"><img src="{base}/assets/img/web/{cover}" width="536" alt="" style="display:block;width:100%;height:auto;border-radius:8px"></a></p>'
+            f'<p style="margin:0 0 {6 if ai else 24}px"><a href="{link(n["slug"])}"><img src="{base}/assets/img/web/{cover}" width="536" alt="" style="display:block;width:100%;height:auto;border-radius:8px"></a></p>'
+            + (f'<p style="margin:0 0 24px;font-size:13px;color:#6B7590">{AI_NOTE}</p>' if ai else '') +
+            
             f'<p style="margin:0 0 24px">{absolute(lead)}</p>'
             f'<div style="{BOX}"><h2 style="margin:0 0 12px;font-size:19px;line-height:1.3;{HEAD}">Das Wichtigste in Kürze</h2>'
             f'<ul style="margin:0;padding-left:20px">{li(tldr)}</ul></div>'

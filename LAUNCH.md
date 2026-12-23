@@ -71,7 +71,7 @@ KI-Assistenten nennen vor allem Anbieter, die auch in unabhängigen Quellen auft
 
 ## SEA-News „Bleib am Ball“ (zweimal im Monat, gerade Kalenderwochen)
 - Entsteht zusammen mit dem Radar-Briefing (Montagstermin). Vor dem Hochladen und Senden liest Christoph gegen
-- Neue Ausgabe = neuer Eintrag ganz oben in `NEWS` (cat `SEA-News`, cover `cover-sea-news-woche.webp`)
+- Neue Ausgabe = neuer Eintrag ganz oben in `NEWS` (cat `SEA-News`) mit eigenem Titelbild `cover-<slug>.webp` (1600x900) und `.jpg` (1200x630), beide mit IPTC-Vermerk `trainedAlgorithmicMedia` (eigenes Motiv und eigene Grundfarbe, KI-Hinweis erscheint automatisch)
   plus Text in `ARTICLES` (Aufbau wie KW 51/2026: Meldung, „Unsere Einschätzung“, Quelle)
 - Slug immer `sea-news-kw-<Woche>-<Jahr>`, dann erscheint die Ausgabe automatisch im Archiv auf `/newsletter/`
 - `python3 newsletter.py` erzeugt die Mail-Vorschau, `--entwurf` legt sie als Entwurf in Kit an

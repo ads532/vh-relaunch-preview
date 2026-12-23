@@ -660,8 +660,10 @@ body.cc-open .dt{display:none}
 .take strong{color:var(--navy)}
 .src{font-size:.85rem;color:var(--muted)}
 .post__img--cover img{width:100%;height:100%;object-fit:cover}
-.article-cover{border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--sh-2);margin:0 0 var(--s6)}
-.article-cover img{width:100%;height:auto}
+.article-cover{margin:0 0 var(--s6)}
+.article-cover img{display:block;width:100%;height:auto;border-radius:var(--r-xl);box-shadow:var(--sh-2)}
+.article-cover figcaption{margin-top:10px;font-size:.82rem;line-height:1.4;color:var(--muted)}
+.ai-badge{position:absolute;right:10px;bottom:10px;padding:4px 9px;border-radius:6px;background:rgba(12,23,52,.82);color:#fff;font:600 .72rem/1.3 var(--f-body)}
 
 /* Google-Partner-Badge als Label über den Gründerfotos (Startseite) */
 .duo__gp{grid-column:1/-1;justify-self:end;margin-bottom:calc(-1 * var(--s2))}
