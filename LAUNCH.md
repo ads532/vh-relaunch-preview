@@ -11,13 +11,16 @@ Damit werden die Seiten indexierbar (`index, follow`), die Vorschau-Leiste fäll
 `robots.txt` erlaubt Suchmaschinen und KI-Crawler (Googlebot, Bingbot, GPTBot, OAI-SearchBot,
 ClaudeBot, PerplexityBot …). `sitemap.xml` (mit lastmod + hreflang) und `llms.txt` liegen im Root.
 
-## Live-Paket
-`VH_FORM_KEY=<Web3Forms-Key> ./live.sh` baut aus dem letzten Commit die Datei `virtuellehelden-live.zip` für den Webspace
-(inklusive `.htaccess` mit den 301-Weiterleitungen). Vorher die alte WordPress-Seite samt Datenbank sichern.
+## Livegang (GitHub Pages, wie adshelden.de)
+1. `VH_FORM_KEY=<Web3Forms-Key> ./live.sh` baut aus dem letzten Commit den Ordner `_live/` (mit CNAME und Weiterleitungsseiten)
+2. `_live/` in ein eigenes öffentliches Repository pushen, Pages aktivieren (main, /)
+3. DNS von virtuellehelden.de ändern: A-Einträge für `@` von 136.244.92.192 auf 185.199.108.153, 185.199.109.153, 185.199.110.153,
+   185.199.111.153; `www` als CNAME auf `ads532.github.io`. MX, SPF und die übrigen TXT-Einträge NICHT anfassen (E-Mail)
+4. Wenn das Zertifikat da ist: „Enforce HTTPS“ einschalten. Webspace mit der alten Seite noch nicht kündigen (E-Mail läuft dort)
 
 ## Vor dem Launch erledigen
 - [ ] USt-IdNr. ab 1. Januar 2027 beantragen, dann in `VAT_ID` (build.py) eintragen. Bis dahin lässt der Live-Build den Abschnitt weg
-- [x] Impressum und Datenschutzerklärung für die Ltd, Hoster webhoster.de, Telefonnummer bestätigt
+- [x] Impressum und Datenschutzerklärung für die Ltd, Hoster GitHub Pages, Telefonnummer bestätigt
 - [ ] TidyCal: 24. und 31.12. sperren, Titel „30 Minute Meeting“ und den Sie-Text auf Deutsch und Du umstellen (macht Christoph)
       Kalender sind getrennt: virtuellehelden.de = `heldenhafte/beratung`, adshelden.de = `1vk9ywd/30-minute-meeting`
 
@@ -54,7 +57,7 @@ ClaudeBot, PerplexityBot …). `sitemap.xml` (mit lastmod + hreflang) und `llms.
 - [x] GTM lädt erst nach Zustimmung im Banner, Consent Mode v2 steuert danach die einzelnen Tags. Klick-IDs nur mit Marketing-Zustimmung
 - [ ] Search Console: nach dem Launch neue Sitemap einreichen, alte URLs per 301 umleiten
 - [x] Schriften lokal in `assets/fonts/` (kein Aufruf von Google Fonts mehr)
-- [ ] 301-Weiterleitungen aus `redirects.txt` einrichten
+- [x] Weiterleitungen aus `redirects.txt` baut `live.sh` als Weiterleitungsseiten
 - [ ] Google Search Console + Bing Webmaster Tools: Sitemap einreichen (Bing speist auch ChatGPT-Suche)
 
 ## Sichtbarkeit außerhalb der Website (wichtig für ChatGPT & Co.)

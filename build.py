@@ -29,7 +29,7 @@ BASE = os.environ.get('VH_BASE', '/vh-relaunch-preview')
 LAUNCH = os.environ.get('VH_LAUNCH') == '1'
 OLLA = 'https://ugcbyolla.de/'
 VAT_ID = ''                  # USt-IdNr. der Ltd (CY…). Leer = Platzhalter in der Vorschau, im Live-Build entfällt der Abschnitt
-HOSTER = 'webhoster.de'      # Hoster für die Datenschutzerklärung
+HOSTER = 'GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA)'   # Hoster für die Datenschutzerklärung
 PRICE_SETUP, PRICE_CARE, MIN_BUDGET = '299', '655', '5.000'   # Google Ads: ab-Preise in € (Setup einmalig, Betreuung pro Monat), Mindest-Werbebudget pro Monat. Preise netto
 STAND = 'Dezember 2026'      # Stand der Angaben zu KI-Werbekanälen
 UPDATED = '2026-12-23'       # dateModified für Seiten und Sitemap
@@ -1031,7 +1031,7 @@ def build_about():
  <div class="card card--elev" id="olla"><div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">{img('olla-gerber-ugc-creator.webp', 'Olla Gerber', extra=' style="width:80px;height:80px;border-radius:50%;object-fit:cover"')}<div><h2 style="font-size:1.6rem;margin:0">Olla Gerber</h2><span class="muted">Mitgründerin · Performance Marketing &amp; UGC</span></div></div>
   <p>War bei Google Ansprechpartnerin für Unternehmen und Agenturen. Plant seit 2018 Google-Ads-Kampagnen und entwickelt datenbasierte Strategien. Verbindet heute Performance Marketing mit Videoproduktion und dreht als UGC Creator Videos für Marken.</p>
   <a class="link-arrow" href="/ugc-videos/">UGC by Olla {LARR}</a></div>
- <div class="card card--elev" id="christoph"><div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">{img('christoph-poessnicker-portrait.webp', 'Christoph Pössnicker', extra=' style="width:80px;height:80px;border-radius:50%;object-fit:cover"')}<div><h2 style="font-size:1.6rem;margin:0">Christoph Pössnicker</h2><span class="muted">Mitgründer · Google Ads, OpenAI Ads &amp; Coaching</span></div></div>
+ <div class="card card--elev" id="christoph"><div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">{img('christoph-portraet-google-farben.webp', 'Christoph Pössnicker', extra=' style="width:80px;height:80px;border-radius:50%;object-fit:cover"')}<div><h2 style="font-size:1.6rem;margin:0">Christoph Pössnicker</h2><span class="muted">Mitgründer · Google Ads, OpenAI Ads &amp; Coaching</span></div></div>
   <p>War bei Google Ansprechpartner für Unternehmen und Agenturen. Verantwortet heute die Kampagnen in Google Ads, Microsoft Ads und OpenAI Ads und coacht Unternehmen, die Google Ads selbst lernen wollen, unter anderem im Adshelden Club.</p>
   <a class="link-arrow" href="/google-ads-coaching/">Coaching mit Christoph {LARR}</a> <a class="link-arrow" style="margin-left:16px" href="https://www.linkedin.com/in/cpoessnicker/" target="_blank" rel="noopener" data-outbound="linkedin_christoph">LinkedIn ↗</a></div>
 </div></section>
@@ -1583,7 +1583,7 @@ def build_contact():
  <span class="eyebrow">Kontakt</span><h1>Kontakt: Erstgespräch buchen oder Anfrage senden</h1>
  <p class="lead">30 Minuten per Video mit jemandem aus unserem Team, kostenlos und unverbindlich. Lieber schreiben? Dann schick uns eine kurze Anfrage.</p>
  <ul class="trust"><li>{CHECK}Persönliche Antwort, kein Vertriebsteam</li><li>{CHECK}Ehrliche Einschätzung, auch wenn wir nicht passen</li><li>{CHECK}Bei bestehendem Konto: kostenloser Account-Check</li></ul></div>
- <figure class="media media--fade contact-hero__img">{img("christoph-poessnicker-portrait.webp", "Christoph Pössnicker", lazy=False)}<figcaption class="media__cap">Christoph Pössnicker<span>Ex-Googler, Google-Ads-Coach</span></figcaption></figure></div></section>'''
+ <figure class="media media--fade contact-hero__img">{img("christoph-kontakt-google-farben.webp", "Christoph Pössnicker mit einem Basketball in Google-Farben", lazy=False)}<figcaption class="media__cap">Christoph Pössnicker<span>Ex-Googler, Google-Ads-Coach</span></figcaption></figure></div></section>'''
     body += contact_section(title='Was passt dir besser?', lead='Im Erstgespräch klären wir, wo du stehst, was dein Ziel ist und ob wir dir helfen können. Danach bekommst du eine klare Empfehlung für den nächsten Schritt.', sid='kontakt-optionen')
     body += f'''<section class="section"><div class="wrap grid grid--3">{quote('sascha')}{quote('stefan')}{quote('robin')}</div></section>'''
     page('/kontakt/', dict(title='Erstgespräch vereinbaren & Kontakt | Virtuelle Helden',
@@ -1656,7 +1656,7 @@ def build_privacy():
  <h2>7. Newsletter</h2>
  <p>Für „Bleib am Ball“ brauchen wir deine E-Mail-Adresse, dein Vorname ist freiwillig. Du bekommst zuerst eine E-Mail, in der du die Anmeldung bestätigst. Den Versand übernimmt der Dienst Kit. Grundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du über den Abmeldelink in jeder Ausgabe widerrufen kannst.</p>
  <h2>8. Empfänger außerhalb der EU</h2>
- <p>Google, Microsoft, Web3Forms, TidyCal und Kit können Daten auch außerhalb der EU verarbeiten, zum Beispiel in den USA. Grundlage dafür ist ein Angemessenheitsbeschluss der EU-Kommission oder sind Standardvertragsklauseln (Art. 45 und 46 DSGVO).</p>
+ <p>GitHub, Google, Microsoft, Web3Forms, TidyCal und Kit können Daten auch außerhalb der EU verarbeiten, zum Beispiel in den USA. Grundlage dafür ist ein Angemessenheitsbeschluss der EU-Kommission oder sind Standardvertragsklauseln (Art. 45 und 46 DSGVO).</p>
  <h2>9. Deine Rechte</h2>
  <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Einer Verarbeitung auf Grundlage berechtigter Interessen kannst du widersprechen. Erteilte Einwilligungen kannst du jederzeit für die Zukunft widerrufen. Eine E-Mail an <a href="mailto:{MAIL}">{MAIL}</a> genügt.</p>
  <p>Außerdem kannst du dich bei einer Datenschutzaufsicht beschweren, zum Beispiel an deinem Wohnort oder beim Commissioner for Personal Data Protection in Zypern.</p>

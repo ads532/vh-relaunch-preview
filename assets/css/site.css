@@ -695,4 +695,4 @@ body.cc-open .dt{display:none}
 @media(max-width:600px){.price span{display:block;margin:var(--s2) 0 0}}
 /* Kontaktseite: Porträt neben dem Einstieg, am Handy ausgeblendet, damit der Kalender früh kommt */
 .contact-hero__img{display:none}
-@media(min-width:900px){.contact-hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--s8,64px);align-items:center}.contact-hero__img{display:block;margin:0;aspect-ratio:4/5}}
+@media(min-width:900px){.contact-hero{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:var(--s8);align-items:center}.contact-hero__img{display:block;margin:0;aspect-ratio:1}}
