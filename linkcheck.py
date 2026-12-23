@@ -11,7 +11,7 @@ from build import DOMAIN, ROOT
 from newsletter import PREVIEW, status
 
 BASE = '/vh-relaunch-preview'
-SKIP = {'.git', 'assets', 'i18n', 'brand_assets', 'temporary screenshots', '__pycache__'}
+SKIP = {'.git', 'assets', '_live', 'i18n', 'brand_assets', 'temporary screenshots', '__pycache__'}
 pages = {}
 for dp, dns, fns in os.walk(ROOT):
     dns[:] = [d for d in dns if d not in SKIP]

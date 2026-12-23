@@ -12,7 +12,7 @@ from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 I18N = os.path.join(ROOT, 'i18n')
-SKIP_DIRS = {'en', 'assets', 'temporary screenshots', 'brand_assets', 'i18n', '.git'}
+SKIP_DIRS = {'en', 'assets', '_live', 'temporary screenshots', 'brand_assets', 'i18n', '.git'}
 BLOCK = set('div p li ul ol h1 h2 h3 h4 h5 h6 section nav figure dl dt dd table tbody thead tr td th form details summary '
             'blockquote figcaption header footer aside article main select option body html head fieldset'.split())
 VOID = set('area base br col embed hr img input link meta source track wbr'.split())
